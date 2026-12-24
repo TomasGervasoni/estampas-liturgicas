@@ -10,7 +10,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import requests
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from contenido import CIERRE, DIAS, ESTILO, FESTIVIDADES, HISTORIAS, MARCA, PERSONAJES, WHATSAPP
 
@@ -37,7 +37,9 @@ EVANGELIO = {
     "pentecostes": ("Jn 20, 19-23",) * 3,
 }
 for t, f in FESTIVIDADES.items():
-    NOMBRES[t], HASHTAGS[t], EVANGELIO[t] = f["nombre"], f["hashtags"], (f["evangelio"],) * 3
+    NOMBRES[t], HASHTAGS[t] = f["nombre"], f["hashtags"]
+    if "evangelio" in f:
+        EVANGELIO[t] = f["evangelio"]
 
 
 # ---------- Calendario ----------
@@ -59,11 +61,18 @@ def campanias(y):
     bau = reyes + dias((6 - reyes.weekday()) or 7)
     pas = pascua(y)
     antes = dias(ANTICIPO)
-    def dia(mmdd):
-        m, d = map(int, mmdd.split("-"))
-        return date(y - (m >= 11), m, d)
 
-    fiestas = {t: (dia(f["desde"]), dia(f["hasta"]), dia(f["hasta"])) for t, f in FESTIVIDADES.items()}
+    def dia(fecha):
+        if isinstance(fecha, int):
+            return pas + dias(fecha)
+        mes, resto = map(int, fecha.split("-")) if isinstance(fecha, str) else (fecha[1], None)
+        anio = y - (mes >= 11)
+        if resto:
+            return date(anio, mes, resto)
+        primero = date(anio, mes, 1)
+        return primero + dias((fecha[0] - primero.weekday()) % 7 + 7 * (fecha[2] - 1))
+
+    fiestas = {t: (dia(f["fecha"]) - dias(f.get("antes", ANTICIPO)), dia(f["fecha"]), dia(f["fecha"])) for t, f in FESTIVIDADES.items()}
     return fiestas | {
         "adviento": (adv - antes, adv, nav - dias(1)),
         "navidad": (nav - antes, nav, bau - dias(1)),
@@ -79,18 +88,28 @@ def anio_liturgico(d):
     return d.year + (d.month >= 11)
 
 
+def vigentes(d):
+    """{tiempo: (preventa, fiesta, fin)} de las campañas activas ese día."""
+    y = anio_liturgico(d)  # una preventa puede empezar en el año litúrgico anterior al de su fiesta
+    return {t: c for a in (y, y + 1) for t, c in campanias(a).items() if c[0] <= d <= c[2]}
+
+
 def plan(y):
-    """{fecha: (tiempo, número de publicación dentro del tiempo)}. Las festividades tienen prioridad; si varios tiempos
-    se pisan, va el que hace más que no sale."""
-    camp, pas, cuenta, res, ultimo = campanias(y), pascua(y), {}, {}, {}
+    """{fecha: (tiempo, número de publicación dentro del tiempo)}. El día de la fiesta sale esa fiesta;
+    si no, la campaña que hace más que no sale."""
+    pas, cuenta, res, ultimo = pascua(y), {}, {}, {}
     d = date(y - 1, 11, 1)
     while d <= date(y, 10, 31):
-        if d.weekday() in DIAS:
-            santa = pas - timedelta(7) <= d < pas
-            act = [t for t, (ini, _, fin) in camp.items() if ini <= d <= fin and not (santa and t != "cuaresma")]
-            act = [t for t in act if t in FESTIVIDADES] or act
+        falta = (pas - d).days
+        if d.weekday() in DIAS and falta not in (1, 2):  # Viernes y Sábado Santo no se publica
+            camp = vigentes(d)
+            if 0 < falta <= 7:
+                camp = {"cuaresma": camp["cuaresma"]}
+            sola = [t for t in camp if FESTIVIDADES.get(t, {}).get("sola")]
+            pausa = timedelta(2 if sola else 3)  # para no repetir la misma campaña muy seguido
+            act = [t for t in camp if camp[t][1] == d] or [t for t in sola or camp if d - ultimo.get(t, date.min) >= pausa]
             if act:
-                t = min(reversed(act), key=lambda x: ultimo.get(x, date.min))
+                t = min(act, key=lambda x: ultimo.get(x, date.min))
                 res[d] = (t, cuenta.get(t, 0))
                 cuenta[t], ultimo[t] = cuenta.get(t, 0) + 1, d
         d += timedelta(1)
@@ -105,23 +124,24 @@ def formato(tiempo, k):
 # ---------- Texto ----------
 def epigrafe(d, tiempo, historia):
     titulo, _, _, relato, p1, f1, p2, f2, _, cierre = historia
-    y = anio_liturgico(d)
+    ini = vigentes(d)[tiempo][1]
+    y = anio_liturgico(ini)
     ciclo = y % 3 - 1 if y % 3 else 2  # 0=A 1=B 2=C
-    ini = campanias(y)[tiempo][1]
     faltan = (ini - d).days
     fecha = f"{ini.day} de {MESES[ini.month - 1]}"
     aviso = f"🗓️ {'Falta 1 día' if faltan == 1 else f'Faltan {faltan} días'} para {NOMBRES[tiempo]} ({fecha})." if faltan > 0 else f"🗓️ Vivimos {NOMBRES[tiempo]}."
     # Con menos de 10 días no se da a entender que el pedido llega para la fecha.
     aviso += " Ya estamos tomando pedidos." if faltan >= 10 else " Consultanos el plazo de entrega para tu grupo."
-    fiesta = tiempo in FESTIVIDADES
-    quienes = "familia, amigos, parroquia o trabajo" if fiesta else "parroquia, coro, catequesis, retiro o misión"
-    origen = "Historia y personajes de ficción" if fiesta else "Animación inspirada en el Evangelio y la tradición"
-    return (f"{titulo}\n\n{relato}\n\n{p1}: «{f1}»\n{p2}: «{f2}»\n\n{cierre}\n\n📖 {EVANGELIO[tiempo][ciclo]} · Año litúrgico {'ABC'[ciclo]}\n\n{aviso}\n"
-            f"👕 Un mismo diseño para todo el grupo: {quienes}. "
-            "Remeras blancas o de color, impresas a pedido.\n"
-            f"🔗 {CIERRE}. Grupos por WhatsApp: +{WHATSAPP}\n\n"
-            f"{origen}. Animación creada con IA; el diseño exacto es el de la placa final.\n\n"
-            f"{HASHTAGS[tiempo]} #RemerasPersonalizadas {'#RemerasParaGrupos' if fiesta else '#GrupoParroquial #Parroquia'} #TownEstiloUrbano")
+    fiesta = FESTIVIDADES.get(tiempo)
+    quienes = fiesta["para"] if fiesta else "parroquia, coro, catequesis, retiro o misión"
+    producto = (fiesta or {}).get("producto") or (f"👕 Un mismo diseño para todo el grupo: {quienes}. "
+                                                  "Remeras de varios colores y buzos canguro negros, impresos a pedido.")
+    lectura = f"📖 {EVANGELIO[tiempo][ciclo]} · Año litúrgico {'ABC'[ciclo]}\n\n" if tiempo in EVANGELIO else ""
+    origen = "Historia de ficción" if fiesta else "Animación inspirada en el Evangelio y la tradición"
+    return (f"{titulo}\n\n{relato}\n\n{p1}: «{f1}»\n{p2}: «{f2}»\n\n{cierre}\n\n{lectura}{aviso}\n{producto}\n"
+            f"🔗 {(fiesta or {}).get('cierre', CIERRE)}. Grupos por WhatsApp: +{WHATSAPP}\n\n"
+            f"{origen}. Animación creada con IA; el producto exacto es el de la placa final.\n\n"
+            f"{HASHTAGS[tiempo]} #TownEstiloUrbano {'#Personalizados' if fiesta else '#RemerasCatólicas #GrupoParroquial'}")
 
 
 # ---------- Imágenes ----------
@@ -149,7 +169,7 @@ def generar_imagen(prompt, refs, ancho, alto, seed):
     raise SystemExit("No se pudo generar la imagen. No se publica nada.")
 
 
-def escenas(historia, diseno, vertical, n, gente):
+def escenas(historia, diseno, vertical, n, gente, objeto):
     """Cinco dibujos: apertura, personaje 1, personaje 2, desenlace y el grupo de hoy con la estampa."""
     _, lugar, inicio, _, p1, _, p2, _, final, _ = historia
     ancho, alto = (720, 1280) if vertical else (896, 1120)  # 1 MP o menos: entra en el cupo diario gratis
@@ -165,11 +185,14 @@ def escenas(historia, diseno, vertical, n, gente):
     elenco = f"Characters: the person of image 0 is {d1}; the person of image 1 is {d2}. Same faces, clothes and drawing style."
     apertura = dibujar(f"Wide shot: {inicio}. {elenco} Location: {lugar}.", [a, b], 2)
     desenlace = dibujar(f"Medium shot: {final}. {elenco} Location: {lugar}.", [a, b], 3)
-    grupo = dibujar(
-        f"Present day: a large joyful crowd, {gente}, facing the camera, "
-        "wearing modern t-shirts, many white and others burgundy, navy, sand and olive. Every t-shirt has the same large front print, which "
-        "reproduces exactly the arched illustration of image 0, same shapes, colors and lettering, flat, sharp and fully visible. "
-        "Same drawing style as image 1.", [fondo, a], 4)
+    if objeto:
+        puesto = ("On the table there are several personalized kindergarten sets like the one in image 0: placemats, bib, mug, plate and spoon "
+                  "with the same farm illustration.")
+    else:
+        puesto = ("They wear modern t-shirts in white, burgundy, navy, sand and olive, and some wear hoodies with a kangaroo pocket, always black. "
+                  "Every t-shirt and hoodie has the same large front print, which reproduces exactly the arched illustration of image 0, "
+                  "same shapes, colors and lettering, flat, sharp and fully visible.")
+    grupo = dibujar(f"Present day: a large joyful group, {gente}, facing the camera. {puesto} Same drawing style as image 1.", [fondo, a], 4)
     return [apertura, a, b, desenlace, grupo]
 
 
@@ -212,26 +235,47 @@ def capa_texto(texto, w, h, tam, titulo=None):
     return capa
 
 
-def placa_final(diseno, w, h):
-    """El diseño real, sin IA, sobre remeras de distintos colores."""
+REMERA = [(-60, -300), (-150, -270), (-300, -120), (-215, -35), (-165, -85), (-165, 320), (165, 320), (165, -85),
+          (215, -35), (300, -120), (150, -270), (60, -300), (35, -272), (0, -262), (-35, -272)]
+BUZO = [(-70, -290), (-160, -262), (-235, -150), (-300, 235), (-225, 255), (-178, -20), (-178, 320), (178, 320), (178, -20),
+        (225, 255), (300, 235), (235, -150), (160, -262), (70, -290)]
+
+
+def placa_final(diseno, w, h, cta, producto=None):
+    """El producto real, sin IA: la foto, o la estampa sobre remeras de colores y un buzo negro."""
     esc = 2
     img = Image.new("RGB", (w * esc, h * esc), "#F4EDE0")
     dr = ImageDraw.Draw(img)
-    contorno = [(-60, -300), (-150, -270), (-300, -120), (-215, -35), (-165, -85), (-165, 320), (165, 320), (165, -85),
-                (215, -35), (300, -120), (150, -270), (60, -300), (35, -272), (0, -262), (-35, -272)]
     cy = h * 0.4
-    for x, y, s, color in ((w * .22, cy - 190, .62, "#7A1F2B"), (w * .78, cy - 190, .62, "#1F2A44"), (w * .5, cy + 90, 1.15, "#FFFFFF")):
-        p = [((x + a * s) * esc, (y + b * s) * esc) for a, b in contorno]
+    if producto:
+        lado = 900 * esc
+        foto = ImageOps.fit(diseno.convert("RGB"), (lado, lado), Image.LANCZOS)
+        marco = Image.new("L", (lado, lado))
+        ImageDraw.Draw(marco).rounded_rectangle((0, 0, lado, lado), 48 * esc, fill=255)
+        img.paste(foto, (int(w * esc - lado) // 2, int((cy - 460) * esc)), marco)
+    prendas = [] if producto else [(w * .22, cy - 190, .62, "#7A1F2B", REMERA), (w * .78, cy - 180, .64, "#17171A", BUZO), (w * .5, cy + 120, 1.02, "#FFFFFF", REMERA)]
+    for x, y, s, color, forma in prendas:
+        def pt(a, b):
+            return (x + a * s) * esc, (y + b * s) * esc
+        buzo = forma is BUZO
+        if buzo:  # capucha
+            dr.ellipse((*pt(-105, -385), *pt(105, -215)), fill="#17171A", outline="#4A4A50", width=4)
+            dr.ellipse((*pt(-62, -350), *pt(62, -232)), fill="#2B2B30")
+        p = [pt(a, b) for a, b in forma]
         dr.polygon(p, fill=color)
-        dr.line(p + p[:1], fill="#CFC4B2", width=4, joint="curve")
-        ancho = int(195 * s * esc)
+        dr.line(p + p[:1], fill="#4A4A50" if buzo else "#CFC4B2", width=4, joint="curve")
+        if buzo:  # bolsillo canguro y cordones
+            dr.line([pt(-120, 300), pt(-120, 225), pt(-80, 165), pt(80, 165), pt(120, 225), pt(120, 300)], fill="#5A5A62", width=4, joint="curve")
+            for lado in (-28, 28):
+                dr.line([pt(lado, -262), pt(lado, -175)], fill="#D8D8DC", width=5)
+        ancho = int((195 if not buzo else 185) * s * esc)
         e = diseno.resize((ancho, ancho * diseno.height // diseno.width), Image.LANCZOS)
-        img.paste(e, (int(x * esc - ancho / 2), int((y - 185 * s) * esc)), e)
+        img.paste(e, (int(x * esc - ancho / 2), int((y - (185 if not buzo else 95) * s) * esc)), e)
     img = img.resize((w, h), Image.LANCZOS)
     dr = ImageDraw.Draw(img)
+    l1, l2 = producto or ("Un mismo diseño para todo tu grupo", "Remeras de varios colores y buzos canguro negros")
     y = cy + 510
-    for texto, tam, peso in (("Un mismo diseño para todo tu grupo", 54, 700), ("Remeras blancas o de color, impresas a pedido", 36, 500),
-                             (CIERRE, 50, 700), (MARCA, 34, 500)):
+    for texto, tam, peso in ((l1, 54, 700), (l2, 36, 500), (cta, 50, 700), (MARCA, 34, 500)):
         dr.text((w / 2, y), texto, font=letra(tam, peso), fill="#2B2230", anchor="ma")
         y += tam * 1.55
     return img
@@ -278,13 +322,13 @@ def voces(p1, p2):
     return narra, v1, v2
 
 
-def armar_reel(fotos, historia, final, musica, destino):
+def armar_reel(fotos, historia, final, cta, musica, destino):
     titulo, _, inicio, relato, p1, f1, p2, f2, desenlace, cierre = historia
     narra, v1, v2 = voces(p1, p2)
     # (imagen, movimiento, voz, frase); el desenlace va sin voz para que respire
     tomas = [(fotos[0], inicio, narra, relato), (fotos[1], "the character speaks and blinks", v1, f1),
              (fotos[2], "the character speaks and blinks", v2, f2), (fotos[3], desenlace, None, ""),
-             (fotos[4], "the crowd smiles and waves gently, t-shirt prints stay unchanged", narra, cierre), (final, None, narra, CIERRE + ".")]
+             (fotos[4], "the crowd smiles and waves gently, prints stay unchanged", narra, cierre), (final, None, narra, cta + ".")]
     seguir = bool(os.environ.get("HF_TOKEN"))
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
@@ -379,22 +423,24 @@ def publicar(tipo, archivos, texto):
 # ---------- Principal ----------
 def generar(d, tiempo, k):
     historia = HISTORIAS[tiempo][k % len(HISTORIAS[tiempo])]
-    disenos = sorted((RAIZ / "disenos" / tiempo).glob("*.png"))
+    disenos = sorted((RAIZ / "disenos" / tiempo).glob("*.*g"))
     diseno = Image.open(disenos[k % len(disenos)]).convert("RGBA")
     titulo, _, _, relato, _, f1, _, f2, _, cierre = historia
     tipo = formato(tiempo, k)
     SALIDA.mkdir(exist_ok=True)
     texto = epigrafe(d, tiempo, historia)
     (SALIDA / "epigrafe.txt").write_text(texto, encoding="utf-8")
+    fiesta = FESTIVIDADES.get(tiempo, {})
+    placa, cta = fiesta.get("placa"), fiesta.get("cierre", CIERRE)
     fotos = escenas(historia, diseno, tipo == "reel", d.toordinal(),
-                    FESTIVIDADES.get(tiempo, {}).get("grupo", "adult parishioners of all ages standing together outside a parish church"))
+                    fiesta.get("grupo", "adult parishioners of all ages standing together outside a parish church"), bool(placa))
     if tipo == "reel":
         musicas = sorted(p for p in (RAIZ / "musica").iterdir() if p.suffix in (".mp3", ".m4a", ".wav"))
         destino = SALIDA / "reel.mp4"
-        armar_reel(fotos, historia, placa_final(diseno, 1080, 1920), musicas[k % len(musicas)], destino)
+        armar_reel(fotos, historia, placa_final(diseno, 1080, 1920, cta, placa), cta, musicas[k % len(musicas)], destino)
         return tipo, [destino], texto
     archivos = []
-    for i, foto in enumerate(fotos + [placa_final(diseno, 1080, 1350)]):
+    for i, foto in enumerate(fotos + [placa_final(diseno, 1080, 1350, cta, placa)]):
         foto = foto.resize((1080, 1350), Image.LANCZOS)
         if i in (0, 1, 2, 4):
             capa = capa_texto((relato, f1, f2, "", cierre)[i], 1080, 1350, 56, titulo if i == 0 else None)
@@ -414,7 +460,7 @@ def main():
     agenda = plan(anio_liturgico(d))
     if a.calendario:
         for f, (t, k) in agenda.items():
-            print(f"{f:%d/%m/%Y}  {t:<12} {formato(t, k):<9} {HISTORIAS[t][k % len(HISTORIAS[t])][0]}")
+            print(f"{f:%d/%m/%Y}  {t:<20} {formato(t, k):<9} {HISTORIAS[t][k % len(HISTORIAS[t])][0]}")
         return
     if d not in agenda:
         print(f"{d}: no toca publicar.")

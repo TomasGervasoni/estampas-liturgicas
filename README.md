@@ -2,18 +2,13 @@
 
 Genera y publica en Instagram cortos animados del Evangelio (con voces y subtítulos) y carruseles, según el año litúrgico (calendario de Argentina). Las fechas se calculan solas todos los años.
 
-| Tiempo | Empieza a publicar | Termina |
-|---|---|---|
-| Adviento | 25 días antes del primer domingo | 24/12 |
-| Navidad | 30/11 | víspera del Bautismo del Señor |
-| Bautismo del Señor (Juan el Bautista) | 25 días antes | ese domingo |
-| Cuaresma | 25 días antes de Ceniza | Sábado Santo |
-| Pascua | 25 días antes del Domingo de Ramos | víspera de Pentecostés |
-| Pentecostés | 25 días antes | ese domingo |
-| Año Nuevo | 26/12 | 1/1 |
-| Tiempo ordinario | nada | |
+Cada campaña empieza 25 días antes de su fecha (`ANTICIPO` en `publicar.py`) y termina ese día. Pascua empieza 25 días antes del Domingo de Ramos.
 
-Cuando varios tiempos se pisan, se turnan. El anticipo se cambia en `ANTICIPO` (`publicar.py`). En Semana Santa solo sale Cuaresma. Plan completo: `python publicar.py --calendario`.
+- **Año litúrgico:** Adviento, Navidad, Bautismo del Señor, Cuaresma, Pascua, Pentecostés.
+- **Fechas especiales:** Año Nuevo, Carnaval, vuelta al cole, set de jardín, Trabajador, 25 de Mayo, Corpus Christi, Padre, 9 de Julio, Amigo, San Cayetano, Niñez, Maestro, Primavera, Luján, Madre, Tradición, Inmaculada, Egresados.
+
+Hay como mucho una publicación por día y al menos 3 días entre dos de la misma campaña. En Semana Santa solo sale Cuaresma, y el Viernes y Sábado Santo no se publica.
+Plan completo: `python publicar.py --calendario`.
 
 ## Puesta en marcha
 
@@ -28,7 +23,7 @@ Cuando varios tiempos se pisan, se turnan. El anticipo se cambia en `ANTICIPO` (
 | `IG_USER_ID` | ID de la cuenta profesional de Instagram (ver abajo) |
 | `IG_TOKEN` | token de usuario del sistema de Meta (ver abajo) |
 
-3. *Actions → Publicar → Run workflow* con fecha `2026-12-27` (reel) y `2026-12-29` (carrusel). Descargá el resultado en "Artifacts". Con fecha nunca publica.
+3. *Actions → Publicar → Run workflow* con fecha `2026-12-26` (reel) y `2026-12-28` (carrusel). Descargá el resultado en "Artifacts". Con fecha nunca publica.
 4. Si te gusta, creá la **variable** (no secret) `PUBLICAR` con valor `true`. Para pausar, borrala.
 
 ### Instagram
@@ -43,8 +38,8 @@ Hace falta una cuenta profesional vinculada a una página de Facebook.
 ## Qué se edita
 
 - `contenido.py`: marca, WhatsApp, texto de cierre, días de publicación, estilo de dibujo, personajes e historias.
-- Para sumar otra fiesta (Día de la Madre, del Amigo…): `FESTIVIDADES` en `contenido.py`, con `desde` y `hasta`.
-- `disenos/<tiempo>/`: las estampas, en PNG con fondo transparente. Si hay varias, rotan.
+- Para sumar otra fecha: `FESTIVIDADES` en `contenido.py`.
+- `disenos/<tiempo>/`: las estampas, en PNG con fondo transparente (en `set-jardin`, fotos del producto). Si hay varias, rotan.
 - `musica/`: música de los reels. Solo pistas con licencia de uso comercial.
 
 ## Pendientes

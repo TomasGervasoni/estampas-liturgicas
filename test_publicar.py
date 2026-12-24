@@ -19,30 +19,36 @@ def test_plan():
     for y in range(2027, 2047):
         agenda, pas = p.plan(y), p.pascua(y)
         assert {t for t, _ in agenda.values()} == set(HISTORIAS)
-        # con tres campañas a la vez, ninguna queda afuera
-        assert {t for d, (t, _) in agenda.items() if date(y - 1, 12, 16) <= d <= date(y - 1, 12, 24)} >= {"adviento"}
         for d, (t, _) in agenda.items():
-            ini, _, fin = p.campanias(y)[t]
-            assert ini <= d <= fin
+            assert t in p.vigentes(d)
+            assert (pas - d).days not in (1, 2)
             if 0 < (pas - d).days <= 7:
                 assert t == "cuaresma"
-        assert not [d for d in agenda if pas + p.timedelta(49) < d < date(y, 11, 1)]
+        for t in HISTORIAS:  # toda campaña sale varias veces
+            assert sum(x == t for x, _ in agenda.values()) >= 4, (y, t)
 
 
 def test_contenido():
+    dia = {t: d for d, (t, _) in p.plan(2027).items()}
     for t, hs in HISTORIAS.items():
-        assert list((p.RAIZ / "disenos" / t).glob("*.png"))
+        assert list((p.RAIZ / "disenos" / t).glob("*.*g"))
         for h in hs:
             assert len(h) == 10 and h[4] in PERSONAJES and h[6] in PERSONAJES
             assert len(set(p.voces(h[4], h[6]))) == 3 or "f" in {PERSONAJES[h[4]][0], PERSONAJES[h[6]][0]}
             assert p.voces(h[4], h[6])[1] != p.voces(h[4], h[6])[2] or PERSONAJES[h[4]][0] == "f"
-            assert len(p.epigrafe(date(2027, 2, 2), t, h)) <= 2200
+            assert len(p.epigrafe(dia[t], t, h)) <= 2200
 
 
 def test_festividades():
-    dias = [d for d, (t, _) in p.plan(2027).items() if t == "anio-nuevo"]
-    assert dias == [date(2026, 12, 27), date(2026, 12, 29), date(2026, 12, 31)]
-    texto = p.epigrafe(dias[-1], "anio-nuevo", HISTORIAS["anio-nuevo"][0])
+    c = p.campanias(2027)
+    esperado = {"anio-nuevo": (1, 1), "carnaval": (2, 9), "corpus-christi": (5, 30), "dia-del-padre": (6, 20),
+                "dia-de-la-ninez": (8, 15), "lujan": (10, 2), "dia-de-la-madre": (10, 17)}
+    for t, (m, d) in esperado.items():
+        assert c[t][1] == date(2027, m, d)
+    assert [d for d, (t, _) in p.plan(2027).items() if t == "anio-nuevo"] == [date(2026, 12, 26), date(2026, 12, 28), date(2026, 12, 30), date(2027, 1, 1)]
+    # la preventa de Tradición empieza en octubre, en el año litúrgico anterior
+    assert "10 de noviembre" in p.epigrafe(date(2027, 10, 20), "dia-de-la-tradicion", HISTORIAS["dia-de-la-tradicion"][0])
+    texto = p.epigrafe(date(2026, 12, 31), "anio-nuevo", HISTORIAS["anio-nuevo"][0])
     assert "Falta 1 día para el Año Nuevo (1 de enero)" in texto and "tomando pedidos" not in texto
 
 
