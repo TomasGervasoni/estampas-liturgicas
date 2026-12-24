@@ -1,0 +1,5 @@
+requests
+pillow
+gradio_client
+kokoro-onnx
+soundfile
