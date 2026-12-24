@@ -4,7 +4,7 @@
   python publicar.py --fecha 2027-02-16   vista previa de otra fecha, nunca publica
   python publicar.py --calendario         muestra el plan del año litúrgico
 """
-import argparse, base64, csv, hashlib, io, os, subprocess, tempfile, time
+import argparse, base64, csv, functools, hashlib, io, os, subprocess, tempfile, time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -15,7 +15,7 @@ import soundfile
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 import animacion
-from contenido import ANIMO, CIERRE, CUENTA_IG, DIAS, ESCENAS, FESTIVIDADES, GANCHOS, HISTORIAS, MARCA, NARRADORA, PERSONALIZADOS, PERSONAJES, PROPIO, TONO_VOZ, WHATSAPP
+from contenido import FOLKLORE, MUJERES, RELIGIOSAS, ANIMO, CIERRE, CUENTA_IG, DIAS, ESCENAS, FESTIVIDADES, GANCHOS, HISTORIAS, MARCA, NARRADORA, PERSONALIZADOS, PERSONAJES, PROPIO, TONO_VOZ, WHATSAPP
 
 RAIZ = Path(__file__).parent
 SALIDA = RAIZ / "salida"
@@ -267,32 +267,68 @@ def pedir_voz(voz, estilo, texto):
     raise SystemExit("No se pudieron generar las voces.")
 
 
+def pedir_cloudflare(voz, _, texto):
+    """Audio MP3 de Cloudflare Workers AI (cupo gratuito diario propio)."""
+    r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT_ID']}/ai/run/@cf/deepgram/aura-2-es",
+                      headers={"Authorization": f"Bearer {os.environ['CF_API_TOKEN']}"}, json={"text": texto, "speaker": voz}, timeout=120)
+    if not r.ok:
+        raise SystemExit(f"Cloudflare {r.status_code}: {r.text[:300]}")
+    return r.content
+
+
+@functools.cache
+def kokoro():
+    from kokoro_onnx import Kokoro
+    carpeta = Path(tempfile.gettempdir()) / "kokoro"
+    carpeta.mkdir(exist_ok=True)
+    for f in ("kokoro-v1.0.onnx", "voices-v1.0.bin"):
+        if not (carpeta / f).exists():
+            subprocess.run(["curl", "-sfL", "--retry", "5", "-o", carpeta / f"{f}.parte", f"https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/{f}"], check=True)
+            (carpeta / f"{f}.parte").rename(carpeta / f)
+    return Kokoro(str(carpeta / "kokoro-v1.0.onnx"), str(carpeta / "voices-v1.0.bin"))
+
+
+def pedir_kokoro(voz, tono, texto):
+    """Voz que corre en el mismo servidor: no tiene cupo. Más simple que las otras, por eso va última."""
+    x, hz = kokoro().create(texto, voice=voz, speed=.95 / tono, lang="es-419")
+    wav = io.BytesIO()
+    soundfile.write(wav, np.interp(np.arange(0, len(x) - 1, tono), np.arange(len(x)), x), hz, format="WAV")  # cambia el tono; la velocidad ya está compensada
+    return wav.getvalue()
+
+
+def grabar(pedir, voz, estilo, texto):
+    f = VOCES / (hashlib.sha1(f"{voz}|{estilo}|{texto}".encode()).hexdigest()[:16] + ".ogg")
+    if not f.exists():
+        x, hz = soundfile.read(io.BytesIO(pedir(voz, estilo, texto)))
+        suena = np.flatnonzero(np.abs(x) > .02)
+        if not len(suena):
+            raise SystemExit(f"Audio mudo para: {texto}")
+        soundfile.write(f, x[max(0, suena[0] - hz // 20):suena[-1] + hz // 8], hz, format="OGG", subtype="VORBIS")
+    return f, *soundfile.read(f)
+
+
 def locutar(frases):
-    """[((voz, matiz), texto)] -> [(archivo, muestras, hz)], sin los silencios de las puntas."""
+    """[((voz, matiz), texto)] -> [(archivo, muestras, hz)], sin los silencios de las puntas. Si un servicio falla o se queda sin cupo,
+    todo el corto pasa al siguiente, para no mezclar voces. Las frases vienen en orden: gancho, personaje 1, personaje 2, cierre y placa."""
     VOCES.mkdir(exist_ok=True)
-    res = []
-    for (voz, matiz), texto in frases:
-        estilo = ", ".join(filter(None, (TONO_VOZ, matiz)))
-        f = VOCES / (hashlib.sha1(f"{voz}|{estilo}|{texto}".encode()).hexdigest()[:16] + ".ogg")
-        if not f.exists():
-            x, hz = soundfile.read(io.BytesIO(pedir_voz(voz, estilo, texto)))
-            suena = np.flatnonzero(np.abs(x) > .02)
-            if not len(suena):
-                raise SystemExit(f"Gemini devolvió un audio mudo para: {texto}")
-            soundfile.write(f, x[max(0, suena[0] - hz // 20):suena[-1] + hz // 8], hz, format="OGG", subtype="VORBIS")
-        res.append((f, *soundfile.read(f)))
-    return res
-
-
-def sin_voces(frases, tmp):
-    """Reemplazo de locutar cuando Gemini falla: archivos mudos con un murmullo de muestra, para que la boca se mueva igual."""
-    res, hz = [], 24000
-    for i, (_, texto) in enumerate(frases):
-        t = np.arange(int(hz * (.6 + .065 * len(texto)))) / hz  # tiempo para leer el subtítulo
-        f = tmp / f"mudo{i}.wav"
-        soundfile.write(f, np.zeros(len(t)), hz)
-        res.append((f, np.sin(1300 * t) * np.sin(14 * t), hz))
-    return res
+    m1, m2 = (frases[i][0][0] in MUJERES for i in (1, 2))
+    narra, p1, p2 = "selena", "estrella" if m1 else "aquila", "celeste" if m2 else "javier"
+    t1, t2 = (.95, 1.07) if m1 == m2 else (1.05 if m1 else 1, 1.05 if m2 else 1)
+    k1, k2 = (("ef_dora" if m else "em_alex", t) for m, t in ((m1, t1), (m2, t2)))
+    servicios = {
+        "gemini": (pedir_voz, [(voz, ", ".join(filter(None, (TONO_VOZ, matiz)))) for (voz, matiz), _ in frases]),
+        "cloudflare": (pedir_cloudflare, [(v, "aura-2-es") for v in (narra, p1, p2, narra, narra)]),
+        "kokoro": (pedir_kokoro, [("ef_dora", 1.0), k1, k2, ("ef_dora", 1.0), ("ef_dora", 1.0)]),
+    }
+    for nombre in [os.environ["VOZ"]] if os.environ.get("VOZ") else servicios:
+        pedir, voces = servicios[nombre]
+        try:
+            audio = [grabar(pedir, *voz, texto) for voz, (_, texto) in zip(voces, frases)]
+            print(f"Voces de {nombre}.")
+            return audio
+        except (Exception, SystemExit) as e:
+            print(f"::warning::Sin voces de {nombre}: {e!r}")
+    raise SystemExit("Ningún servicio pudo generar las voces. No se publica nada.")
 
 
 def boca(x, hz, inicio):
@@ -312,12 +348,7 @@ def armar_reel(escena, historia, cta, musica, destino):
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         frases = [(NARRADORA, GANCHOS[titulo]), ((v1, f"{m1}, {a1}".strip(", ")), f1), ((v2, f"{m2}, {a2}".strip(", ")), f2), (NARRADORA, cierre), (NARRADORA, f"{cta}. {PROPIO}.")]
-        volumen = -34
-        try:
-            audio = locutar(frases)
-        except (Exception, SystemExit) as e:  # sin voces sale igual: música más fuerte y subtítulos
-            print(f"::warning::Reel sin voces: {e!r}")
-            audio, volumen = sin_voces(frases, tmp), -18
+        audio = locutar(frases)
         largo = [len(x) / hz for _, x, hz in audio]
         espera = [.35, .5, .5, .5, .5]  # silencio antes de cada frase
         dur = [max(2.8, largo[0] + 1), largo[1] + 1.1, largo[2] + 1.1, max(3, largo[3] + 1), 2.4, largo[4] + 1.2]
@@ -329,7 +360,7 @@ def armar_reel(escena, historia, cta, musica, destino):
         assert all(a + d < b for a, d, b in zip(arranca, largo, arranca[1:])), "hay voces superpuestas"
         total = st[-1] + dur[-1]
         filtros = [f"[{i + 1}:a]aresample=48000,highpass=f=70,loudnorm=I=-16:TP=-2:LRA=9,aresample=48000,adelay={int(a * 1000)}:all=1[s{i}]" for i, a in enumerate(arranca)]
-        filtros.append(f"[6:a]aresample=48000,loudnorm=I={volumen},aresample=48000,afade=t=in:d=1,afade=t=out:st={total - 1.5:.2f}:d=1.5[m]")
+        filtros.append(f"[6:a]aresample=48000,loudnorm=I=-30,aresample=48000,afade=t=in:d=1,afade=t=out:st={total - 1.5:.2f}:d=1.5[m]")
         filtros.append("[m][s0][s1][s2][s3][s4]amix=inputs=6:duration=first:normalize=0,alimiter=limit=0.95,aformat=channel_layouts=stereo[a]")
         ffmpeg("-i", mudo, *[x for w, _, _ in audio for x in ("-i", w)], "-stream_loop", -1, "-i", musica, "-filter_complex", ";".join(filtros),
                "-map", "0:v", "-map", "[a]", "-t", f"{total:.3f}", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", destino)
@@ -415,6 +446,13 @@ def preparar(tiempo, k, alto):
     return historia, escena, placa
 
 
+def animo_musica(tiempo, titulo):
+    """Carpeta de musica/: lo religioso y los abrazos van con música emotiva; lo patrio, con folklore; el resto, alegre."""
+    if tiempo in FOLKLORE or titulo in FOLKLORE:
+        return "folklore"
+    return "emotiva" if tiempo not in FESTIVIDADES or tiempo in RELIGIOSAS or ESCENAS[titulo][-1] == "abrazo" else "alegre"
+
+
 def generar(d, tiempo, k):
     tipo = formato(tiempo, k)
     historia, escena, placa = preparar(tiempo, k, 1920 if tipo == "reel" else 1350)
@@ -422,7 +460,7 @@ def generar(d, tiempo, k):
     texto = epigrafe(d, tiempo, historia)
     (SALIDA / "epigrafe.txt").write_text(texto, encoding="utf-8")
     if tipo == "reel":
-        musicas = sorted(p for p in (RAIZ / "musica").iterdir() if p.suffix in (".mp3", ".m4a", ".wav"))
+        musicas = sorted((RAIZ / "musica" / animo_musica(tiempo, historia[0])).glob("*.*"))
         destino = SALIDA / "reel.mp4"
         armar_reel(escena, historia, FESTIVIDADES.get(tiempo, {}).get("cierre", CIERRE), musicas[k % len(musicas)], destino)
         return tipo, [destino], texto

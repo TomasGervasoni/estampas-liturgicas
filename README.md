@@ -14,7 +14,7 @@ Plan completo: `python publicar.py --calendario`.
 
 ## Puesta en marcha
 
-Los dibujos y la animación se generan dentro de GitHub Actions. Las voces salen de Gemini TTS (gratis) y cada frase se guarda en `voces/`, así que se piden una sola vez. Si Gemini falla o se queda sin cupo, ese corto sale igual, con música y subtítulos.
+Los dibujos y la animación se generan dentro de GitHub Actions. Las voces salen de Gemini TTS (gratis) y cada frase se guarda en `voces/`, así que se piden una sola vez. Si Gemini falla o se queda sin cupo, pasa a Cloudflare y después a Kokoro, que corre en el mismo servidor y no tiene cupo.
 
 El repo tiene que ser **público**: Instagram descarga las fotos desde ahí y, además, Actions es gratis.
 
@@ -49,7 +49,7 @@ No hace falta página de Facebook ni revisión de Meta, y el token no vence.
 - Para sumar otra fecha: `FESTIVIDADES` en `contenido.py`.
 - `animacion.py`: el dibujo de personajes (`ELENCO`), fondos y objetos.
 - `disenos/<tiempo>/`: las estampas, en PNG con fondo transparente (en `set-jardin`, fotos del producto). Si hay varias, rotan.
-- `musica/`: música de los reels. Solo pistas con licencia de uso comercial.
+- `musica/`: música de los reels por ánimo (`alegre`, `emotiva`, `folklore`), compuesta para este proyecto; va rotando. Para sumar, solo pistas con licencia de uso comercial.
 
 ## Pendientes
 

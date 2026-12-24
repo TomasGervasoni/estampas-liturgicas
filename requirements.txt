@@ -3,3 +3,4 @@ pillow
 numpy
 cairocffi
 soundfile
+kokoro-onnx

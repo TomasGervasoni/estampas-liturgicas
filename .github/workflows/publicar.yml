@@ -6,6 +6,10 @@ on:
     - cron: "43 21,23 * * *" # 18:43 en Argentina, con reintento: campañas. El script decide si ese día toca
   workflow_dispatch:
     inputs:
+      voz:
+        description: Probar un solo servicio de voz (vacío = rota solo)
+        type: choice
+        options: ["", gemini, cloudflare, kokoro]
       fecha:
         description: "Vista previa de otra fecha (AAAA-MM-DD). Vacío = hoy"
         required: false
@@ -43,6 +47,9 @@ jobs:
           YA: ${{ startsWith(github.event.schedule, '17 ') || inputs.publicar }}
           PUBLICAR: ${{ vars.PUBLICAR || 'true' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          VOZ: ${{ inputs.voz }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
         run: python publicar.py ${FECHA:+--fecha "$FECHA"} ${CAMPANIA:+--campania "$CAMPANIA"} $([ "$YA" = true ] && echo --publicar)

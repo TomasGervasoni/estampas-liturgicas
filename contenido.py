@@ -50,6 +50,12 @@ PERSONAJES = {
     "Abuelo": ("Schedar", "abuelo sabio"),
 }
 
+# Voces de mujer de PERSONAJES: los servicios de respaldo eligen las suyas según esto.
+MUJERES = {"Vindemiatrix", "Gacrux", "Aoede", "Callirrhoe", "Autonoe", "Leda", "Kore", "Despina"}
+# Ánimo de la música (carpetas de musica/).
+FOLKLORE = {"veinticinco-de-mayo", "nueve-de-julio", "dia-de-la-tradicion", "La peña"}
+RELIGIOSAS = {"corpus-christi", "san-cayetano", "lujan", "inmaculada"}
+
 # Fechas especiales. "fecha" acepta: "MM-DD" | (día de semana 0=lunes..6=domingo, mes, cuál del mes) | días desde Pascua.
 # Se publica desde 25 días antes (o los de "antes") hasta ese día.
 # Para sumar una: agregala acá, escribí sus historias abajo y poné la estampa en disenos/<nombre>/.

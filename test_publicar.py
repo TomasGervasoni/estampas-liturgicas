@@ -72,6 +72,17 @@ def test_personalizado_diario():
     assert p.turno_personalizado(date(2026, 12, 24)) == 0
 
 
-def test_sin_voces(tmp_path):
-    (f, x, hz), = p.sin_voces([(None, "Hola a todos")], tmp_path)
-    assert f.exists() and max(p.boca(x, hz, 0)(t / 20) for t in range(20)) > .5
+def test_voces_de_respaldo(monkeypatch, tmp_path):
+    import io, soundfile, numpy as np
+    def corte(*_): raise SystemExit("sin cupo")
+    def tono(*_):
+        b = io.BytesIO(); soundfile.write(b, np.sin(np.arange(9000) / 9) / 2, 24000, format="WAV"); return b.getvalue()
+    monkeypatch.setattr(p, "VOCES", tmp_path)
+    monkeypatch.setattr(p, "pedir_voz", corte); monkeypatch.setattr(p, "pedir_cloudflare", corte); monkeypatch.setattr(p, "pedir_kokoro", tono)
+    frases = [(p.NARRADORA, "a"), (PERSONAJES["Abuela"], "b"), (PERSONAJES["Nieto"], "c"), (p.NARRADORA, "d"), (p.NARRADORA, "e")]
+    assert len(p.locutar(frases)) == 5
+
+
+def test_musica():
+    usadas = {p.animo_musica(t, h[0]) for t, hs in HISTORIAS.items() for h in hs}
+    assert usadas == {"alegre", "emotiva", "folklore"} and all(any((p.RAIZ / "musica" / u).glob("*.m4a")) for u in usadas)
