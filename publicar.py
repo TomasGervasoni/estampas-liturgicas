@@ -264,7 +264,7 @@ def pedir_voz(voz, estilo, texto):
                 MODELOS_VOZ.remove(modelo)
                 break
             time.sleep(25)
-    raise SystemExit("No se pudieron generar las voces. No se publica nada.")
+    raise SystemExit("No se pudieron generar las voces.")
 
 
 def locutar(frases):
@@ -284,6 +284,17 @@ def locutar(frases):
     return res
 
 
+def sin_voces(frases, tmp):
+    """Reemplazo de locutar cuando Gemini falla: archivos mudos con un murmullo de muestra, para que la boca se mueva igual."""
+    res, hz = [], 24000
+    for i, (_, texto) in enumerate(frases):
+        t = np.arange(int(hz * (.6 + .065 * len(texto)))) / hz  # tiempo para leer el subtítulo
+        f = tmp / f"mudo{i}.wav"
+        soundfile.write(f, np.zeros(len(t)), hz)
+        res.append((f, np.sin(1300 * t) * np.sin(14 * t), hz))
+    return res
+
+
 def boca(x, hz, inicio):
     """Apertura de la boca (0 a 1) en cada momento, según el volumen de la voz, suavizada para que no tiemble."""
     k = hz // 100
@@ -300,7 +311,13 @@ def armar_reel(escena, historia, cta, musica, destino):
     a1, a2 = ANIMO[escena["pose"]], ANIMO[escena["final"]]
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        audio = locutar([(NARRADORA, GANCHOS[titulo]), ((v1, f"{m1}, {a1}".strip(", ")), f1), ((v2, f"{m2}, {a2}".strip(", ")), f2), (NARRADORA, cierre), (NARRADORA, f"{cta}. {PROPIO}.")])
+        frases = [(NARRADORA, GANCHOS[titulo]), ((v1, f"{m1}, {a1}".strip(", ")), f1), ((v2, f"{m2}, {a2}".strip(", ")), f2), (NARRADORA, cierre), (NARRADORA, f"{cta}. {PROPIO}.")]
+        volumen = -34
+        try:
+            audio = locutar(frases)
+        except (Exception, SystemExit) as e:  # sin voces sale igual: música más fuerte y subtítulos
+            print(f"::warning::Reel sin voces: {e!r}")
+            audio, volumen = sin_voces(frases, tmp), -18
         largo = [len(x) / hz for _, x, hz in audio]
         espera = [.35, .5, .5, .5, .5]  # silencio antes de cada frase
         dur = [max(2.8, largo[0] + 1), largo[1] + 1.1, largo[2] + 1.1, max(3, largo[3] + 1), 2.4, largo[4] + 1.2]
@@ -312,7 +329,7 @@ def armar_reel(escena, historia, cta, musica, destino):
         assert all(a + d < b for a, d, b in zip(arranca, largo, arranca[1:])), "hay voces superpuestas"
         total = st[-1] + dur[-1]
         filtros = [f"[{i + 1}:a]aresample=48000,highpass=f=70,loudnorm=I=-16:TP=-2:LRA=9,aresample=48000,adelay={int(a * 1000)}:all=1[s{i}]" for i, a in enumerate(arranca)]
-        filtros.append(f"[6:a]aresample=48000,loudnorm=I=-34,aresample=48000,afade=t=in:d=1,afade=t=out:st={total - 1.5:.2f}:d=1.5[m]")
+        filtros.append(f"[6:a]aresample=48000,loudnorm=I={volumen},aresample=48000,afade=t=in:d=1,afade=t=out:st={total - 1.5:.2f}:d=1.5[m]")
         filtros.append("[m][s0][s1][s2][s3][s4]amix=inputs=6:duration=first:normalize=0,alimiter=limit=0.95,aformat=channel_layouts=stereo[a]")
         ffmpeg("-i", mudo, *[x for w, _, _ in audio for x in ("-i", w)], "-stream_loop", -1, "-i", musica, "-filter_complex", ";".join(filtros),
                "-map", "0:v", "-map", "[a]", "-t", f"{total:.3f}", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", destino)

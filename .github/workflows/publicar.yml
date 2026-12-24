@@ -2,8 +2,8 @@ name: Publicar
 
 on:
   schedule:
-    - cron: "17 15 * * *" # 12:17 en Argentina: personalizados, todos los días
-    - cron: "43 21 * * *" # 18:43 en Argentina: campañas. El script decide si ese día toca
+    - cron: "17 15,17,19 * * *" # 12:17 en Argentina: personalizados, todos los días. Las otras horas son reintentos: GitHub a veces saltea corridas
+    - cron: "43 21,23 * * *" # 18:43 en Argentina, con reintento: campañas. El script decide si ese día toca
   workflow_dispatch:
     inputs:
       fecha:
@@ -28,6 +28,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: main # con el registro al día, aunque la corrida haya esperado en cola
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
@@ -37,8 +39,8 @@ jobs:
       - name: Generar y publicar
         env:
           FECHA: ${{ inputs.fecha }}
-          CAMPANIA: ${{ github.event.schedule == '17 15 * * *' && 'personalizado' || inputs.campania }}
-          YA: ${{ github.event.schedule == '17 15 * * *' || inputs.publicar }}
+          CAMPANIA: ${{ startsWith(github.event.schedule, '17 ') && 'personalizado' || inputs.campania }}
+          YA: ${{ startsWith(github.event.schedule, '17 ') || inputs.publicar }}
           PUBLICAR: ${{ vars.PUBLICAR || 'true' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}

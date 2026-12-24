@@ -70,3 +70,8 @@ def test_personalizado_diario():
     assert all(k % len(hs) for k in turnos)  # la de fin de año no sale durante el año
     assert len({(k % len(hs), p.formato("personalizado", k)) for k in turnos[:26]}) == 26  # 26 días sin repetir
     assert p.turno_personalizado(date(2026, 12, 24)) == 0
+
+
+def test_sin_voces(tmp_path):
+    (f, x, hz), = p.sin_voces([(None, "Hola a todos")], tmp_path)
+    assert f.exists() and max(p.boca(x, hz, 0)(t / 20) for t in range(20)) > .5

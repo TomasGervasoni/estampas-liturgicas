@@ -14,7 +14,7 @@ Plan completo: `python publicar.py --calendario`.
 
 ## Puesta en marcha
 
-Los dibujos y la animación se generan dentro de GitHub Actions. Las voces salen de Gemini TTS (gratis) y cada frase se guarda en `voces/`, así que se piden una sola vez.
+Los dibujos y la animación se generan dentro de GitHub Actions. Las voces salen de Gemini TTS (gratis) y cada frase se guarda en `voces/`, así que se piden una sola vez. Si Gemini falla o se queda sin cupo, ese corto sale igual, con música y subtítulos.
 
 El repo tiene que ser **público**: Instagram descarga las fotos desde ahí y, además, Actions es gratis.
 
