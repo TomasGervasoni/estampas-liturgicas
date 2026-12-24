@@ -2,8 +2,7 @@ name: Publicar
 
 on:
   schedule:
-    - cron: "17 15,17,19 * * *" # 12:17 en Argentina: personalizados, todos los días. Las otras horas son reintentos: GitHub a veces saltea corridas
-    - cron: "43 21,23 * * *" # 18:43 en Argentina, con reintento: campañas. El script decide si ese día toca
+    - cron: "17 0-2,15-23 * * *" # cada hora, de 12:17 a 23:17 en Argentina: GitHub demora o saltea corridas, y cada una publica lo que falte del día
   workflow_dispatch:
     inputs:
       voz:
@@ -43,8 +42,8 @@ jobs:
       - name: Generar y publicar
         env:
           FECHA: ${{ inputs.fecha }}
-          CAMPANIA: ${{ startsWith(github.event.schedule, '17 ') && 'personalizado' || inputs.campania }}
-          YA: ${{ startsWith(github.event.schedule, '17 ') || inputs.publicar }}
+          CAMPANIA: ${{ inputs.campania }}
+          YA: ${{ inputs.publicar }}
           PUBLICAR: ${{ vars.PUBLICAR || 'true' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
@@ -52,7 +51,14 @@ jobs:
           VOZ: ${{ inputs.voz }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: python publicar.py ${FECHA:+--fecha "$FECHA"} ${CAMPANIA:+--campania "$CAMPANIA"} $([ "$YA" = true ] && echo --publicar)
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            hora=$(TZ=America/Argentina/Cordoba date +%H%M); error=0
+            [ $hora -lt 1200 ] || python publicar.py --campania personalizado --publicar || error=1
+            [ $hora -lt 1810 ] || python publicar.py || error=1
+            exit $error
+          fi
+          python publicar.py ${FECHA:+--fecha "$FECHA"} ${CAMPANIA:+--campania "$CAMPANIA"} $([ "$YA" = true ] && echo --publicar)
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -61,6 +67,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
       - name: Guardar registro
+        if: always() # si algo falla después de publicar, igual queda anotado y no se repite
         run: |
           git config user.name bot
           git config user.email bot@users.noreply.github.com
