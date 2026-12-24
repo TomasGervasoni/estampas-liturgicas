@@ -53,12 +53,12 @@ PERSONAJES = {
 # Fechas especiales. "fecha" acepta: "MM-DD" | (día de semana 0=lunes..6=domingo, mes, cuál del mes) | días desde Pascua.
 # Se publica desde 25 días antes (o los de "antes") hasta ese día.
 # Para sumar una: agregala acá, escribí sus historias abajo y poné la estampa en disenos/<nombre>/.
-# "manual": no entra en el calendario; se publica a mano (Actions → Publicar → campaña). "cada_uno": cada prenda lleva un diseño distinto de la carpeta.
+# "manual": no entra en el calendario de campañas. "personalizado" sale todos los días al mediodía, rotando sus historias.
 FESTIVIDADES = {
-    "personalizado": {"manual": True, "cada_uno": True, "nombre": "fin de año", "hashtags": "#FinDeAño #AñoNuevo #RemerasPersonalizadas #RegalosPersonalizados #Familia",
-                      "cierre": "Pedí la tuya en la bio", "grupo": "Con el nombre de cada uno",
-                      "producto": "👕 Remeras de varios colores y buzos canguro negros, para toda la familia, los amigos o el trabajo. Cada prenda con su nombre.",
-                      "aviso": "✨ Elegís el diseño, el color y el nombre de cada uno. Consultanos los plazos para fin de año."},
+    "personalizado": {"manual": True, "nombre": "fin de año", "hashtags": "#RemerasPersonalizadas #EstampadoDTF #Cordoba #Argentina",
+                      "cierre": "Pedí la tuya en la bio",
+                      "producto": "👕 Remeras de varios colores y buzos canguro negros, desde una prenda hasta todo el grupo. Hechas en Córdoba, con envíos a todo el país.",
+                      "aviso": "✨ Elegís el diseño, el color y el texto. Consultanos precio y plazo de entrega."},
     "anio-nuevo": {"fecha": "01-01", "antes": 6, "sola": True, "nombre": "el Año Nuevo", "hashtags": "#AñoNuevo #FelizAñoNuevo", "para": "familia, amigos o trabajo"},
     "carnaval": {"fecha": -47, "nombre": "el Carnaval", "hashtags": "#Carnaval #Murga #Comparsa", "para": "murga, comparsa, barrio o amigos"},
     "vuelta-al-cole": {"fecha": "03-01", "nombre": "la vuelta al cole", "hashtags": "#VueltaAlCole #Docentes #Promo", "para": "curso, promo, docentes o cooperadora"},
@@ -91,6 +91,32 @@ HISTORIAS = {
     "personalizado": [
         ("Cada una con su nombre", "Este año, la abuela no quiso regalar cualquier cosa.",
          "Nieto", "Abu… ¡tiene mi nombre!", "Abuela", "La tuya y la de todos. Así brindamos juntos.", "Hay regalos que se llevan puestos."),
+        ('El equipo del barrio', 'Jugaban todos los domingos, cada uno con lo que tenía.',
+         'Hermano', '¿Quién ataja hoy? No se distingue nadie.', 'Nieto', 'Hoy sí: cada uno con su nombre.', 'Un equipo empieza por la camiseta.'),
+        ('La despedida', 'Faltaban dos semanas y nadie había organizado nada.',
+         'Amiga', '¿Y si vamos todas iguales?', 'Hija', 'Iguales no: ¡cada una con su apodo!', 'Hay fotos que se guardan para siempre.'),
+        ('Mi primer emprendimiento', 'Empezó vendiendo desde la cocina de su casa.',
+         'Mamá', 'Nadie sabe que esto es una marca.', 'Papá', 'Con tu logo puesto, lo van a saber todos.', 'Tu marca también se viste.'),
+        ('El cumple de papá', 'Todos los años la misma respuesta: «no necesito nada».',
+         'Hija', 'Este año no te salvás, pa.', 'Papá', '¿«El mejor del mundo»? Me lo voy a creer.', 'El mejor regalo tiene historia.'),
+        ('El viaje de amigos', 'Hace tres años que decían «este verano sí».',
+         'Nieto', '¿Y si esta vez va en serio?', 'Amiga', 'Ya encargué las remeras. Ahora no se baja nadie.', 'Primero la remera. Después, el viaje.'),
+        ('La promo', 'Quedaban pocos meses para el último timbre.',
+         'Alumno', 'No quiero que nos olvidemos.', 'Hija', 'Entonces pongamos los nombres de todos.', 'Hay grupos que se llevan puestos.'),
+        ('El uniforme nuevo', 'Eran cinco, y trabajaban como si fueran veinte.',
+         'Enfermera', 'Los clientes nunca saben a quién preguntarle.', 'Obrero', 'Con el nombre en el pecho, ya no hay dudas.', 'Vestí a tu equipo.'),
+        ('La gata de la abuela', 'Llegó un día de lluvia y no se fue más.',
+         'Nieto', 'Abu, ¿esa es Michi?', 'Abuela', 'Con corona, como corresponde.', 'Tu mascota, en tu remera.'),
+        ('Gracias, seño', 'Le enseñó a leer con una paciencia infinita.',
+         'Mamá', 'Queríamos algo que no fuera una taza más.', 'Seño', '¡No lo puedo creer! ¿Lo eligieron ustedes?', 'Un gracias que se lleva puesto.'),
+        ('La peña', 'Se juntaban los viernes, con guitarra y empanadas.',
+         'Guitarrero', 'Ya somos una peña de verdad.', 'Abuela', 'Falta una cosa: que se note.', 'Lo que se hace en grupo, se luce en grupo.'),
+        ('El aniversario', 'Él se acordó. Ella no lo podía creer.',
+         'Papá', 'No me olvidé. Mirá.', 'Mamá', '¡La fecha en que nos conocimos!', 'Tu historia también se estampa.'),
+        ('La idea en la servilleta', 'Llegó con un dibujo hecho en una servilleta.',
+         'Alumno', 'No sé dibujar, pero sería algo así.', 'Seño', 'Está buenísima. Dejanos el resto a nosotros.', 'Vos tenés la idea. Nosotros la hacemos remera.'),
+        ('La campaña solidaria', 'Querían arreglar el techo del comedor.',
+         'Peregrina', '¿Cómo juntamos la plata?', 'Hija', 'Hacemos una remera, y la vende todo el barrio.', 'Las buenas causas también se visten.'),
     ],
     "carnaval": [
         ('El bombo del abuelo', 'El bombo llevaba años guardado.',
@@ -274,6 +300,19 @@ HISTORIAS = {
 
 # Gancho de apertura de cada historia: lo primero que se lee y se escucha en el reel.
 GANCHOS = {
+    'El equipo del barrio': '¿Tu equipo todavía juega con remeras prestadas?',
+    'La despedida': 'Se casa tu amiga. ¿Ya tienen las remeras?',
+    'Mi primer emprendimiento': 'Tu emprendimiento merece verse profesional.',
+    'El cumple de papá': '¿Qué se le regala al que dice que no quiere nada?',
+    'El viaje de amigos': 'El viaje se organiza en el grupo. La remera, también.',
+    'La promo': 'La promo termina. La remera queda.',
+    'El uniforme nuevo': 'Un equipo se nota cuando trabaja junto.',
+    'La gata de la abuela': 'Hay alguien en tu casa que merece una remera.',
+    'Gracias, seño': 'Fin de clases. ¿Y el regalo para la seño?',
+    'La peña': '¿Tu peña ya tiene su propia remera?',
+    'El aniversario': 'Diez años juntos. ¿Y todavía sin remera de pareja?',
+    'La idea en la servilleta': '¿Tenés una idea dibujada? Con eso alcanza.',
+    'La campaña solidaria': 'Una remera también puede ayudar.',
     "Cada una con su nombre": "Este fin de año, el regalo lleva tu nombre.",
     "El bombo del abuelo": "Este bombo guardaba un secreto.",
     "La que no se animaba": "Todos bailaban. Menos ella.",
@@ -345,6 +384,19 @@ GANCHOS = {
 # Fondos: patio calle campo desierto rio lago barca huerto pueblo escuela iglesia basilica cocina cenaculo aula taller hospital
 # Cielos: amanecer dia atardecer noche gris | Poses: quieto camina reza triste señala arrodilla | Finales: abrazo caminan rodillas festejan mesa
 ESCENAS = {
+    'El equipo del barrio': ('campo', 'dia', '1', 'quieto', 'remera', 'festejan'),
+    'La despedida': ('patio', 'atardecer', '1', 'quieto', 'remera', 'festejan'),
+    'Mi primer emprendimiento': ('cocina', 'dia', '1', 'quieto', 'remera', 'abrazo'),
+    'El cumple de papá': ('patio', 'dia', '1', 'quieto', 'remera', 'abrazo'),
+    'El viaje de amigos': ('calle', 'amanecer', '1', 'quieto', 'remera', 'caminan'),
+    'La promo': ('escuela', 'atardecer', '1', 'quieto', 'remera', 'festejan'),
+    'El uniforme nuevo': ('calle', 'dia', '1', 'quieto', 'remera', 'abrazo'),
+    'La gata de la abuela': ('patio', 'atardecer', '2', 'quieto', 'remera', 'abrazo'),
+    'Gracias, seño': ('aula', 'dia', '2', 'quieto', 'remera', 'abrazo'),
+    'La peña': ('patio', 'noche', '1', 'quieto', 'remera', 'festejan'),
+    'El aniversario': ('calle', 'atardecer', '1', 'quieto', 'remera', 'abrazo'),
+    'La idea en la servilleta': ('taller', 'dia', '1', 'quieto', 'remera', 'festejan'),
+    'La campaña solidaria': ('calle', 'dia', '1', 'quieto', 'remera', 'festejan'),
     'Cada una con su nombre': ('patio', 'noche', '1', 'quieto', 'remera', 'mesa'),
     'El bombo del abuelo': ('taller', 'dia', '1', 'quieto', 'bombo', 'festejan'),
     'La que no se animaba': ('calle', 'noche', '1', 'triste', '', 'festejan'),
@@ -410,4 +462,23 @@ ESCENAS = {
     'Puertas cerradas': ('cenaculo', 'amanecer', '12', 'reza', 'llamas', 'festejan'),
     'Como fuego': ('cenaculo', 'dia', '12', 'quieto', 'llamas', 'festejan'),
     'Un mismo Espíritu': ('calle', 'dia', '2', 'señala', 'paloma', 'abrazo'),
+}
+
+# De cada historia personalizada: texto sobre el grupo, pregunta para que comenten y hashtags del tema.
+# Sus diseños están en disenos/personalizado/<número de historia>/.
+PERSONALIZADOS = {
+    'Cada una con su nombre': ('Con el nombre de cada uno', '¿Qué nombre no puede faltar en tu mesa este fin de año? 👇', '#FinDeAño #AñoNuevo #Familia'),
+    'El equipo del barrio': ('Tu equipo, tu diseño', '¿Cómo se llama tu equipo? Contanos en comentarios 👇', '#FutbolAmateur #RemerasDeEquipo #Futbol5'),
+    'La despedida': ('Una para cada amiga', '¿A quién le toca casarse? Etiquetala 💍', '#DespedidaDeSoltera #TeamNovia #Amigas'),
+    'Mi primer emprendimiento': ('Con el logo de tu negocio', '¿Tenés un emprendimiento? Dejanos tu marca acá 👇', '#Emprendedores #RopaDeTrabajo #UniformesPersonalizados'),
+    'El cumple de papá': ('Con la frase que quieras', '¿Qué frase le pondrías a tu papá?', '#RegalosOriginales #RegaloPersonalizado #Cumpleaños'),
+    'El viaje de amigos': ('Para todo el grupo', '¿A dónde se van este verano? ☀️', '#ViajeDeAmigos #Vacaciones #Verano'),
+    'La promo': ('La promo completa', '¿De qué promo sos? 🎓', '#Egresados #Promo #RemerasDeEgresados'),
+    'El uniforme nuevo': ('Uniformes para tu equipo', '¿Cuántos son en tu equipo? Te pasamos presupuesto 📲', '#UniformesDeTrabajo #Pymes #RopaCorporativa'),
+    'La gata de la abuela': ('Con el nombre de tu mascota', '¿Cómo se llama tu mascota? 🐾', '#Mascotas #AmoAMiPerro #AmoAMiGato'),
+    'Gracias, seño': ('Un gracias distinto', '¿A qué seño le dirías gracias hoy? 🍎', '#RegaloParaLaSeño #Docentes #GraciasSeño'),
+    'La peña': ('Para tu peña o tu club', 'Contanos el nombre de tu peña o tu club 🎸', '#Peña #Folklore #Club'),
+    'El aniversario': ('Para los dos', 'Etiquetá a tu persona favorita ❤️', '#Aniversario #RegaloParaParejas #Parejas'),
+    'La idea en la servilleta': ('De tu idea a la prenda', 'Contanos tu idea y te decimos cómo queda 💡', '#DiseñoPersonalizado #Estampados #DTF'),
+    'La campaña solidaria': ('Para tu causa', '¿Qué causa apoya tu comunidad? 🤝', '#Solidaridad #Comunidad #Barrio'),
 }

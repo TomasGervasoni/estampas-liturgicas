@@ -2,7 +2,8 @@ name: Publicar
 
 on:
   schedule:
-    - cron: "43 21 * * *" # 18:43 en Argentina. El script decide si ese día toca
+    - cron: "17 15 * * *" # 12:17 en Argentina: personalizados, todos los días
+    - cron: "43 21 * * *" # 18:43 en Argentina: campañas. El script decide si ese día toca
   workflow_dispatch:
     inputs:
       fecha:
@@ -36,8 +37,8 @@ jobs:
       - name: Generar y publicar
         env:
           FECHA: ${{ inputs.fecha }}
-          CAMPANIA: ${{ inputs.campania }}
-          YA: ${{ inputs.publicar }}
+          CAMPANIA: ${{ github.event.schedule == '17 15 * * *' && 'personalizado' || inputs.campania }}
+          YA: ${{ github.event.schedule == '17 15 * * *' || inputs.publicar }}
           PUBLICAR: ${{ vars.PUBLICAR || 'true' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}

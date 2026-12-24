@@ -510,7 +510,7 @@ def toma_inicio(g, t, D, e):
         s = 1.12 if solo else 1.; c.save(); g.el(x, y+(505 if paso is not None else 320)*s*p.get("alto", 1), 150*s, 22); c.set_source_rgba(*INK, .18 if not barca else 0); c.fill(); c.restore()
         if p.get("alto"): y += 190
         pie(g, p, x, y, s, t, 0, mira, animo, giro, m, paso, inc, fase=i*1.4)
-        if que in EN_MANO and i == 0: objeto(g, que, x+4, y+196*s*p.get("alto", 1), t, .95, e["estampas"][1 % len(e["estampas"])])
+        if que in EN_MANO and i == 0: objeto(g, que, x+4, y+196*s*p.get("alto", 1), t, 1.35 if que == "remera" else .95, e["estampas"][1 % len(e["estampas"])])
     if barca: g.path([(130, 1400), (960, 1400), (1010, 1340), (880, 1640), (240, 1640), (80, 1340)]); g.f(col("#B07A50"), 5); g.line([(110, 1420), (980, 1420)], 12, col("#8A5A3C"), 3)
     if e.get("confeti"): confeti(g, t)
     c.restore()

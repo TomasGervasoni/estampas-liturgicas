@@ -15,7 +15,7 @@ import soundfile
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 import animacion
-from contenido import ANIMO, CIERRE, CUENTA_IG, DIAS, ESCENAS, FESTIVIDADES, GANCHOS, HISTORIAS, MARCA, NARRADORA, PERSONAJES, PROPIO, TONO_VOZ, WHATSAPP
+from contenido import ANIMO, CIERRE, CUENTA_IG, DIAS, ESCENAS, FESTIVIDADES, GANCHOS, HISTORIAS, MARCA, NARRADORA, PERSONALIZADOS, PERSONAJES, PROPIO, TONO_VOZ, WHATSAPP
 
 RAIZ = Path(__file__).parent
 SALIDA = RAIZ / "salida"
@@ -118,6 +118,14 @@ def plan(y):
     return res
 
 
+def turno_personalizado(d):
+    """Número de publicación diaria de personalizados: k % n es la historia y k // n, cuántas veces ya salió."""
+    n, dia = len(HISTORIAS["personalizado"]), (d - date(2026, 12, 24)).days
+    if d.month == 12 and d.day >= 24 and dia % 2 == 0 and d.year == 2026:  # shortcut: el diseño de fin de año dice 2027; para otro año, cambiar los PNG de la carpeta 00 y esta línea
+        return n * (dia // 2)
+    return n * (dia // (n - 1)) + dia % (n - 1) + 1
+
+
 def formato(tiempo, k):
     n = len(HISTORIAS[tiempo])
     return "carrusel" if (k + k // n) % 2 else "reel"  # al repetirse una historia, cambia de formato
@@ -141,10 +149,14 @@ def epigrafe(d, tiempo, historia):
                                                   "Remeras de varios colores y buzos canguro negros, impresos a pedido.")
     lectura = f"📖 {EVANGELIO[tiempo][ciclo]} · Año litúrgico {'ABC'[ciclo]}\n\n" if tiempo in EVANGELIO else ""
     origen = "Historia de ficción" if fiesta else "Animación inspirada en el Evangelio y la tradición"
+    etiquetas = HASHTAGS[tiempo]
+    if titulo in PERSONALIZADOS:
+        _, pregunta, propias = PERSONALIZADOS[titulo]
+        titulo, cierre, etiquetas = GANCHOS[titulo], f"{cierre}\n\n{pregunta}", f"{propias} {etiquetas}"
     return (f"{titulo}\n\n{relato}\n\n{p1}: «{f1}»\n{p2}: «{f2}»\n\n{cierre}\n\n{lectura}{aviso}\n{producto}\n"
             f"🔗 {(fiesta or {}).get('cierre', CIERRE)}. {PROPIO}: escribinos por WhatsApp al +{WHATSAPP}\n\n"
             f"{origen}. Animación y voces hechas con herramientas de IA.\n\n"
-            f"{HASHTAGS[tiempo]} #TownEstiloUrbano {'#Personalizados' if fiesta else '#RemerasCatólicas #GrupoParroquial'}")
+            f"{etiquetas} #TownEstiloUrbano {'#Personalizados' if fiesta else '#RemerasCatólicas #GrupoParroquial'}")
 
 
 # ---------- Imágenes ----------
@@ -238,7 +250,7 @@ def pedir_voz(voz, estilo, texto):
     """Audio WAV de Gemini TTS (capa gratuita: 3 pedidos por minuto)."""
     cuerpo = {"input": [{"type": "user_input", "content": [{"type": "text", "text": texto, "annotations": [{"type": "speech_metadata", "style": estilo}]}]}],
               "response_format": {"type": "audio"}, "generation_config": {"speech_config": [{"voice": voz}]}}
-    for modelo in MODELOS_VOZ:
+    for modelo in list(MODELOS_VOZ):
         for _ in range(4):
             r = requests.post("https://generativelanguage.googleapis.com/v1beta/interactions", headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]},
                               json={"model": modelo, **cuerpo}, timeout=120)
@@ -248,6 +260,9 @@ def pedir_voz(voz, estilo, texto):
             print(f"Gemini {modelo} {r.status_code}: {r.text[:300]}")
             if r.status_code in (400, 401, 403):
                 raise SystemExit("Gemini rechazó el pedido de voz: revisá GEMINI_API_KEY.")
+            if "per day" in r.text:  # sin cupo hasta mañana: el resto de las frases va directo al otro modelo
+                MODELOS_VOZ.remove(modelo)
+                break
             time.sleep(25)
     raise SystemExit("No se pudieron generar las voces. No se publica nada.")
 
@@ -360,13 +375,15 @@ def publicar(tipo, archivos, texto):
 # ---------- Principal ----------
 def preparar(tiempo, k, alto):
     """Todo lo que necesita animacion.py para dibujar la historia `k` de esa campaña, y la placa final."""
-    historia = HISTORIAS[tiempo][k % len(HISTORIAS[tiempo])]
-    disenos = sorted((RAIZ / "disenos" / tiempo).glob("*.*g"))
+    i = k % len(HISTORIAS[tiempo])
+    historia = HISTORIAS[tiempo][i]
+    propio = tiempo == "personalizado"
+    disenos = sorted((RAIZ / "disenos" / tiempo / (f"{i:02d}" if propio else "")).glob("*.*g"))
     diseno = Image.open(disenos[k % len(disenos)]).convert("RGBA")
     fiesta = FESTIVIDADES.get(tiempo, {})
     producto = fiesta.get("placa")
     todos = [diseno]
-    if fiesta.get("cada_uno"):
+    if propio:  # cada prenda lleva un nombre distinto
         todos = [Image.open(f).convert("RGBA") for f in disenos]
         diseno = todos[3]
     placa = placa_final(diseno, 1080, alto, fiesta.get("cierre", CIERRE), producto, [todos[0], todos[2]] if len(todos) > 2 else None)
@@ -374,8 +391,8 @@ def preparar(tiempo, k, alto):
     escena = {"set": animacion.Set(lugar, cielo), "set_grupo": animacion.Set(lugar if fiesta else "iglesia", cielo), "p1": historia[2], "p2": historia[4],
               "quien": quien, "pose": pose, "objeto": objeto, "final": final, "producto": bool(producto), "placa": animacion.superficie(placa),
               "estampas": [animacion.superficie(x.resize((480, 480 * x.height // x.width), Image.LANCZOS)) for x in todos],
-              "grupo": fiesta.get("grupo", "Para todo tu grupo"),
-              "fuegos": tiempo in ("anio-nuevo", "personalizado"), "confeti": tiempo in ("carnaval", "egresados")}
+              "grupo": PERSONALIZADOS[historia[0]][0] if propio else "Para todo tu grupo",
+              "fuegos": tiempo == "anio-nuevo" or historia[0] == "Cada una con su nombre", "confeti": tiempo in ("carnaval", "egresados")}
     if lugar == "barca":
         escena["set_final"] = animacion.Set("lago", cielo)
     return historia, escena, placa
@@ -423,7 +440,10 @@ def main():
     if os.environ.get("IG_TOKEN"):  # se revisa todos los días, así un problema se ve antes de que toque publicar
         print("Conectado a Instagram como @" + ig("GET", CUENTA_IG, fields="username")["username"])
     if a.campania:
-        agenda[d] = (a.campania, 0)
+        if (pascua(d.year) - d).days in (1, 2):
+            print(f"{d}: Viernes y Sábado Santo no se publica.")
+            return
+        agenda[d] = (a.campania, turno_personalizado(d))
     if d not in agenda:
         print(f"{d}: no toca publicar.")
         return

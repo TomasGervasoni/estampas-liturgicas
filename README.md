@@ -7,7 +7,9 @@ Cada campaña empieza 25 días antes de su fecha (`ANTICIPO` en `publicar.py`) y
 - **Año litúrgico:** Adviento, Navidad, Bautismo del Señor, Cuaresma, Pascua, Pentecostés.
 - **Fechas especiales:** Año Nuevo, Carnaval, vuelta al cole, set de jardín, Trabajador, 25 de Mayo, Corpus Christi, Padre, 9 de Julio, Amigo, San Cayetano, Niñez, Maestro, Primavera, Luján, Madre, Tradición, Inmaculada, Egresados.
 
-Hay como mucho una publicación por día y al menos 3 días entre dos de la misma campaña. En Semana Santa solo sale Cuaresma, y el Viernes y Sábado Santo no se publica.
+- **Personalizados:** todos los días a las 12:17, rotando 13 temas (equipos, despedidas, emprendimientos, regalos…) en corto y carrusel.
+
+Las campañas salen a las 18:43. Hay como mucho una por día y al menos 3 días entre dos de la misma campaña. En Semana Santa solo sale Cuaresma, y el Viernes y Sábado Santo no se publica.
 Plan completo: `python publicar.py --calendario`.
 
 ## Puesta en marcha

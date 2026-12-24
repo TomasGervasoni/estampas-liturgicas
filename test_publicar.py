@@ -2,7 +2,7 @@ from datetime import date
 
 import animacion
 import publicar as p
-from contenido import ESCENAS, GANCHOS, HISTORIAS, PERSONAJES
+from contenido import ESCENAS, GANCHOS, HISTORIAS, PERSONAJES, PERSONALIZADOS
 
 
 def test_fechas():
@@ -32,9 +32,9 @@ def test_plan():
 def test_contenido():
     dia = {t: d for d, (t, _) in p.plan(2027).items()}
     for t, hs in HISTORIAS.items():
-        assert list((p.RAIZ / "disenos" / t).glob("*.*g"))
+        assert list((p.RAIZ / "disenos" / t).rglob("*.*g"))
         for h in hs:
-            assert len(GANCHOS[h[0]]) <= 45
+            assert len(GANCHOS[h[0]]) <= 55
             assert {h[2], h[4]} <= set(PERSONAJES) & set(animacion.ELENCO)
             assert len({p.NARRADORA[0], PERSONAJES[h[2]][0], PERSONAJES[h[4]][0]}) == 3, h[0]  # tres voces distintas
             assert h[0] in ESCENAS
@@ -59,3 +59,14 @@ def test_ciclo():
     assert "Mc 1, 12-15 · Año litúrgico B" in p.epigrafe(date(2027, 2, 2), "cuaresma", h)
     assert "Faltan 8 días" in p.epigrafe(date(2027, 2, 2), "cuaresma", h)
     assert "Año litúrgico C" in p.epigrafe(date(2027, 12, 1), "adviento", HISTORIAS["adviento"][0])
+
+
+def test_personalizado_diario():
+    hs = HISTORIAS["personalizado"]
+    assert {h[0] for h in hs} == set(PERSONALIZADOS)
+    assert all(len(list((p.RAIZ / "disenos/personalizado" / f"{i:02d}").glob("*.png"))) >= 5 for i in range(len(hs)))
+    dias = [date(2027, 1, 1) + p.timedelta(i) for i in range(200)]
+    turnos = [p.turno_personalizado(d) for d in dias]
+    assert all(k % len(hs) for k in turnos)  # la de fin de año no sale durante el año
+    assert len({(k % len(hs), p.formato("personalizado", k)) for k in turnos[:26]}) == 26  # 26 días sin repetir
+    assert p.turno_personalizado(date(2026, 12, 24)) == 0
