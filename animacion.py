@@ -433,7 +433,7 @@ def objeto(g, que, x, y, t, s=1.):
         for i in range(5): a = 14*math.sin(t*3+i); q = -320+i*160; glow(c, q, a, 100, (1, .8, .4), .55); g.path([(q, 40+a), (q-24, 4+a), (q-6, -50+a+6*math.sin(t*9+i)), (q+24, 2+a)]); g.f(col("#F2A23F"), 4)
     elif que == "barca": 
         c.rotate(.03*math.sin(t*1.5)); g.line([(0, -20), (0, -560)], 18, osc); g.path([(14, -540), (150, -400), (210, -150), (14, -130)]); g.f(col("#F6EAD2"), 4.5)
-    elif que == "bombo": g.el(0, 0, 112, 112); g.f(col("#D9573F"), 5); g.el(0, 0, 90, 90); g.f(col("#FBF3E2"), 5); g.el(0, 0, 30, 30); g.f(col("#EBC05F"), 4); g.line([(60, -60-20*abs(math.sin(t*6))), (150, -150)], 14, mad)
+    elif que == "bombo": g.el(0, 0, 112, 112); g.f(col("#D9573F"), 5); g.el(0, 0, 90, 90); g.f(col("#FBF3E2"), 5); g.el(0, 0, 30, 30); g.f(col("#EBC05F"), 4); g.line([(60, -60-20*math.sin(t*6)**2), (150, -150)], 14, mad)
     elif que == "libro": g.path([(0, -16), (-64, -40), (-108, -26), (-108, 44), (-60, 34), (0, 54), (60, 34), (108, 44), (108, -26), (64, -40)]); g.f((1, .98, .92), 4.5); g.line([(0, -12), (0, 48)], 4, INK, 0)
     elif que == "carta": c.rotate(-.08); g.rr(-80, -56, 160, 112, 8); g.f((1, .98, .92), 4.5); c.move_to(-78, -52); c.line_to(0, 14); c.line_to(78, -52); c.set_source_rgb(*INK); c.set_line_width(4); c.stroke(); g.el(0, 10, 16, 16); g.f(col("#D9573F"), 4)
     elif que == "flores":
@@ -497,7 +497,7 @@ def toma_inicio(g, t, D, e):
     if que and que not in EN_MANO: objeto(g, que, 540 if barca else 770, {"paloma": 620, "barrilete": 560, "llamas": 700, "barca": 1420}.get(que, 1420), t)
     for i, q in enumerate(e["quien"]):
         p = ELENCO[e["p"+q]]; giro = .6 if i == 0 else -.6; x = (400 if que and que not in EN_MANO and not barca else 540) if solo else (365, 715)[i]; y = 1050; paso = 0; inc = .05*math.sin(t*1.3+i); m = reposo(t, i); mira = giro; animo = .6
-        if pose == "camina": u = ease(t/(D*.95)); x += -190*(1-u); y += 7*abs(math.sin(t*5)); paso = t*5; m = (-100, 250+18*math.sin(t*5)), (104, 250-18*math.sin(t*5))
+        if pose == "camina": u = ease(t/(D*.95)); x += -190*(1-u); y += 7*math.sin(t*5)**2; paso = t*5; m = (-100, 250+18*math.sin(t*5)), (104, 250-18*math.sin(t*5))
         elif pose == "reza": m = (-12, 176), (14, 176); inc += .14; mira = .1; animo = .8
         elif pose == "triste": inc += .17; mira = .3; animo = -.7
         elif pose == "señala" and i == 0: m = m[0], (190, 90+8*math.sin(t*2)); animo = 1.
@@ -532,11 +532,11 @@ def toma_final(g, t, D, e):
                    lambda: pie(g, a, xa, 1060+alt(a), 1.08, t, 0, .7, 1.1, .6, ((-108, 262), (108+44*u, 262-196*u)), 0, mb+.02*math.sin(t*1.6))]
         for d in (reversed(dibujos) if a.get("alas") else dibujos): d()
     elif f == "caminan":
-        for i, p in enumerate((b, a)): pie(g, p, 690-300*i+60*u, 1050+alt(p)+6*abs(math.sin(t*5+i)), 1.06, t, 0, .6 if i else -.4, 1.1, .4, ((-100, 250+16*math.sin(t*5+i)), (100, 250-16*math.sin(t*5+i))), t*5+i, .03*math.sin(t*2+i), fase=i)
+        for i, p in enumerate((b, a)): pie(g, p, 690-300*i+60*u, 1050+alt(p)+6*math.sin(t*5+i)**2, 1.06, t, 0, .6 if i else -.4, 1.1, .4, ((-100, 250+16*math.sin(t*5+i)), (100, 250-16*math.sin(t*5+i))), t*5+i, .03*math.sin(t*2+i), fase=i)
     elif f == "rodillas":
         pie(g, a, 700, 1010+alt(a), 1.1, t, 0, -.5, 1., -.5, ((-120-30*u, 230-60*u), (108, 262)), 0, .04, fase=1); pie(g, b, 360, 1240+alt(b), 1.1, t, 0, .5, .9, .5, ((-12, 176), (14, 176)), None, -.06*u)
     elif f == "festejan":
-        for i, p in enumerate((a, b)): s = -1 if i == 0 else 1; al = 10*abs(math.sin(t*4+i)); pie(g, p, 380+320*i, 1050+alt(p)-al, 1.08, t, .35, -.4*s, 1.3, -.3*s, ((-112-100*u*(i == 0), 262-405*u*(i == 0)+10*math.sin(t*5)), (112+100*u*(i == 1), 262-405*u*(i == 1)+10*math.sin(t*5))), 0, .04*math.sin(t*3+i), fase=i)
+        for i, p in enumerate((a, b)): s = -1 if i == 0 else 1; al = 10*math.sin(t*4+i)**2; pie(g, p, 380+320*i, 1050+alt(p)-al, 1.08, t, .35, -.4*s, 1.3, -.3*s, ((-112-100*u*(i == 0), 262-405*u*(i == 0)+10*math.sin(t*5)), (112+100*u*(i == 1), 262-405*u*(i == 1)+10*math.sin(t*5))), 0, .04*math.sin(t*3+i), fase=i)
     else:  # mesa
         pie(g, a, 330, 1050+alt(a)*.6, 1.08, t, .15, .5, 1.1, .5, ((-70, 250), (120+20*u, 236-70*u)), None, .03*math.sin(t*2)); pie(g, b, 750, 1050+alt(b)*.6, 1.08, t, 0, -.5, 1.2, -.5, ((-80, 240), (70, 250)), None, .03*math.sin(t*2+1), fase=1); mesa(g, 90, 990, 1330, t)
     delante = {"oveja_perdida": "cordero"}.get(que, que)
@@ -549,9 +549,9 @@ def toma_grupo(g, t, D, e):
     c = g.c; c.save(); camara(c, 1.09-.05*ease(t/D), 540, 1120); e["set_grupo"].pintar(g, t); fiesta(g, t, e)
     for i, x in enumerate((130, 400, 680, 950)):
         s = ease((t+.35-.06*i)/.6); lado = {0: ((-196, -160+12*math.sin(t*5)), None), 3: (None, (196, -160+12*math.sin(t*5+1)))}.get(i)
-        pie(g, GRUPO[i], x, 1130+500*(1-s)-5*abs(math.sin(t*3+i)), .94, t, .3+.15*math.sin(t*3+i), 0, 1.2, .15*math.sin(i*2), lado, None, .035*math.sin(t*2+i), e["estampa"], i*.9, largo=600)
+        pie(g, GRUPO[i], x, 1130+500*(1-s)-5*math.sin(t*3+i)**2, .94, t, .3+.15*math.sin(t*3+i), 0, 1.2, .15*math.sin(i*2), lado, None, .035*math.sin(t*2+i), e["estampa"], i*.9, largo=600)
     for i, x in enumerate((190, 540, 890)):
-        s = ease((t+.28-.08*i)/.6); pie(g, GRUPO[4+i], x, 1440+600*(1-s)-5*abs(math.sin(t*3+i+1)), 1.22, t, .3+.15*math.sin(t*3.3+i*2), 0, 1.25, 0, ((-128, 320), (128, 320)), None, .03*math.sin(t*2.2+i*2), e["estampa"], i*1.3+.5, largo=640)
+        s = ease((t+.28-.08*i)/.6); pie(g, GRUPO[4+i], x, 1440+600*(1-s)-5*math.sin(t*3+i+1)**2, 1.22, t, .3+.15*math.sin(t*3.3+i*2), 0, 1.25, 0, ((-128, 320), (128, 320)), None, .03*math.sin(t*2.2+i*2), e["estampa"], i*1.3+.5, largo=640)
     if e.get("confeti"): confeti(g, t)
     c.restore()
 
@@ -597,7 +597,7 @@ def video(e, bocas, capas, duracion, destino):
             t = T-st[i]
             if not 0 <= t < duracion[i]: continue
             a = 1 if i == 0 else ease(t/FUNDIDO); c.set_source_surface(cuadro(e, lista, i, t, duracion[i])); c.paint_with_alpha(a)
-            if capas[i]: c.set_source_surface(capas[i]); c.paint_with_alpha(ease(t/.25) if i else 1)
+            if capas[i]: c.set_source_surface(capas[i]); c.paint_with_alpha(ease((t-.15)/.4) if i else 1)
         pr.stdin.write(bytes(s.get_data()))
     pr.stdin.close()
     if pr.wait(): raise SystemExit("ffmpeg no pudo armar el video.")

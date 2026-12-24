@@ -15,7 +15,7 @@ import soundfile
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 import animacion
-from contenido import CIERRE, CUENTA_IG, DIAS, ESCENAS, FESTIVIDADES, GANCHOS, HISTORIAS, MARCA, NARRADORA, PERSONAJES, PROPIO, TONO_VOZ, WHATSAPP
+from contenido import ANIMO, CIERRE, CUENTA_IG, DIAS, ESCENAS, FESTIVIDADES, GANCHOS, HISTORIAS, MARCA, NARRADORA, PERSONAJES, PROPIO, TONO_VOZ, WHATSAPP
 
 RAIZ = Path(__file__).parent
 SALIDA = RAIZ / "salida"
@@ -266,19 +266,22 @@ def locutar(frases):
 
 
 def boca(x, hz, inicio):
-    """Apertura de la boca (0 a 1) en cada momento, según el volumen de la voz."""
-    k = hz // animacion.FPS
+    """Apertura de la boca (0 a 1) en cada momento, según el volumen de la voz, suavizada para que no tiemble."""
+    k = hz // 100
     e = np.sqrt((x[:len(x) // k * k].reshape(-1, k) ** 2).mean(1))
-    e = np.convolve(np.r_[0, np.clip(e / np.percentile(e, 92), 0, 1), 0], [.25, .5, .25], "same")
-    return lambda t: float(e[int((t - inicio) * animacion.FPS)]) if 0 <= (t - inicio) * animacion.FPS < len(e) else 0.
+    e = np.clip(e / np.percentile(e, 92), 0, 1)
+    curva = np.hanning(15)
+    e = np.convolve(np.pad(e, 10), curva / curva.sum(), "same")
+    return lambda t: float(np.interp((t - inicio) * 100 + 10, np.arange(len(e)), e, 0, 0))
 
 
 def armar_reel(escena, historia, cta, musica, destino):
     titulo, _, p1, f1, p2, f2, cierre = historia
-    v1, v2 = PERSONAJES[p1], PERSONAJES[p2]
+    (v1, m1), (v2, m2) = PERSONAJES[p1], PERSONAJES[p2]
+    a1, a2 = ANIMO[escena["pose"]], ANIMO[escena["final"]]
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        audio = locutar([(NARRADORA, GANCHOS[titulo]), (v1, f1), (v2, f2), (NARRADORA, cierre), (NARRADORA, f"{cta}. {PROPIO}.")])
+        audio = locutar([(NARRADORA, GANCHOS[titulo]), ((v1, f"{m1}, {a1}".strip(", ")), f1), ((v2, f"{m2}, {a2}".strip(", ")), f2), (NARRADORA, cierre), (NARRADORA, f"{cta}. {PROPIO}.")])
         largo = [len(x) / hz for _, x, hz in audio]
         espera = [.35, .5, .5, .5, .5]  # silencio antes de cada frase
         dur = [max(2.8, largo[0] + 1), largo[1] + 1.1, largo[2] + 1.1, max(3, largo[3] + 1), 2.4, largo[4] + 1.2]
@@ -289,8 +292,8 @@ def armar_reel(escena, historia, cta, musica, destino):
         arranca = [st[i] + e for i, e in zip((0, 1, 2, 3, 5), espera)]
         assert all(a + d < b for a, d, b in zip(arranca, largo, arranca[1:])), "hay voces superpuestas"
         total = st[-1] + dur[-1]
-        filtros = [f"[{i + 1}:a]aresample=48000,adelay={int(a * 1000)}:all=1,volume=1.6[s{i}]" for i, a in enumerate(arranca)]
-        filtros.append(f"[6:a]aresample=48000,volume=0.16,afade=t=in:d=1,afade=t=out:st={total - 1.5:.2f}:d=1.5[m]")
+        filtros = [f"[{i + 1}:a]aresample=48000,highpass=f=70,loudnorm=I=-16:TP=-2:LRA=9,aresample=48000,adelay={int(a * 1000)}:all=1[s{i}]" for i, a in enumerate(arranca)]
+        filtros.append(f"[6:a]aresample=48000,loudnorm=I=-34,aresample=48000,afade=t=in:d=1,afade=t=out:st={total - 1.5:.2f}:d=1.5[m]")
         filtros.append("[m][s0][s1][s2][s3][s4]amix=inputs=6:duration=first:normalize=0,alimiter=limit=0.95,aformat=channel_layouts=stereo[a]")
         ffmpeg("-i", mudo, *[x for w, _, _ in audio for x in ("-i", w)], "-stream_loop", -1, "-i", musica, "-filter_complex", ";".join(filtros),
                "-map", "0:v", "-map", "[a]", "-t", f"{total:.3f}", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", destino)

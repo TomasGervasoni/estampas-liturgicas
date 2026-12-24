@@ -8,7 +8,10 @@ PROPIO = "Hacemos tu diseño personalizado"
 DIAS = {1, 3, 5, 6}  # días de publicación: 0=lunes ... 6=domingo (martes, jueves, sábado y domingo)
 
 # Voces de Gemini TTS. TONO_VOZ vale para todas; cada personaje suma su voz y, si hace falta, un matiz.
-TONO_VOZ = "español rioplatense de Argentina, actuación natural y cálida de corto animado, ritmo de conversación, sin sonar a locutor"
+TONO_VOZ = "acento rioplatense de Argentina, voz natural y cercana, como hablándole a alguien de la familia"
+# Emoción de cada frase según lo que pasa en la escena: la pose inicial para el personaje 1 y el final para el 2.
+ANIMO = {"quieto": "con curiosidad", "camina": "con esperanza", "reza": "en voz baja, con fe", "triste": "con la voz apenas quebrada", "señala": "con entusiasmo", "arrodilla": "conmovido",
+         "abrazo": "con ternura", "caminan": "con serenidad", "rodillas": "con asombro y reverencia", "festejan": "con alegría, sonriendo", "mesa": "con calidez"}
 NARRADORA = ("Sulafat", "narradora íntima, como contando un secreto")
 PERSONAJES = {
     "Jesús": ("Algieba", "sereno y cercano"),
