@@ -279,7 +279,7 @@ def fuego(g, t, t0, x, y, R, cc, n=18):
     if u < 0 or u > 2.1: return
     if u < .45:
         v = ease(u/.45); yy = H*.62+(y-H*.62)*v; c.move_to(x, yy+80*(1-v)+20); c.line_to(x, yy); c.set_source_rgba(1, .9, .6, .9); c.set_line_width(6); c.set_line_cap(C.LINE_CAP_ROUND); c.stroke(); return
-    v = 1-(1-clamp((u-.45)/1.2))**3; a = 1-ease((u-1.1)/1.); glow(c, x, y, R*1.6, col(cc), .30*a); c.set_line_cap(C.LINE_CAP_ROUND)
+    v = 1-(1-clamp((u-.45)/1.2))**3; a = 1-ease((u-1.1)/1.); glow(c, x, y, R*1.6, col(cc), .30*a*ease((u-.45)/.35)); c.set_line_cap(C.LINE_CAP_ROUND)
     for i in range(n):
         an = 2*math.pi*i/n; r = R*v*(1 if i % 2 else .7); gy = 60*(u-.45)**2; r0 = r*(.35+.55*clamp((u-.6)))
         c.move_to(x+r0*math.cos(an), y+r0*math.sin(an)+gy); c.line_to(x+r*math.cos(an), y+r*math.sin(an)+gy); c.set_source_rgba(*col(cc), a); c.set_line_width(8); c.stroke(); g.el(x+(r+13)*math.cos(an), y+(r+13)*math.sin(an)+gy, 6, 6); g.f((1, .95, .8), a=a)
