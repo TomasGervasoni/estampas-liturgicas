@@ -19,13 +19,13 @@ def test_fechas():
 def test_plan():
     for y in range(2027, 2047):
         agenda, pas = p.plan(y), p.pascua(y)
-        assert {t for t, _ in agenda.values()} == set(HISTORIAS)
+        assert {t for t, _ in agenda.values()} == set(HISTORIAS) - {"personalizado"}
         for d, (t, _) in agenda.items():
             assert t in p.vigentes(d)
             assert (pas - d).days not in (1, 2)
             if 0 < (pas - d).days <= 7:
                 assert t == "cuaresma"
-        for t in HISTORIAS:  # toda campaña sale varias veces
+        for t in set(HISTORIAS) - {"personalizado"}:  # toda campaña sale varias veces
             assert sum(x == t for x, _ in agenda.values()) >= 2, (y, t)
 
 
@@ -38,7 +38,7 @@ def test_contenido():
             assert {h[2], h[4]} <= set(PERSONAJES) & set(animacion.ELENCO)
             assert len({p.NARRADORA[0], PERSONAJES[h[2]][0], PERSONAJES[h[4]][0]}) == 3, h[0]  # tres voces distintas
             assert h[0] in ESCENAS
-            assert len(p.epigrafe(dia[t], t, h)) <= 2200
+            assert len(p.epigrafe(dia.get(t, date(2026, 12, 24)), t, h)) <= 2200
 
 
 def test_festividades():

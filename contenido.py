@@ -53,7 +53,12 @@ PERSONAJES = {
 # Fechas especiales. "fecha" acepta: "MM-DD" | (día de semana 0=lunes..6=domingo, mes, cuál del mes) | días desde Pascua.
 # Se publica desde 25 días antes (o los de "antes") hasta ese día.
 # Para sumar una: agregala acá, escribí sus historias abajo y poné la estampa en disenos/<nombre>/.
+# "manual": no entra en el calendario; se publica a mano (Actions → Publicar → campaña). "cada_uno": cada prenda lleva un diseño distinto de la carpeta.
 FESTIVIDADES = {
+    "personalizado": {"manual": True, "cada_uno": True, "nombre": "fin de año", "hashtags": "#FinDeAño #AñoNuevo #RemerasPersonalizadas #RegalosPersonalizados #Familia",
+                      "cierre": "Pedí la tuya en la bio", "grupo": "Con el nombre de cada uno",
+                      "producto": "👕 Remeras de varios colores y buzos canguro negros, para toda la familia, los amigos o el trabajo. Cada prenda con su nombre.",
+                      "aviso": "✨ Elegís el diseño, el color y el nombre de cada uno. Consultanos los plazos para fin de año."},
     "anio-nuevo": {"fecha": "01-01", "antes": 6, "sola": True, "nombre": "el Año Nuevo", "hashtags": "#AñoNuevo #FelizAñoNuevo", "para": "familia, amigos o trabajo"},
     "carnaval": {"fecha": -47, "nombre": "el Carnaval", "hashtags": "#Carnaval #Murga #Comparsa", "para": "murga, comparsa, barrio o amigos"},
     "vuelta-al-cole": {"fecha": "03-01", "nombre": "la vuelta al cole", "hashtags": "#VueltaAlCole #Docentes #Promo", "para": "curso, promo, docentes o cooperadora"},
@@ -83,6 +88,10 @@ FESTIVIDADES = {
 
 # (título, relato para el epígrafe, personaje 1, qué dice, personaje 2, qué dice, cierre)
 HISTORIAS = {
+    "personalizado": [
+        ("Cada una con su nombre", "Este año, la abuela no quiso regalar cualquier cosa.",
+         "Nieto", "Abu… ¡tiene mi nombre!", "Abuela", "La tuya y la de todos. Así brindamos juntos.", "Hay regalos que se llevan puestos."),
+    ],
     "carnaval": [
         ('El bombo del abuelo', 'El bombo llevaba años guardado.',
          'Abuelo', 'Con este salí yo mi primer carnaval.', 'Murguero', 'Este año, salimos juntos.', 'La alegría también se hereda.'),
@@ -265,6 +274,7 @@ HISTORIAS = {
 
 # Gancho de apertura de cada historia: lo primero que se lee y se escucha en el reel.
 GANCHOS = {
+    "Cada una con su nombre": "Este fin de año, el regalo lleva tu nombre.",
     "El bombo del abuelo": "Este bombo guardaba un secreto.",
     "La que no se animaba": "Todos bailaban. Menos ella.",
     "El primer día": "La seño estaba más nerviosa que los chicos.",
@@ -335,6 +345,7 @@ GANCHOS = {
 # Fondos: patio calle campo desierto rio lago barca huerto pueblo escuela iglesia basilica cocina cenaculo aula taller hospital
 # Cielos: amanecer dia atardecer noche gris | Poses: quieto camina reza triste señala arrodilla | Finales: abrazo caminan rodillas festejan mesa
 ESCENAS = {
+    'Cada una con su nombre': ('patio', 'noche', '1', 'quieto', 'remera', 'mesa'),
     'El bombo del abuelo': ('taller', 'dia', '1', 'quieto', 'bombo', 'festejan'),
     'La que no se animaba': ('calle', 'noche', '1', 'triste', '', 'festejan'),
     'El primer día': ('escuela', 'amanecer', '1', 'quieto', 'libro', 'abrazo'),

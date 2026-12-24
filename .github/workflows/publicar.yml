@@ -8,6 +8,13 @@ on:
       fecha:
         description: "Vista previa de otra fecha (AAAA-MM-DD). Vacío = hoy"
         required: false
+      campania:
+        description: "Campaña manual, por ejemplo: personalizado"
+        required: false
+      publicar:
+        description: "Publicar ahora la campaña manual (sin tildar, solo la genera)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -29,11 +36,13 @@ jobs:
       - name: Generar y publicar
         env:
           FECHA: ${{ inputs.fecha }}
+          CAMPANIA: ${{ inputs.campania }}
+          YA: ${{ inputs.publicar }}
           PUBLICAR: ${{ vars.PUBLICAR || 'true' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: python publicar.py ${FECHA:+--fecha "$FECHA"}
+        run: python publicar.py ${FECHA:+--fecha "$FECHA"} ${CAMPANIA:+--campania "$CAMPANIA"} $([ "$YA" = true ] && echo --publicar)
       - uses: actions/upload-artifact@v6
         if: always()
         with:

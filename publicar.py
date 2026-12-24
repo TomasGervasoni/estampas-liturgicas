@@ -74,7 +74,7 @@ def campanias(y):
         primero = date(anio, mes, 1)
         return primero + dias((fecha[0] - primero.weekday()) % 7 + 7 * (fecha[2] - 1))
 
-    fiestas = {t: (dia(f["fecha"]) - dias(f.get("antes", ANTICIPO)), dia(f["fecha"]), dia(f["fecha"])) for t, f in FESTIVIDADES.items()}
+    fiestas = {t: (dia(f["fecha"]) - dias(f.get("antes", ANTICIPO)), dia(f["fecha"]), dia(f["fecha"])) for t, f in FESTIVIDADES.items() if not f.get("manual")}
     return fiestas | {
         "adviento": (adv - antes, adv, nav - dias(1)),
         "navidad": (nav - antes, nav, bau - dias(1)),
@@ -126,7 +126,8 @@ def formato(tiempo, k):
 # ---------- Texto ----------
 def epigrafe(d, tiempo, historia):
     titulo, relato, p1, f1, p2, f2, cierre = historia
-    ini = vigentes(d)[tiempo][1]
+    fiesta = FESTIVIDADES.get(tiempo)
+    ini = d if fiesta and fiesta.get("manual") else vigentes(d)[tiempo][1]
     y = anio_liturgico(ini)
     ciclo = y % 3 - 1 if y % 3 else 2  # 0=A 1=B 2=C
     faltan = (ini - d).days
@@ -134,8 +135,8 @@ def epigrafe(d, tiempo, historia):
     aviso = f"🗓️ {'Falta 1 día' if faltan == 1 else f'Faltan {faltan} días'} para {NOMBRES[tiempo]} ({fecha})." if faltan > 0 else f"🗓️ Vivimos {NOMBRES[tiempo]}."
     # Con menos de 10 días no se da a entender que el pedido llega para la fecha.
     aviso += " Ya estamos tomando pedidos." if faltan >= 10 else " Consultanos el plazo de entrega para tu grupo."
-    fiesta = FESTIVIDADES.get(tiempo)
-    quienes = fiesta["para"] if fiesta else "parroquia, coro, catequesis, retiro o misión"
+    aviso = (fiesta or {}).get("aviso", aviso)
+    quienes = fiesta.get("para") if fiesta else "parroquia, coro, catequesis, retiro o misión"
     producto = (fiesta or {}).get("producto") or (f"👕 Un mismo diseño para todo el grupo: {quienes}. "
                                                   "Remeras de varios colores y buzos canguro negros, impresos a pedido.")
     lectura = f"📖 {EVANGELIO[tiempo][ciclo]} · Año litúrgico {'ABC'[ciclo]}\n\n" if tiempo in EVANGELIO else ""
@@ -185,8 +186,9 @@ BUZO = [(-70, -290), (-160, -262), (-235, -150), (-300, 235), (-225, 255), (-178
         (225, 255), (300, 235), (235, -150), (160, -262), (70, -290)]
 
 
-def placa_final(diseno, w, h, cta, producto=None):
-    """El producto real, sin IA: la foto, o la estampa sobre remeras de colores y un buzo negro."""
+def placa_final(diseno, w, h, cta, producto=None, laterales=None):
+    """El producto real: la foto, o la estampa sobre remeras de colores y un buzo negro (con otros diseños si hay `laterales`)."""
+    estampas = iter([*(laterales or [diseno, diseno]), diseno])
     esc = 2
     img = Image.new("RGB", (w * esc, h * esc), "#F4EDE0")
     dr = ImageDraw.Draw(img)
@@ -212,8 +214,10 @@ def placa_final(diseno, w, h, cta, producto=None):
             dr.line([pt(-120, 300), pt(-120, 225), pt(-80, 165), pt(80, 165), pt(120, 225), pt(120, 300)], fill="#5A5A62", width=4, joint="curve")
             for lado in (-28, 28):
                 dr.line([pt(lado, -262), pt(lado, -175)], fill="#D8D8DC", width=5)
-        ancho = int((195 if not buzo else 185) * s * esc)
-        e = diseno.resize((ancho, ancho * diseno.height // diseno.width), Image.LANCZOS)
+        e = next(estampas)
+        alto_e = int((258 if not buzo else 245) * s * esc)
+        ancho = alto_e * e.width // e.height
+        e = e.resize((ancho, alto_e), Image.LANCZOS)
         img.paste(e, (int(x * esc - ancho / 2), int((y - (185 if not buzo else 95) * s) * esc)), e)
     img = img.resize((w, h), Image.LANCZOS)
     dr = ImageDraw.Draw(img)
@@ -285,7 +289,7 @@ def armar_reel(escena, historia, cta, musica, destino):
         largo = [len(x) / hz for _, x, hz in audio]
         espera = [.35, .5, .5, .5, .5]  # silencio antes de cada frase
         dur = [max(2.8, largo[0] + 1), largo[1] + 1.1, largo[2] + 1.1, max(3, largo[3] + 1), 2.4, largo[4] + 1.2]
-        textos = [(GANCHOS[titulo], 92, True), (f1, 68, False), (f2, 68, False), (cierre, 68, False), None if escena["producto"] else ("Para todo tu grupo", 88, True), None]
+        textos = [(GANCHOS[titulo], 92, True), (f1, 68, False), (f2, 68, False), (cierre, 68, False), None if escena["producto"] else (escena["grupo"], 88, True), None]
         capas = [animacion.superficie(capa_texto(t[0], 1080, 1920, *t[1:])) if t else None for t in textos]
         mudo = tmp / "mudo.mp4"
         st = animacion.video(escena, [boca(audio[i][1], audio[i][2], espera[i]) for i in (1, 2)], capas, dur, mudo)
@@ -361,12 +365,17 @@ def preparar(tiempo, k, alto):
     diseno = Image.open(disenos[k % len(disenos)]).convert("RGBA")
     fiesta = FESTIVIDADES.get(tiempo, {})
     producto = fiesta.get("placa")
-    placa = placa_final(diseno, 1080, alto, fiesta.get("cierre", CIERRE), producto)
+    todos = [diseno]
+    if fiesta.get("cada_uno"):
+        todos = [Image.open(f).convert("RGBA") for f in disenos]
+        diseno = todos[3]
+    placa = placa_final(diseno, 1080, alto, fiesta.get("cierre", CIERRE), producto, [todos[0], todos[2]] if len(todos) > 2 else None)
     lugar, cielo, quien, pose, objeto, final = ESCENAS[historia[0]]
     escena = {"set": animacion.Set(lugar, cielo), "set_grupo": animacion.Set(lugar if fiesta else "iglesia", cielo), "p1": historia[2], "p2": historia[4],
               "quien": quien, "pose": pose, "objeto": objeto, "final": final, "producto": bool(producto), "placa": animacion.superficie(placa),
-              "estampa": animacion.superficie(diseno.resize((480, 480 * diseno.height // diseno.width), Image.LANCZOS)),
-              "fuegos": tiempo == "anio-nuevo", "confeti": tiempo in ("carnaval", "egresados")}
+              "estampas": [animacion.superficie(x.resize((480, 480 * x.height // x.width), Image.LANCZOS)) for x in todos],
+              "grupo": fiesta.get("grupo", "Para todo tu grupo"),
+              "fuegos": tiempo in ("anio-nuevo", "personalizado"), "confeti": tiempo in ("carnaval", "egresados")}
     if lugar == "barca":
         escena["set_final"] = animacion.Set("lago", cielo)
     return historia, escena, placa
@@ -383,7 +392,7 @@ def generar(d, tiempo, k):
         destino = SALIDA / "reel.mp4"
         armar_reel(escena, historia, FESTIVIDADES.get(tiempo, {}).get("cierre", CIERRE), musicas[k % len(musicas)], destino)
         return tipo, [destino], texto
-    textos = [(GANCHOS[historia[0]], 88, True), (historia[3], 60, False), (historia[5], 60, False), (historia[6], 60, False), ("Para todo tu grupo", 76, True)]
+    textos = [(GANCHOS[historia[0]], 88, True), (historia[3], 60, False), (historia[5], 60, False), (historia[6], 60, False), (escena["grupo"], 76, True)]
     laminas = [f.crop((0, 330, 1080, 1680)) for f in animacion.fotos(escena)]
     if escena["producto"]:
         laminas.pop()
@@ -401,6 +410,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fecha", type=date.fromisoformat)
     ap.add_argument("--calendario", action="store_true")
+    ap.add_argument("--campania", choices=[t for t, f in FESTIVIDADES.items() if f.get("manual")], help="campaña manual")
+    ap.add_argument("--publicar", action="store_true", help="con --campania: publica ahora")
     a = ap.parse_args()
     hoy = datetime.now(ZoneInfo("America/Argentina/Cordoba")).date()
     d = a.fecha or hoy
@@ -411,14 +422,16 @@ def main():
         return
     if os.environ.get("IG_TOKEN"):  # se revisa todos los días, así un problema se ve antes de que toque publicar
         print("Conectado a Instagram como @" + ig("GET", CUENTA_IG, fields="username")["username"])
+    if a.campania:
+        agenda[d] = (a.campania, 0)
     if d not in agenda:
         print(f"{d}: no toca publicar.")
         return
-    real = os.environ.get("PUBLICAR") == "true" and not a.fecha
-    if real and any(f["fecha"] == str(d) for f in csv.DictReader(REGISTRO.open(encoding="utf-8"))):
+    real = os.environ.get("PUBLICAR") == "true" and not a.fecha and (a.publicar or not a.campania)
+    tiempo, k = agenda[d]
+    if real and any((f["fecha"], f["tiempo"]) == (str(d), tiempo) for f in csv.DictReader(REGISTRO.open(encoding="utf-8"))):
         print(f"{d}: ya se publicó.")
         return
-    tiempo, k = agenda[d]
     tipo, archivos, texto = generar(d, tiempo, k)
     print(f"{d}: {tipo} de {tiempo} generado.")
     if real:

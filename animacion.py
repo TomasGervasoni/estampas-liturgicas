@@ -204,7 +204,7 @@ def torso(g, p, t, ancho=1., largo=330, print_=None, fase=0, vuelo=0):
     if p.get("buzo"): c.set_source_rgb(.42, .40, .44); c.set_line_width(4); c.move_to(-86, largo); c.line_to(-86, 262); c.line_to(-56, 232); c.line_to(56, 232); c.line_to(86, 262); c.line_to(86, largo); c.stroke()
     c.restore()
     if print_:
-        s = print_; k = 142/s.get_width(); c.save(); c.translate(-71, 34); c.scale(k, k); c.set_source_surface(s); c.get_source().set_filter(C.FILTER_BEST); c.paint(); c.restore()
+        s = print_; k = 188/s.get_height(); c.save(); c.translate(-k*s.get_width()/2, 34); c.scale(k, k); c.set_source_surface(s); c.get_source().set_filter(C.FILTER_BEST); c.paint(); c.restore()
     if p.get("buzo"):
         for x in (-20, 20): g.line([(x, 0), (x*1.1, 40)], 4, (.85, .84, .86), 0)
     elif not p.get("flores"):
@@ -405,7 +405,7 @@ class Set:
 
 
 # ---------- Objetos ----------
-def objeto(g, que, x, y, t, s=1.):
+def objeto(g, que, x, y, t, s=1., estampa=None):
     c = g.c; c.save(); c.translate(x, y); c.scale(s, s); mad, osc = col("#B98352"), col("#8A5A3C")
     if que == "cruz": c.rotate(.12); g.line([(0, 140), (0, -520)], 46, mad); g.line([(-170, -330), (170, -330)], 46, mad)
     elif que == "pesebre":
@@ -463,6 +463,9 @@ def objeto(g, que, x, y, t, s=1.):
     elif que == "mochila": g.rr(-76, -100, 152, 190, 54); g.f(col("#5F9BC8"), 5); g.rr(-54, 0, 108, 70, 20); g.f(col("#8DC0E0"), 4.5); g.rr(-30, -126, 60, 40, 18); c.set_source_rgb(*INK); c.set_line_width(8); c.stroke(); g.path([(0, 54), (-22, 30), (-12, 14), (0, 24), (12, 14), (22, 30)]); g.f(col("#D9573F"))
     elif que == "taza": g.rr(-40, -40, 80, 84, 14); g.f((1, 1, 1), 4.5); g.el(50, 0, 20, 24); c.set_source_rgb(*INK); c.set_line_width(7); c.stroke(); g.el(0, 2, 21, 21); g.f(col("#EE9FA8"), 3.5)
     elif que == "foto": c.rotate(.08); g.rr(-76, -86, 152, 172, 6); g.f((1, 1, 1), 4.5); g.rr(-60, -70, 120, 106, 4); g.f(col("#A9D0DE")); [(g.el(q, 6, 15, 17), g.f(col(z)), g.rr(q-20, 18, 40, 18, 6), g.f(col(w))) for q, z, w in ((-34, "#D99A6C", "#D9573F"), (0, "#EFC1A0", "#EBC05F"), (34, "#8A5638", "#7FA07A"))]
+    elif que == "remera":
+        g.path([(-34, -92), (-70, -78), (-128, -20), (-92, 18), (-74, 2), (-74, 96), (74, 96), (74, 2), (92, 18), (128, -20), (70, -78), (34, -92), (0, -74)]); g.f((1, 1, 1), 4.5)
+        if estampa: c.translate(-50, -52); c.scale(100/estampa.get_width(), 100/estampa.get_width()); c.set_source_surface(estampa); c.paint()
     elif que == "silla": silla(g, 0, 0, 1.)
     elif que == "paño": c.rotate(.05*math.sin(t*2)); g.path([(-84, -50), (0, -40), (84, -50), (92, 70), (30, 84), (-20, 72), (-90, 80)]); g.f((1, .99, .95), 4.5)
     elif que == "oveja_perdida": objeto(g, "cordero", 0, 0, t); [g.line([(q, 90), (q+40, 20)], 9, osc, 3) for q in (-120, 80)]
@@ -471,7 +474,7 @@ def objeto(g, que, x, y, t, s=1.):
     c.restore()
 
 
-EN_MANO = {"libro", "carta", "flores", "espiga", "pan", "mate", "guitarra", "vela", "jarra", "bombo", "taza", "foto", "paño", "mochila", "cordero", "birrete"}
+EN_MANO = {"remera", "libro", "carta", "flores", "espiga", "pan", "mate", "guitarra", "vela", "jarra", "bombo", "taza", "foto", "paño", "mochila", "cordero", "birrete"}
 CONFETI = [(_r.uniform(0, W), _r.uniform(0, H), _r.uniform(90, 200), _r.choice(("#EE7B5A", "#F2C84F", "#7FA5B8", "#EE9FA8", "#8E6AA5"))) for _ in range(70)]
 
 
@@ -507,7 +510,7 @@ def toma_inicio(g, t, D, e):
         s = 1.12 if solo else 1.; c.save(); g.el(x, y+(505 if paso is not None else 320)*s*p.get("alto", 1), 150*s, 22); c.set_source_rgba(*INK, .18 if not barca else 0); c.fill(); c.restore()
         if p.get("alto"): y += 190
         pie(g, p, x, y, s, t, 0, mira, animo, giro, m, paso, inc, fase=i*1.4)
-        if que in EN_MANO and i == 0: objeto(g, que, x+4, y+196*s*p.get("alto", 1), t, .95)
+        if que in EN_MANO and i == 0: objeto(g, que, x+4, y+196*s*p.get("alto", 1), t, .95, e["estampas"][1 % len(e["estampas"])])
     if barca: g.path([(130, 1400), (960, 1400), (1010, 1340), (880, 1640), (240, 1640), (80, 1340)]); g.f(col("#B07A50"), 5); g.line([(110, 1420), (980, 1420)], 12, col("#8A5A3C"), 3)
     if e.get("confeti"): confeti(g, t)
     c.restore()
@@ -549,9 +552,9 @@ def toma_grupo(g, t, D, e):
     c = g.c; c.save(); camara(c, 1.09-.05*ease(t/D), 540, 1120); e["set_grupo"].pintar(g, t); fiesta(g, t, e)
     for i, x in enumerate((130, 400, 680, 950)):
         s = ease((t+.35-.06*i)/.6); lado = {0: ((-196, -160+12*math.sin(t*5)), None), 3: (None, (196, -160+12*math.sin(t*5+1)))}.get(i)
-        pie(g, GRUPO[i], x, 1130+500*(1-s)-5*math.sin(t*3+i)**2, .94, t, .3+.15*math.sin(t*3+i), 0, 1.2, .15*math.sin(i*2), lado, None, .035*math.sin(t*2+i), e["estampa"], i*.9, largo=600)
+        pie(g, GRUPO[i], x, 1130+500*(1-s)-5*math.sin(t*3+i)**2, .94, t, .3+.15*math.sin(t*3+i), 0, 1.2, .15*math.sin(i*2), lado, None, .035*math.sin(t*2+i), e["estampas"][i % len(e["estampas"])], i*.9, largo=600)
     for i, x in enumerate((190, 540, 890)):
-        s = ease((t+.28-.08*i)/.6); pie(g, GRUPO[4+i], x, 1440+600*(1-s)-5*math.sin(t*3+i+1)**2, 1.22, t, .3+.15*math.sin(t*3.3+i*2), 0, 1.25, 0, ((-128, 320), (128, 320)), None, .03*math.sin(t*2.2+i*2), e["estampa"], i*1.3+.5, largo=640)
+        s = ease((t+.28-.08*i)/.6); pie(g, GRUPO[4+i], x, 1440+600*(1-s)-5*math.sin(t*3+i+1)**2, 1.22, t, .3+.15*math.sin(t*3.3+i*2), 0, 1.25, 0, ((-128, 320), (128, 320)), None, .03*math.sin(t*2.2+i*2), e["estampas"][(4+i) % len(e["estampas"])], i*1.3+.5, largo=640)
     if e.get("confeti"): confeti(g, t)
     c.restore()
 
