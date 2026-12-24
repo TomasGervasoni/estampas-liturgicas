@@ -15,7 +15,7 @@ import soundfile
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 import animacion
-from contenido import CIERRE, DIAS, ESCENAS, FESTIVIDADES, GANCHOS, HISTORIAS, MARCA, NARRADORA, PERSONAJES, PROPIO, TONO_VOZ, WHATSAPP
+from contenido import CIERRE, CUENTA_IG, DIAS, ESCENAS, FESTIVIDADES, GANCHOS, HISTORIAS, MARCA, NARRADORA, PERSONAJES, PROPIO, TONO_VOZ, WHATSAPP
 
 RAIZ = Path(__file__).parent
 SALIDA = RAIZ / "salida"
@@ -305,17 +305,6 @@ def ig(metodo, ruta, **datos):
     return r.json()
 
 
-def cuenta():
-    """ID de la cuenta de Instagram a la que da acceso el token."""
-    if os.environ.get("IG_USER_ID"):
-        return os.environ["IG_USER_ID"]
-    datos = ig("GET", "debug_token", input_token=os.environ["IG_TOKEN"])["data"]
-    ids = {i for p in datos.get("granular_scopes", []) if p["scope"] == "instagram_content_publish" for i in p.get("target_ids", [])}
-    if len(ids) != 1:
-        raise SystemExit(f"El token da acceso a {len(ids)} cuentas de Instagram: cargá el secret IG_USER_ID con la correcta.")
-    return ids.pop()
-
-
 def esperar(contenedor):
     for _ in range(40):
         estado = ig("GET", contenedor, fields="status_code")["status_code"]
@@ -345,21 +334,20 @@ def subir_fotos(fotos):
 
 
 def publicar(tipo, archivos, texto):
-    yo = cuenta()
     if tipo == "carrusel":
-        hijos = [ig("POST", f"{yo}/media", image_url=u, is_carousel_item="true")["id"] for u in subir_fotos(archivos)]
+        hijos = [ig("POST", f"{CUENTA_IG}/media", image_url=u, is_carousel_item="true")["id"] for u in subir_fotos(archivos)]
         for h in hijos:
             esperar(h)
-        cont = ig("POST", f"{yo}/media", media_type="CAROUSEL", children=",".join(hijos), caption=texto, is_ai_generated="true")["id"]
+        cont = ig("POST", f"{CUENTA_IG}/media", media_type="CAROUSEL", children=",".join(hijos), caption=texto, is_ai_generated="true")["id"]
     else:
-        cont = ig("POST", f"{yo}/media", media_type="REELS", upload_type="resumable", caption=texto, is_ai_generated="true")["id"]
+        cont = ig("POST", f"{CUENTA_IG}/media", media_type="REELS", upload_type="resumable", caption=texto, is_ai_generated="true")["id"]
         video = archivos[0].read_bytes()
         r = requests.post(f"https://rupload.facebook.com/ig-api-upload/{GRAPH.rsplit('/', 1)[1]}/{cont}", data=video, timeout=300,
                           headers={"Authorization": f"OAuth {os.environ['IG_TOKEN']}", "offset": "0", "file_size": str(len(video))})
         if not r.ok:
             raise SystemExit(f"Instagram {r.status_code}: {r.text[:500]}")
     esperar(cont)
-    return ig("POST", f"{yo}/media_publish", creation_id=cont)["id"]
+    return ig("POST", f"{CUENTA_IG}/media_publish", creation_id=cont)["id"]
 
 
 # ---------- Principal ----------
@@ -419,7 +407,7 @@ def main():
             print(f"{f:%d/%m/%Y}  {t:<20} {formato(t, k):<9} {HISTORIAS[t][k % len(HISTORIAS[t])][0]}")
         return
     if os.environ.get("IG_TOKEN"):  # se revisa todos los días, así un problema se ve antes de que toque publicar
-        print("Conectado a Instagram como @" + ig("GET", cuenta(), fields="username")["username"])
+        print("Conectado a Instagram como @" + ig("GET", CUENTA_IG, fields="username")["username"])
     if d not in agenda:
         print(f"{d}: no toca publicar.")
         return

@@ -1,6 +1,7 @@
 """Todo lo editable: marca, frecuencia, estilo, personajes e historias. El código está en publicar.py."""
 
 MARCA = "Town Estilo Urbano"
+CUENTA_IG = "17841479378394490"  # @townurbanstyle
 WHATSAPP = "5493521410753"
 CIERRE = "Adquirí tu prenda en la bio"
 PROPIO = "Hacemos tu diseño personalizado"

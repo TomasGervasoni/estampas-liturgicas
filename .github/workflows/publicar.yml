@@ -31,7 +31,6 @@ jobs:
           FECHA: ${{ inputs.fecha }}
           PUBLICAR: ${{ vars.PUBLICAR }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
         run: python publicar.py ${FECHA:+--fecha "$FECHA"}
