@@ -1,7 +1,7 @@
 from datetime import date
 
 import publicar as p
-from contenido import HISTORIAS, PERSONAJES
+from contenido import GANCHOS, HISTORIAS, PERSONAJES
 
 
 def test_fechas():
@@ -33,6 +33,7 @@ def test_contenido():
     for t, hs in HISTORIAS.items():
         assert list((p.RAIZ / "disenos" / t).glob("*.*g"))
         for h in hs:
+            assert len(GANCHOS[h[0]]) <= 45
             assert len(h) == 10 and h[4] in PERSONAJES and h[6] in PERSONAJES
             assert len(set(p.voces(h[4], h[6]))) == 3 or "f" in {PERSONAJES[h[4]][0], PERSONAJES[h[6]][0]}
             assert p.voces(h[4], h[6])[1] != p.voces(h[4], h[6])[2] or PERSONAJES[h[4]][0] == "f"

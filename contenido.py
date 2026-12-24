@@ -6,9 +6,10 @@ CIERRE = "Adquirí tu prenda en la bio"
 DIAS = {0, 1, 2, 3, 4, 5, 6}  # días de publicación: 0=lunes ... 6=domingo
 
 # Estilo propio de dibujo (en inglés: el modelo de imagen lo entiende mejor).
-ESTILO = ("Original hand-painted 2D animated film still, storybook gouache look, soft brown outlines, rounded shapes, "
-          "large warm expressive eyes, glowing pastel sky, gentle light, reverent and tender mood. "
-          "Not photorealistic. No text, no letters, no logos, no watermark.")
+ESTILO = ("Original flat 2D cartoon frame in the look of a hand-drawn indie animated short: simple rounded shapes, even dark brown ink outlines, "
+          "flat cel colors with one soft shadow tone, muted warm palette, visible paper grain, uncluttered background with few details. "
+          "Relaxed natural eyes, calm sincere faces, anatomically correct hands. "
+          "No glossy rendering, no 3D, no airbrush, no photorealism, no text, no letters, no logos, no watermark.")
 
 # (voz, dibujo). Voces: "f" femenina, "m" masculina.
 PERSONAJES = {
@@ -340,4 +341,72 @@ HISTORIAS = {
          "Venían de lugares distintos. Y todos entendieron.", "Fiel", "Lo escucho hablar en mi propia lengua.", "Pedro", "La promesa es para ustedes y para sus hijos.",
          "people of many nations embrace each other", "Muchos dones, un mismo Espíritu."),
     ],
+}
+
+# Gancho de apertura de cada historia: lo primero que se lee y se escucha en el reel.
+GANCHOS = {
+    "El bombo del abuelo": "Este bombo guardaba un secreto.",
+    "La que no se animaba": "Todos bailaban. Menos ella.",
+    "El primer día": "La seño estaba más nerviosa que los chicos.",
+    "Último año": "¿Y si este fuera el último primer día?",
+    "Su primera mochila": "Anoche no durmió. ¿Sabés por qué?",
+    "La hora de la merienda": "Estaba por llorar. Hasta que vio su taza.",
+    "Las manos de mi viejo": "Mirale las manos a tu viejo.",
+    "El turno de la noche": "Mientras vos dormías, ella no.",
+    "El locro del 25": "¿Por qué cocina para tantos?",
+    "La escarapela": "Faltaba una. La suya.",
+    "La alfombra de flores": "Toda la noche… para que la pisen.",
+    "Cinco panes": "Eran miles. Y había cinco panes.",
+    "La bici azul": "¿Te acordás quién te soltó la bici?",
+    "Domingo de asado": "Dijo que no quería regalos.",
+    "Chocolate caliente": "Un chico preguntó esto en clase.",
+    "La zamba": "Hacía años que no bailaban.",
+    "El mensaje": "Escribió «todo bien». Era mentira.",
+    "La foto de siempre": "En esta foto falta alguien.",
+    "La espiga": "Hizo la fila toda la noche.",
+    "El pan que alcanza": "Siempre cortaba un pan de más.",
+    "El barrilete": "No necesitó una pantalla.",
+    "La merienda más linda": "¿Y si no alcanza para todos?",
+    "La carta": "Encontró una carta en su escritorio.",
+    "Doce kilómetros": "Camina doce kilómetros. Todos los días.",
+    "El picnic": "Nadie se sentaba con él.",
+    "La semilla": "Todos creían que no iba a crecer.",
+    "El kilómetro cuarenta": "En el kilómetro cuarenta, quiso rendirse.",
+    "La promesa": "Había prometido llegar caminando.",
+    "La receta": "Esta receta no tiene medidas.",
+    "La luz prendida": "Siempre había una luz prendida.",
+    "El primer acorde": "Esta guitarra es más vieja que él.",
+    "La ronda del mate": "Nadie se conocía. Hasta el primer mate.",
+    "La primera comunión": "Nada estaba saliendo perfecto.",
+    "Llena de gracia": "Dios la pensó desde siempre.",
+    "El último timbre": "Este timbre no quería escucharlo.",
+    "El guardapolvo firmado": "Quedaba un solo lugar para firmar.",
+    "La silla de más": "¿Por qué siempre pone una silla de más?",
+    "El abrazo pendiente": "Un año sin hablarse.",
+    "Las doce": "¿Qué pedirías a las doce?",
+    "El sí de María": "Una sola palabra lo cambió todo.",
+    "El sueño de José": "Esa noche, José no pudo dormir.",
+    "El abrazo de Isabel": "Cruzó las montañas para verla.",
+    "Camino a Belén": "Golpearon todas las puertas.",
+    "La noche de los pastores": "Esa noche, el cielo se abrió.",
+    "Lo pusieron en un pesebre": "El Rey no tuvo ni una cuna.",
+    "El regalo del pastor": "Pensó que no tenía nada para dar.",
+    "La voz en el desierto": "Alguien gritaba en el desierto.",
+    "El Jordán": "Jesús hizo la fila, como uno más.",
+    "Este es el Cordero": "Lo vio pasar, y lo supo.",
+    "El abrazo del Padre": "Se fue con todo. Volvió sin nada.",
+    "Agua viva": "Iba al pozo cuando nadie la veía.",
+    "Cuarenta días": "Cuarenta días. Solo. En el desierto.",
+    "Lavar los pies": "El Maestro se arrodilló.",
+    "El que ayudó a cargar": "Él solo pasaba por ahí.",
+    "El paño de Verónica": "Todos miraban. Solo ella se acercó.",
+    "La llamó por su nombre": "La tumba estaba vacía.",
+    "Camino a Emaús": "No sabían quién caminaba con ellos.",
+    "Las manos de Tomás": "Tomás no podía creerlo.",
+    "Desayuno en la orilla": "Alguien los esperaba en la orilla.",
+    "¿Me amas?": "Lo negó tres veces. ¿Y ahora?",
+    "El Buen Pastor": "Tenía cien ovejas. Le faltaba una.",
+    "Puertas cerradas": "Tenían miedo. Y cerraron todo.",
+    "Como fuego": "De repente, un viento llenó la casa.",
+    "Un mismo Espíritu": "Nadie hablaba el mismo idioma.",
 }

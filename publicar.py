@@ -12,13 +12,13 @@ from zoneinfo import ZoneInfo
 import requests
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-from contenido import CIERRE, DIAS, ESTILO, FESTIVIDADES, HISTORIAS, MARCA, PERSONAJES, WHATSAPP
+from contenido import CIERRE, DIAS, ESTILO, FESTIVIDADES, GANCHOS, HISTORIAS, MARCA, PERSONAJES, WHATSAPP
 
 RAIZ = Path(__file__).parent
 SALIDA = RAIZ / "salida"
 REGISTRO = RAIZ / "publicados.csv"
 ANTICIPO = 25  # días de preventa antes de cada tiempo
-MODELO = "@cf/black-forest-labs/flux-2-klein-9b"
+MODELOS = ["@cf/black-forest-labs/flux-2-klein-9b", "@cf/black-forest-labs/flux-2-klein-4b"]  # el segundo gasta mucho menos cupo
 HF_SPACE = "zerogpu-aoti/wan2-2-fp8da-aoti-faster"
 VOZ = Path(os.environ.get("VOZ", RAIZ / "voz"))
 GRAPH = "https://graph.facebook.com/v25.0"
@@ -154,10 +154,11 @@ def png(img, lado=504):  # el modelo pide referencias menores a 512x512
 
 
 def generar_imagen(prompt, refs, ancho, alto, seed):
-    url = f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT_ID']}/ai/run/{MODELO}"
     campos = {k: (None, str(v)) for k, v in dict(prompt=prompt, width=ancho, height=alto).items()}
     campos |= {f"input_image_{i}": (f"{i}.png", png(r), "image/png") for i, r in enumerate(refs)}
-    for intento in range(3):
+    modelo = MODELOS[0]
+    for intento in range(4):
+        url = f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT_ID']}/ai/run/{modelo}"
         campos["seed"] = (None, str(seed + intento))
         r = requests.post(url, headers={"Authorization": f"Bearer {os.environ['CF_API_TOKEN']}"}, files=campos, timeout=180)
         if r.ok:
@@ -165,6 +166,8 @@ def generar_imagen(prompt, refs, ancho, alto, seed):
         print(f"Cloudflare {r.status_code}: {r.text[:300]}")
         if r.status_code in (400, 401, 403):
             break
+        if r.status_code == 429:
+            modelo = MODELOS[1]
         time.sleep(15)
     raise SystemExit("No se pudo generar la imagen. No se publica nada.")
 
@@ -180,11 +183,14 @@ def escenas(historia, diseno, vertical, n, gente, objeto):
     def dibujar(prompt, refs, i):
         return generar_imagen(f"{prompt} {ESTILO}", refs, ancho, alto, n + i)
 
-    a = dibujar(f"Close-up of {d1}, speaking with emotion. Location: {lugar}.", [], 0)
-    b = dibujar(f"Close-up of {d2}, answering with emotion. Same drawing style as image 0. Location: {lugar}.", [a], 1)
-    elenco = f"Characters: the person of image 0 is {d1}; the person of image 1 is {d2}. Same faces, clothes and drawing style."
-    apertura = dibujar(f"Wide shot: {inicio}. {elenco} Location: {lugar}.", [a, b], 2)
-    desenlace = dibujar(f"Medium shot: {final}. {elenco} Location: {lugar}.", [a, b], 3)
+    retrato = ("Medium close-up, chest up, three-quarter view, of {}. Relaxed face, soft half smile, eyes looking at someone off frame, mouth slightly open as if talking softly. "
+               "Simple out of focus background: " + lugar + ".")
+    a = dibujar(retrato.format(d1), [], 0)
+    b = dibujar(retrato.format(d2) + " Same drawing style, line weight and palette as image 0.", [a], 1)
+    elenco = f"If they appear, image 0 is {d1} and image 1 is {d2}: same faces, clothes and drawing style."
+    apertura = dibujar(f"Storyboard key frame that tells this moment at a glance: {inicio}. That action and its main object are large, centered and unmistakable. "
+                       f"Location: {lugar}. {elenco}", [a, b], 2)
+    desenlace = dibujar(f"Emotional key frame: {final}. Clear silhouettes, few characters, nobody overlapping another face. Location: {lugar}. {elenco}", [a, b], 3)
     if objeto:
         puesto = ("On the table there are several personalized kindergarten sets like the one in image 0: placemats, bib, mug, plate and spoon "
                   "with the same farm illustration.")
@@ -192,7 +198,8 @@ def escenas(historia, diseno, vertical, n, gente, objeto):
         puesto = ("They wear modern t-shirts in white, burgundy, navy, sand and olive, and some wear hoodies with a kangaroo pocket, always black. "
                   "Every t-shirt and hoodie has the same large front print, which reproduces exactly the arched illustration of image 0, "
                   "same shapes, colors and lettering, flat, sharp and fully visible.")
-    grupo = dibujar(f"Present day: a large joyful group, {gente}, facing the camera. {puesto} Same drawing style as image 1.", [fondo, a], 4)
+    grupo = dibujar(f"Present day: {gente}. Front row of six people standing side by side, seen from the hips up, arms down, chests fully visible and unobstructed, "
+                    f"with more people behind them. Everyone smiles at the camera. {puesto} Same drawing style as image 1.", [fondo, a], 4)
     return [apertura, a, b, desenlace, grupo]
 
 
@@ -213,25 +220,18 @@ def renglones(draw, texto, fuente, ancho):
     return res
 
 
-def capa_texto(texto, w, h, tam, titulo=None):
-    """Capa transparente con el subtítulo abajo y, en la apertura, el título arriba."""
+def capa_texto(texto, w, h, tam, arriba=False):
+    """Texto con contorno sobre fondo transparente, sin oscurecer el dibujo. Arriba, cuando abajo está la prenda."""
     capa = Image.new("RGBA", (w, h))
     dr = ImageDraw.Draw(capa)
-    f = letra(tam)
-    lineas = renglones(dr, texto, f, w - 160)
-    paso = int(tam * 1.28)
-    # En reels Instagram tapa la parte de abajo con su interfaz.
-    y = h - (430 if h > 1400 else 100) - paso * len(lineas)
-    for fila in range(max(0, y - 220), h):
-        dr.line([(0, fila), (w, fila)], fill=(15, 10, 20, min(205, int((fila - y + 220) * 0.75))))
+    f = letra(tam, 700)
+    lineas = renglones(dr, texto, f, w - 170)
+    paso = int(tam * 1.22)
+    reel = h > 1400  # en reels Instagram tapa los bordes con su interfaz
+    y = (250 if reel else 80) if arriba else h - (440 if reel else 90) - paso * len(lineas)
     for l in lineas:
-        dr.text((w / 2, y), l, font=f, fill="white", anchor="ma")
+        dr.text((w / 2, y), l, font=f, fill="white", anchor="ma", stroke_width=round(tam * .11), stroke_fill="#2B1E33")
         y += paso
-    if titulo:
-        f, y = letra(92, 700), 230 if h > 1400 else 70
-        for l in renglones(dr, titulo, f, w - 160):
-            dr.text((w / 2, y), l, font=f, fill="white", anchor="ma", stroke_width=7, stroke_fill="#3A2A4A")
-            y += 112
     return capa
 
 
@@ -292,8 +292,8 @@ def animar(foto, movimiento):
     for intento in range(3):
         try:
             job = Client(HF_SPACE, token=os.environ["HF_TOKEN"], verbose=False).submit(
-                handle_file(str(foto)), f"2D animated film, {movimiento}, soft wind in hair and clothes, drawing style stays unchanged",
-                6, "photorealistic, distorted faces, extra limbs, morphing, text, fast motion", 3.5, 1, 1, 42, True, api_name="/generate_video")
+                handle_file(str(foto)), f"2D cartoon animation, static camera, {movimiento}. Slow, smooth and subtle motion. Characters keep their place, face, hands and clothes. Flat drawing style unchanged",
+                6, "photorealistic, 3d, distorted faces, wide eyes, extra limbs, extra fingers, new people appearing, morphing, camera shake, zoom, text, fast motion, flicker", 3.5, 1, 1, 42, True, api_name="/generate_video")
             r = job.result(timeout=300)[0]
             return r["video"] if isinstance(r, dict) else r
         except Exception as e:  # servicio de terceros: cualquier falla cae al movimiento de cámara
@@ -305,9 +305,9 @@ def locutar(frases, tmp):
     """[(voz, texto)] -> [(wav, segundos)], con Kokoro (gratuito, corre en el mismo servidor)."""
     import soundfile
     from kokoro_onnx import Kokoro
-    k, res = Kokoro(str(VOZ / "kokoro-v1.0.int8.onnx"), str(VOZ / "voices-v1.0.bin")), []
+    k, res = Kokoro(str(VOZ / "kokoro-v1.0.onnx"), str(VOZ / "voices-v1.0.bin")), []
     for i, (voz, texto) in enumerate(frases):
-        muestras, hz = k.create(texto, voice=voz, speed=0.92, lang="es-419")
+        muestras, hz = k.create(texto, voice=voz, speed=1.0, lang="es-419")
         soundfile.write(tmp / f"v{i}.wav", muestras, hz)
         res.append((tmp / f"v{i}.wav", len(muestras) / hz))
     return res
@@ -322,47 +322,56 @@ def voces(p1, p2):
     return narra, v1, v2
 
 
+FUNDIDO = 0.4  # segundos de fundido entre tomas
+
+
 def armar_reel(fotos, historia, final, cta, musica, destino):
-    titulo, _, inicio, relato, p1, f1, p2, f2, desenlace, cierre = historia
+    titulo, _, inicio, _, p1, f1, p2, f2, _, cierre = historia
     narra, v1, v2 = voces(p1, p2)
-    # (imagen, movimiento, voz, frase); el desenlace va sin voz para que respire
-    tomas = [(fotos[0], inicio, narra, relato), (fotos[1], "the character speaks and blinks", v1, f1),
-             (fotos[2], "the character speaks and blinks", v2, f2), (fotos[3], desenlace, None, ""),
-             (fotos[4], "the crowd smiles and waves gently, prints stay unchanged", narra, cierre), (final, None, narra, cta + ".")]
+    habla = "the character talks softly with small mouth movements, blinks and nods slightly, body still"
+    # (imagen, movimiento, voz, frase, tamaño del texto, arriba)
+    tomas = [(fotos[0], inicio, narra, GANCHOS[titulo], 96, True), (fotos[1], habla, v1, f1, 66, False), (fotos[2], habla, v2, f2, 66, False),
+             (fotos[3], "they hold the pose, breathe gently and smile, hair moves with a light breeze", narra, cierre, 66, False),
+             (fotos[4], "everyone stays in place with arms down, breathing and smiling, prints on the clothes stay unchanged", None, "Para todo tu grupo", 84, True),
+             (final, None, narra, cta + ".", 0, False)]
     seguir = bool(os.environ.get("HF_TOKEN"))
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        audios = iter(locutar([(v, t) for _, _, v, t in tomas if v], tmp))
-        clips = []
-        for i, (foto, movimiento, voz, frase) in enumerate(tomas):
+        audios = iter(locutar([(v, t) for _, _, v, t, _, _ in tomas if v], tmp))
+        clips, sonidos, inicio_toma = [], [], 0
+        for i, (foto, movimiento, voz, frase, tam, arriba) in enumerate(tomas):
             f, capa, clip = tmp / f"{i}.png", tmp / f"t{i}.png", tmp / f"{i}.mov"
-            wav, seg = next(audios) if voz else (None, 2.6)
-            n = round(max(3.0, seg + 0.8) * 30)
+            wav, seg = next(audios) if voz else (None, 1.4)
+            n = round(max(2.2, seg + 0.3 + FUNDIDO) * 30)
             foto.save(f)
-            es_final = movimiento is None
-            (Image.new("RGBA", (1080, 1920)) if es_final or not frase else
-             capa_texto(frase, 1080, 1920, 62, titulo if i == 0 else None)).save(capa)
-            video = animar(f, movimiento) if seguir and not es_final else None
-            seguir = bool(video)  # si falló una vez, no insiste con las demás
-            if video:  # clip de 3,5 s: se estira hasta 1,5 veces y, si falta, se congela el último cuadro
-                base = (f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setpts={min(1.5, max(1, n / 105)):.3f}*PTS,"
-                        f"fps=30,tpad=stop_mode=clone:stop_duration=10")
-            elif es_final:
-                base = f"loop={n}:1:0,fps=30,setpts=N/30/TB"
+            (capa_texto(frase, 1080, 1920, tam, arriba) if tam else Image.new("RGBA", (1080, 1920))).save(capa)
+            video = animar(f, movimiento) if seguir and movimiento else None
+            seguir = bool(video) or not movimiento  # si falló una vez, no insiste con las demás
+            if video:  # el modelo entrega 16 cuadros por segundo: se interpolan a 30 para que se vea fluido
+                base = (f"setpts={min(1.3, max(1, n / 105)):.3f}*PTS,minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=none,"
+                        "scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,tpad=stop_mode=clone:stop_duration=10")
             else:
-                base = f"scale=2160:3840,zoompan=z='1+{0.09 / n:.6f}*on':d={n}:x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':s=1080x1920:fps=30"
-            sonido = ["-i", wav] if wav else ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono"]
-            ffmpeg("-i", video or f, "-i", capa, *sonido, "-filter_complex",
-                   f"[0:v]{base},setsar=1[v];[v][1:v]overlay,format=yuv420p[o];[2:a]aresample=48000,adelay=250,apad[a]", "-map", "[o]", "-map", "[a]",
-                   "-frames:v", n, "-t", n / 30, "-r", 30, "-c:v", "libx264", "-crf", 19, "-c:a", "pcm_s16le", "-ac", 1, clip)
+                base = f"scale=2160:3840,zoompan=z='1+{(0.07 if movimiento else 0.02) / n:.6f}*on':d={n}:x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':s=1080x1920:fps=30"
+            ffmpeg("-i", video or f, "-i", capa, "-filter_complex", f"[0:v]{base},setsar=1[v];[v][1:v]overlay,format=yuv420p[o]", "-map", "[o]",
+                   "-frames:v", n, "-r", 30, "-c:v", "libx264", "-preset", "fast", "-crf", 12, clip)
             clips.append((clip, n / 30))
-        lista = tmp / "lista.txt"
-        lista.write_text("".join(f"file '{c}'\n" for c, _ in clips))
-        seg = sum(s for _, s in clips)
-        ffmpeg("-f", "concat", "-safe", 0, "-i", lista, "-stream_loop", -1, "-i", musica, "-t", seg, "-filter_complex",
-               f"[1:a]volume=0.22,afade=t=out:st={seg - 2}:d=2[m];[0:a]volume=1.4,aformat=channel_layouts=stereo[v];"
-               "[v][m]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]",
-               "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-ar", 48000, "-movflags", "+faststart", destino)
+            if wav:
+                sonidos.append((wav, int((inicio_toma + (0.1 if i == 0 else FUNDIDO * .75)) * 1000)))
+            inicio_toma += n / 30 - FUNDIDO
+        total = inicio_toma + FUNDIDO
+        entradas = [x for c, _ in clips for x in ("-i", c)] + [x for w, _ in sonidos for x in ("-i", w)] + ["-stream_loop", -1, "-i", musica]
+        filtros, previo, corte = [], "0:v", 0
+        for i in range(1, len(clips)):
+            corte += clips[i - 1][1] - FUNDIDO
+            filtros.append(f"[{previo}][{i}:v]xfade=transition=fade:duration={FUNDIDO}:offset={corte:.3f}[x{i}]")
+            previo = f"x{i}"
+        m = len(clips)
+        filtros += [f"[{m + i}:a]aresample=48000,adelay={ms},volume=1.5[s{i}]" for i, (_, ms) in enumerate(sonidos)]
+        filtros.append(f"[{m + len(sonidos)}:a]aresample=48000,volume=0.25,afade=t=out:st={total - 1.5:.2f}:d=1.5[m]")
+        filtros.append("[m]" + "".join(f"[s{i}]" for i in range(len(sonidos)))
+                       + f"amix=inputs={len(sonidos) + 1}:duration=first:normalize=0,alimiter=limit=0.95,aformat=channel_layouts=stereo[a]")
+        ffmpeg(*entradas, "-filter_complex", ";".join(filtros), "-map", f"[{previo}]", "-map", "[a]", "-t", f"{total:.3f}", "-r", 30, "-c:v", "libx264", "-crf", 18,
+               "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", destino)
 
 
 # ---------- Instagram ----------
@@ -425,7 +434,7 @@ def generar(d, tiempo, k):
     historia = HISTORIAS[tiempo][k % len(HISTORIAS[tiempo])]
     disenos = sorted((RAIZ / "disenos" / tiempo).glob("*.*g"))
     diseno = Image.open(disenos[k % len(disenos)]).convert("RGBA")
-    titulo, _, _, relato, _, f1, _, f2, _, cierre = historia
+    titulo, _, _, _, _, f1, _, f2, _, cierre = historia
     tipo = formato(tiempo, k)
     SALIDA.mkdir(exist_ok=True)
     texto = epigrafe(d, tiempo, historia)
@@ -442,8 +451,8 @@ def generar(d, tiempo, k):
     archivos = []
     for i, foto in enumerate(fotos + [placa_final(diseno, 1080, 1350, cta, placa)]):
         foto = foto.resize((1080, 1350), Image.LANCZOS)
-        if i in (0, 1, 2, 4):
-            capa = capa_texto((relato, f1, f2, "", cierre)[i], 1080, 1350, 56, titulo if i == 0 else None)
+        if i < 5:
+            capa = capa_texto((GANCHOS[titulo], f1, f2, cierre, "Para todo tu grupo")[i], 1080, 1350, 88 if i == 0 else 60, i in (0, 4))
             foto.paste(capa, mask=capa)
         archivos.append(SALIDA / f"{i + 1}.jpg")
         foto.save(archivos[-1], quality=92)
