@@ -1,7 +1,8 @@
 from datetime import date
 
+import animacion
 import publicar as p
-from contenido import GANCHOS, HISTORIAS, PERSONAJES
+from contenido import ESCENAS, GANCHOS, HISTORIAS, PERSONAJES
 
 
 def test_fechas():
@@ -25,7 +26,7 @@ def test_plan():
             if 0 < (pas - d).days <= 7:
                 assert t == "cuaresma"
         for t in HISTORIAS:  # toda campaña sale varias veces
-            assert sum(x == t for x, _ in agenda.values()) >= 4, (y, t)
+            assert sum(x == t for x, _ in agenda.values()) >= 2, (y, t)
 
 
 def test_contenido():
@@ -34,9 +35,10 @@ def test_contenido():
         assert list((p.RAIZ / "disenos" / t).glob("*.*g"))
         for h in hs:
             assert len(GANCHOS[h[0]]) <= 45
-            assert len(h) == 10 and h[4] in PERSONAJES and h[6] in PERSONAJES
-            assert len(set(p.voces(h[4], h[6]))) == 3 or "f" in {PERSONAJES[h[4]][0], PERSONAJES[h[6]][0]}
-            assert p.voces(h[4], h[6])[1] != p.voces(h[4], h[6])[2] or PERSONAJES[h[4]][0] == "f"
+            assert {h[2], h[4]} <= set(PERSONAJES) & set(animacion.ELENCO)
+            _, a, b = p.voces(h[2], h[4])
+            assert a[0] != b[0] or abs(a[1] - b[1]) >= .09
+            assert h[0] in ESCENAS
             assert len(p.epigrafe(dia[t], t, h)) <= 2200
 
 
@@ -46,7 +48,7 @@ def test_festividades():
                 "dia-de-la-ninez": (8, 15), "lujan": (10, 2), "dia-de-la-madre": (10, 17)}
     for t, (m, d) in esperado.items():
         assert c[t][1] == date(2027, m, d)
-    assert [d for d, (t, _) in p.plan(2027).items() if t == "anio-nuevo"] == [date(2026, 12, 26), date(2026, 12, 28), date(2026, 12, 30), date(2027, 1, 1)]
+    assert [d for d, (t, _) in p.plan(2027).items() if t == "anio-nuevo"] == [date(2026, 12, 26), date(2026, 12, 29), date(2026, 12, 31)]
     # la preventa de Tradición empieza en octubre, en el año litúrgico anterior
     assert "10 de noviembre" in p.epigrafe(date(2027, 10, 20), "dia-de-la-tradicion", HISTORIAS["dia-de-la-tradicion"][0])
     texto = p.epigrafe(date(2026, 12, 31), "anio-nuevo", HISTORIAS["anio-nuevo"][0])

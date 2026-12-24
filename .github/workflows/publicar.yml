@@ -36,9 +36,6 @@ jobs:
         env:
           FECHA: ${{ inputs.fecha }}
           PUBLICAR: ${{ vars.PUBLICAR }}
-          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
-          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}

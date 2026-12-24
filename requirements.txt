@@ -1,5 +1,6 @@
 requests
 pillow
-gradio_client
+numpy
+cairocffi
 kokoro-onnx
 soundfile

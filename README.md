@@ -12,19 +12,14 @@ Plan completo: `python publicar.py --calendario`.
 
 ## Puesta en marcha
 
-1. Subí esta carpeta a un repo **público** (Instagram descarga las fotos desde ahí; además, Actions es gratis).
-2. En *Settings → Secrets and variables → Actions → Secrets*, cargá:
+Los dibujos, la animación y las voces se generan dentro de GitHub Actions: no usan claves, cupos ni tokens.
 
-| Secret | De dónde sale |
-|---|---|
-| `CF_ACCOUNT_ID` | dash.cloudflare.com → Workers AI → Use REST API |
-| `CF_API_TOKEN` | en esa misma pantalla, "Create a Workers AI API Token" |
-| `HF_TOKEN` | huggingface.co/settings/tokens, tipo Read |
-| `IG_USER_ID` | ID de la cuenta profesional de Instagram (ver abajo) |
-| `IG_TOKEN` | token de usuario del sistema de Meta (ver abajo) |
+1. El repo tiene que ser **público** (Instagram descarga las fotos desde ahí; además, Actions es gratis).
+2. En *Settings → Secrets and variables → Actions → Secrets*, cargá `IG_USER_ID` e `IG_TOKEN` (ver abajo).
+3. *Actions → Publicar → Run workflow* con una fecha, por ejemplo `2026-12-26`. El resultado queda en "Artifacts". Con fecha nunca publica.
+4. Para activar, creá la **variable** (no secret) `PUBLICAR` con valor `true`. Para pausar, borrala.
 
-3. *Actions → Publicar → Run workflow* con fecha `2026-12-26` (reel) y `2026-12-28` (carrusel). Descargá el resultado en "Artifacts". Con fecha nunca publica.
-4. Si te gusta, creá la **variable** (no secret) `PUBLICAR` con valor `true`. Para pausar, borrala.
+Hay hasta 4 publicaciones por semana (`DIAS` en `contenido.py`).
 
 ### Instagram
 
@@ -37,8 +32,9 @@ Hace falta una cuenta profesional vinculada a una página de Facebook.
 
 ## Qué se edita
 
-- `contenido.py`: marca, WhatsApp, texto de cierre, días de publicación, estilo de dibujo, personajes e historias.
+- `contenido.py`: marca, WhatsApp, texto de cierre, días de publicación, historias, ganchos y puesta en escena de cada una (`ESCENAS`).
 - Para sumar otra fecha: `FESTIVIDADES` en `contenido.py`.
+- `animacion.py`: el dibujo de personajes (`ELENCO`), fondos y objetos.
 - `disenos/<tiempo>/`: las estampas, en PNG con fondo transparente (en `set-jardin`, fotos del producto). Si hay varias, rotan.
 - `musica/`: música de los reels. Solo pistas con licencia de uso comercial.
 
