@@ -24,7 +24,7 @@ En *Settings → Secrets and variables → Actions → Secrets*:
 | `IG_TOKEN` | Meta (ver abajo) |
 
 1. *Actions → Publicar → Run workflow* con una fecha, por ejemplo `2026-12-26`. El resultado queda en "Artifacts". Con fecha nunca publica.
-2. Para activar, creá la **variable** (no secret) `PUBLICAR` con valor `true`. Para pausar, borrala.
+2. Está **activa**: publica sola. Para pausarla, creá la **variable** (no secret) `PUBLICAR` con valor `false`; para reactivarla, borrala.
 
 Hay hasta 4 publicaciones por semana (`DIAS` en `contenido.py`).
 
