@@ -36,8 +36,7 @@ def test_contenido():
         for h in hs:
             assert len(GANCHOS[h[0]]) <= 45
             assert {h[2], h[4]} <= set(PERSONAJES) & set(animacion.ELENCO)
-            _, a, b = p.voces(h[2], h[4])
-            assert a[0] != b[0] or abs(a[1] - b[1]) >= .09
+            assert len({p.NARRADORA[0], PERSONAJES[h[2]][0], PERSONAJES[h[4]][0]}) == 3, h[0]  # tres voces distintas
             assert h[0] in ESCENAS
             assert len(p.epigrafe(dia[t], t, h)) <= 2200
 

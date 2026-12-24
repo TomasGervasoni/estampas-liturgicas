@@ -2,5 +2,4 @@ requests
 pillow
 numpy
 cairocffi
-kokoro-onnx
 soundfile

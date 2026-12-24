@@ -4,7 +4,7 @@
   python publicar.py --fecha 2027-02-16   vista previa de otra fecha, nunca publica
   python publicar.py --calendario         muestra el plan del año litúrgico
 """
-import argparse, csv, os, subprocess, tempfile, time
+import argparse, base64, csv, hashlib, io, os, subprocess, tempfile, time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -15,14 +15,15 @@ import soundfile
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 import animacion
-from contenido import CIERRE, DIAS, ESCENAS, FESTIVIDADES, GANCHOS, HISTORIAS, MARCA, PERSONAJES, PROPIO, WHATSAPP
+from contenido import CIERRE, DIAS, ESCENAS, FESTIVIDADES, GANCHOS, HISTORIAS, MARCA, NARRADORA, PERSONAJES, PROPIO, TONO_VOZ, WHATSAPP
 
 RAIZ = Path(__file__).parent
 SALIDA = RAIZ / "salida"
 REGISTRO = RAIZ / "publicados.csv"
 ANTICIPO = 25  # días de preventa antes de cada tiempo
-VOZ = Path(os.environ.get("VOZ", RAIZ / "voz"))
-GRAPH = "https://graph.facebook.com/v25.0"
+VOCES = RAIZ / "voces"  # cada frase se genera una sola vez y queda guardada en el repo
+MODELOS_VOZ = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"]
+GRAPH = "https://graph.facebook.com/v26.0"
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 NOMBRES = {"adviento": "el Adviento", "navidad": "la Navidad", "bautismo": "el Bautismo del Señor",
            "cuaresma": "la Cuaresma", "pascua": "la Pascua", "pentecostes": "Pentecostés"}
@@ -229,24 +230,38 @@ def ffmpeg(*args):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *map(str, args)], check=True)
 
 
-def voces(p1, p2):
-    """[(voz, tono)] de narradora, personaje 1 y personaje 2. Los tonos cercanos se separan para distinguirlos."""
-    base = {"f": "ef_dora", "m": "em_alex"}
-    (g1, t1), (g2, t2) = PERSONAJES[p1], PERSONAJES[p2]
-    if g1 == g2 and abs(t1 - t2) < .1:
-        t1, t2 = (t1 - .06, t2 + .06) if t1 <= t2 else (t1 + .06, t2 - .06)
-    return ("ef_dora", 1.0), (base[g1], t1), (base[g2], t2)
+def pedir_voz(voz, estilo, texto):
+    """Audio WAV de Gemini TTS (capa gratuita: 3 pedidos por minuto)."""
+    cuerpo = {"input": [{"type": "user_input", "content": [{"type": "text", "text": texto, "annotations": [{"type": "speech_metadata", "style": estilo}]}]}],
+              "response_format": {"type": "audio"}, "generation_config": {"speech_config": [{"voice": voz}]}}
+    for modelo in MODELOS_VOZ:
+        for _ in range(4):
+            r = requests.post("https://generativelanguage.googleapis.com/v1beta/interactions", headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]},
+                              json={"model": modelo, **cuerpo}, timeout=120)
+            if r.ok:
+                partes = [c["data"] for paso in r.json()["steps"] for c in paso.get("content", []) if c.get("data")]
+                return b"".join(map(base64.b64decode, partes[:1]))
+            print(f"Gemini {modelo} {r.status_code}: {r.text[:300]}")
+            if r.status_code in (400, 401, 403):
+                raise SystemExit("Gemini rechazó el pedido de voz: revisá GEMINI_API_KEY.")
+            time.sleep(25)
+    raise SystemExit("No se pudieron generar las voces. No se publica nada.")
 
 
-def locutar(frases, tmp):
-    """[((voz, tono), texto)] -> [(wav, muestras, hz)], con Kokoro (gratuito, corre en el mismo servidor)."""
-    from kokoro_onnx import Kokoro
-    k, res = Kokoro(str(VOZ / "kokoro-v1.0.onnx"), str(VOZ / "voices-v1.0.bin")), []
-    for i, ((voz, tono), texto) in enumerate(frases):
-        x, hz = k.create(texto, voice=voz, speed=.95 / tono, lang="es-419")
-        x = np.interp(np.arange(0, len(x) - 1, tono), np.arange(len(x)), x)  # cambia el tono; la velocidad ya está compensada
-        soundfile.write(tmp / f"v{i}.wav", x, hz)
-        res.append((tmp / f"v{i}.wav", x, hz))
+def locutar(frases):
+    """[((voz, matiz), texto)] -> [(archivo, muestras, hz)], sin los silencios de las puntas."""
+    VOCES.mkdir(exist_ok=True)
+    res = []
+    for (voz, matiz), texto in frases:
+        estilo = ", ".join(filter(None, (TONO_VOZ, matiz)))
+        f = VOCES / (hashlib.sha1(f"{voz}|{estilo}|{texto}".encode()).hexdigest()[:16] + ".ogg")
+        if not f.exists():
+            x, hz = soundfile.read(io.BytesIO(pedir_voz(voz, estilo, texto)))
+            suena = np.flatnonzero(np.abs(x) > .02)
+            if not len(suena):
+                raise SystemExit(f"Gemini devolvió un audio mudo para: {texto}")
+            soundfile.write(f, x[max(0, suena[0] - hz // 20):suena[-1] + hz // 8], hz, format="OGG", subtype="VORBIS")
+        res.append((f, *soundfile.read(f)))
     return res
 
 
@@ -260,10 +275,10 @@ def boca(x, hz, inicio):
 
 def armar_reel(escena, historia, cta, musica, destino):
     titulo, _, p1, f1, p2, f2, cierre = historia
-    narra, v1, v2 = voces(p1, p2)
+    v1, v2 = PERSONAJES[p1], PERSONAJES[p2]
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        audio = locutar([(narra, GANCHOS[titulo]), (v1, f1), (v2, f2), (narra, cierre), (narra, f"{cta}. {PROPIO}.")], tmp)
+        audio = locutar([(NARRADORA, GANCHOS[titulo]), (v1, f1), (v2, f2), (NARRADORA, cierre), (NARRADORA, f"{cta}. {PROPIO}.")])
         largo = [len(x) / hz for _, x, hz in audio]
         espera = [.35, .5, .5, .5, .5]  # silencio antes de cada frase
         dur = [max(2.8, largo[0] + 1), largo[1] + 1.1, largo[2] + 1.1, max(3, largo[3] + 1), 2.4, largo[4] + 1.2]
@@ -288,6 +303,17 @@ def ig(metodo, ruta, **datos):
     if not r.ok:
         raise SystemExit(f"Instagram {r.status_code}: {r.text[:500]}")
     return r.json()
+
+
+def cuenta():
+    """ID de la cuenta de Instagram a la que da acceso el token."""
+    if os.environ.get("IG_USER_ID"):
+        return os.environ["IG_USER_ID"]
+    datos = ig("GET", "debug_token", input_token=os.environ["IG_TOKEN"])["data"]
+    ids = {i for p in datos.get("granular_scopes", []) if p["scope"] == "instagram_content_publish" for i in p.get("target_ids", [])}
+    if len(ids) != 1:
+        raise SystemExit(f"El token da acceso a {len(ids)} cuentas de Instagram: cargá el secret IG_USER_ID con la correcta.")
+    return ids.pop()
 
 
 def esperar(contenedor):
@@ -319,21 +345,21 @@ def subir_fotos(fotos):
 
 
 def publicar(tipo, archivos, texto):
-    cuenta = os.environ["IG_USER_ID"]
+    yo = cuenta()
     if tipo == "carrusel":
-        hijos = [ig("POST", f"{cuenta}/media", image_url=u, is_carousel_item="true")["id"] for u in subir_fotos(archivos)]
+        hijos = [ig("POST", f"{yo}/media", image_url=u, is_carousel_item="true")["id"] for u in subir_fotos(archivos)]
         for h in hijos:
             esperar(h)
-        cont = ig("POST", f"{cuenta}/media", media_type="CAROUSEL", children=",".join(hijos), caption=texto, is_ai_generated="true")["id"]
+        cont = ig("POST", f"{yo}/media", media_type="CAROUSEL", children=",".join(hijos), caption=texto, is_ai_generated="true")["id"]
     else:
-        cont = ig("POST", f"{cuenta}/media", media_type="REELS", upload_type="resumable", caption=texto, is_ai_generated="true")["id"]
+        cont = ig("POST", f"{yo}/media", media_type="REELS", upload_type="resumable", caption=texto, is_ai_generated="true")["id"]
         video = archivos[0].read_bytes()
         r = requests.post(f"https://rupload.facebook.com/ig-api-upload/{GRAPH.rsplit('/', 1)[1]}/{cont}", data=video, timeout=300,
                           headers={"Authorization": f"OAuth {os.environ['IG_TOKEN']}", "offset": "0", "file_size": str(len(video))})
         if not r.ok:
             raise SystemExit(f"Instagram {r.status_code}: {r.text[:500]}")
     esperar(cont)
-    return ig("POST", f"{cuenta}/media_publish", creation_id=cont)["id"]
+    return ig("POST", f"{yo}/media_publish", creation_id=cont)["id"]
 
 
 # ---------- Principal ----------
@@ -392,6 +418,8 @@ def main():
         for f, (t, k) in agenda.items():
             print(f"{f:%d/%m/%Y}  {t:<20} {formato(t, k):<9} {HISTORIAS[t][k % len(HISTORIAS[t])][0]}")
         return
+    if os.environ.get("IG_TOKEN"):  # se revisa todos los días, así un problema se ve antes de que toque publicar
+        print("Conectado a Instagram como @" + ig("GET", cuenta(), fields="username")["username"])
     if d not in agenda:
         print(f"{d}: no toca publicar.")
         return

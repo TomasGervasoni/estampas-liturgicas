@@ -12,23 +12,34 @@ Plan completo: `python publicar.py --calendario`.
 
 ## Puesta en marcha
 
-Los dibujos, la animación y las voces se generan dentro de GitHub Actions: no usan claves, cupos ni tokens.
+Los dibujos y la animación se generan dentro de GitHub Actions. Las voces salen de Gemini TTS (gratis) y cada frase se guarda en `voces/`, así que se piden una sola vez.
 
-1. El repo tiene que ser **público** (Instagram descarga las fotos desde ahí; además, Actions es gratis).
-2. En *Settings → Secrets and variables → Actions → Secrets*, cargá `IG_USER_ID` e `IG_TOKEN` (ver abajo).
-3. *Actions → Publicar → Run workflow* con una fecha, por ejemplo `2026-12-26`. El resultado queda en "Artifacts". Con fecha nunca publica.
-4. Para activar, creá la **variable** (no secret) `PUBLICAR` con valor `true`. Para pausar, borrala.
+El repo tiene que ser **público**: Instagram descarga las fotos desde ahí y, además, Actions es gratis.
+
+En *Settings → Secrets and variables → Actions → Secrets*:
+
+| Secret | De dónde sale |
+|---|---|
+| `GEMINI_API_KEY` | aistudio.google.com/apikey → Create API key |
+| `IG_TOKEN` | Meta (ver abajo) |
+
+1. *Actions → Publicar → Run workflow* con una fecha, por ejemplo `2026-12-26`. El resultado queda en "Artifacts". Con fecha nunca publica.
+2. Para activar, creá la **variable** (no secret) `PUBLICAR` con valor `true`. Para pausar, borrala.
 
 Hay hasta 4 publicaciones por semana (`DIAS` en `contenido.py`).
 
-### Instagram
+### Token de Instagram (Unified Login)
 
-Hace falta una cuenta profesional vinculada a una página de Facebook.
+No hace falta página de Facebook ni revisión de Meta, y el token no vence.
 
-1. developers.facebook.com → crear una app de negocio con el producto Instagram (API con inicio de sesión de Facebook).
-2. business.facebook.com → Configuración → Usuarios del sistema → crear uno y asignarle la app, la página y la cuenta de Instagram.
-3. Generar token, sin vencimiento, con `instagram_basic`, `instagram_content_publish`, `pages_read_engagement` y `pages_show_list`. Si Meta responde error de permisos, sumá `ads_management` y `ads_read`.
-4. En el Explorador de la API Graph: `me/accounts?fields=instagram_business_account`. Ese `id` es `IG_USER_ID`.
+1. Instagram: cuenta pública y profesional.
+2. developers.facebook.com/apps → **Create app** → caso de uso **Manage messaging & content on Instagram** → conectar el portfolio comercial.
+3. business.facebook.com → Configuración → Cuentas → Cuentas de Instagram → **Agregar**.
+4. En la app: **Use cases → Customize → API setup with Unified login**.
+5. **Create new configuration** → permisos `instagram_basic` e `instagram_content_publish`, vencimiento **nunca** → **Create from template** → **Use this configuration**.
+6. **Generate access tokens → Add account** → agregar el usuario como **Instagram Tester**.
+7. En instagram.com desde el navegador: Configuración → Permisos del sitio web → Apps y sitios web → Invitaciones de tester → aceptar.
+8. Actualizar la página de la app → **Generate token** → elegir portfolio y cuenta → copiarlo (se muestra una sola vez) y cargarlo como `IG_TOKEN`.
 
 ## Qué se edita
 
