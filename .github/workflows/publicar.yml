@@ -2,7 +2,7 @@ name: Publicar
 
 on:
   schedule:
-    - cron: "17 0-2,15-23 * * *" # cada hora, de 12:17 a 23:17 en Argentina: GitHub demora o saltea corridas, y cada una publica lo que falte del día
+    - cron: "17 * * * *" # cada hora, porque GitHub demora o saltea corridas: cada una publica lo que falte del día, desde las 12 en Argentina
   workflow_dispatch:
     inputs:
       voz:
