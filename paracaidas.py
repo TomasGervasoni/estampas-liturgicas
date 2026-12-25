@@ -133,8 +133,8 @@ def toma_grito(g, t, D, e, b):
 
 
 def toma_tienda(g, t, D, e, b):
-    c = g.c; gol = D*.5; q = t-gol; sac = 26*math.exp(-5*q)*math.sin(q*48) if q > 0 else 0
-    c.save(); camara(c, 1.02+.10*ease(t/D), 540, 1110); c.translate(sac*.5, sac); e["calle"].pintar(g, t)
+    c = g.c; gol = D*.34; q = t-gol; sac = 26*math.exp(-5*q)*math.sin(q*48) if q > 0 else 0
+    c.save(); camara(c, 1.08+.08*ease(t/D), 540, 1090); c.translate(sac*.5, sac); e["calle"].pintar(g, t)
     g.rr(70, 700, 940, 690, 16); g.f(col("#F4E3BC"), 6); g.rr(110, 720, 860, 150, 20); g.f(col("#8E2F3C"), 6); c.set_source_surface(e["cartel"], 110, 720); c.paint()
     for x in (120, 700): g.rr(x, 980, 260, 330, 12); g.f(col("#BFE0EE"), 6); remerita(g, x+130, 1150, 1.0, .03*math.sin(t*2+x), "#D9573F" if x < 500 else "#5F82A8")
     g.rr(420, 960, 240, 430, 12); g.f(col("#7A4A2E"), 6)
@@ -143,10 +143,10 @@ def toma_tienda(g, t, D, e, b):
     def pila(desde, hasta):
         for x, a, rot, cc in PILA:
             if desde <= a < hasta: remerita(g, 540+x*(1.75-1.05*a)*(2-hund), 1560+70-330*a*hund, .8, rot, cc)
-    g.el(540, 1665, 420*(1 if q > 0 else .9), 34); g.f(INK, a=.2)
+    g.el(540, 1665, 420, 34); g.f(INK, a=.2)
     pila(.55, 1.01)
     if q <= 0:
-        u = t/gol; y = -600+(1310+600)*u**2.6; nico(g, 540, y, .8, t, boca=.8, animo=-.8, manos=((-200, -150+30*math.sin(t*19)), (200, -150-30*math.sin(t*19))), paso=t*18, corr=.25*math.sin(t*6))
+        u = t/gol; y = -420+(1310+420)*u**2; nico(g, 540, y, .8, t, boca=.8, animo=-.8, manos=((-200, -150+30*math.sin(t*19)), (200, -150-30*math.sin(t*19))), paso=t*18, corr=.25*math.sin(t*6))
     elif q > .55:
         c.save(); c.rectangle(0, 0, W, 1600); c.clip(); s = spring((q-.55)/.9); nico(g, 540, 1560-300*s, .95, t, boca=.12, mira=.8*math.sin(t*4), animo=.3+.7*ease((q-1.2)/.5), manos=((-150, 120), (150, 120)), paso=None, inc=.16*math.sin(t*4)*math.exp(-.5*max(0, q-.5))); c.restore()
         remerita(g, 540+20, 1560-300*s-214, .62, -.35+.05*math.sin(t*3), "#EE9FA8")
