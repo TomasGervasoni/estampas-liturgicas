@@ -441,12 +441,17 @@ def publicar(tipo, archivos, texto):
             esperar(h)
         cont = ig("POST", f"{CUENTA_IG}/media", media_type="CAROUSEL", children=",".join(hijos), caption=texto, is_ai_generated="true")["id"]
     else:
-        cont = ig("POST", f"{CUENTA_IG}/media", media_type="REELS", upload_type="resumable", caption=texto, is_ai_generated="true")["id"]
         video = archivos[0].read_bytes()
-        r = requests.post(f"https://rupload.facebook.com/ig-api-upload/{GRAPH.rsplit('/', 1)[1]}/{cont}", data=video, timeout=300,
-                          headers={"Authorization": f"OAuth {os.environ['IG_TOKEN']}", "offset": "0", "file_size": str(len(video))})
-        if not r.ok:
-            raise SystemExit(f"Instagram {r.status_code}: {r.text[:500]}")
+        for intento in range(3):  # la subida a veces falla del lado de Instagram; cada intento usa un contenedor nuevo y nada se publica hasta el final
+            cont = ig("POST", f"{CUENTA_IG}/media", media_type="REELS", upload_type="resumable", caption=texto, is_ai_generated="true")["id"]
+            r = requests.post(f"https://rupload.facebook.com/ig-api-upload/{GRAPH.rsplit('/', 1)[1]}/{cont}", data=video, timeout=300,
+                              headers={"Authorization": f"OAuth {os.environ['IG_TOKEN']}", "offset": "0", "file_size": str(len(video))})
+            if r.ok:
+                break
+            print(f"::warning::Instagram {r.status_code} al subir el video ({len(video) >> 20} MB): {r.text[:300]}")
+            time.sleep(30)
+        else:
+            raise SystemExit("Instagram no aceptó el video después de 3 intentos.")
     esperar(cont)
     return ig("POST", f"{CUENTA_IG}/media_publish", creation_id=cont)["id"]
 

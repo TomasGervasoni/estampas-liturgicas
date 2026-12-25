@@ -611,7 +611,7 @@ def video(e, lista, capas, duracion, destino):
     """capas: superficies de texto (o None) por toma. Devuelve el segundo en que arranca cada toma."""
     st = [0]
     for d in duracion[:-1]: st.append(st[-1]+d-FUNDIDO)
-    pr = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr0", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast", "-pix_fmt", "yuv420p", str(destino)], stdin=subprocess.PIPE)
+    pr = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr0", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "20", "-maxrate", "4M", "-bufsize", "8M", "-g", "60", "-preset", "veryfast", "-pix_fmt", "yuv420p", str(destino)], stdin=subprocess.PIPE)
     for k in range(round((st[-1]+duracion[-1])*FPS)):
         T = k/FPS; s = C.ImageSurface(C.FORMAT_RGB24, W, H); c = C.Context(s)
         for i in range(len(lista)):
