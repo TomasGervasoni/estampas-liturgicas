@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 import animacion
 import paracaidas
-from contenido import ANIMO, CIERRE, CITAS, CUENTA_IG, DIAS, ESCENAS, FESTIVIDADES, FOLKLORE, GANCHOS, HISTORIAS, MARCA, MUJERES, NARRADORA, PERSONALIZADOS, PERSONAJES, PROPIO, RELIGIOSAS, TONO_VOZ, WHATSAPP
+from contenido import ANIMO, CIERRE, CITAS, CUENTA_IG, DIAS, ESCENAS, FESTIVIDADES, FOLKLORE, GANCHOS, HISTORIAS, MARCA, MUJERES, NARRADORA, NOMBRES_PROPIOS, PERSONALIZADOS, PERSONAJES, PROPIO, RELIGIOSAS, TONO_VOZ, WHATSAPP
 
 RAIZ = Path(__file__).parent
 SALIDA = RAIZ / "salida"
@@ -154,7 +154,10 @@ def epigrafe(d, tiempo, historia):
     etiquetas = HASHTAGS[tiempo]
     if titulo in PERSONALIZADOS:
         _, pregunta, propias = PERSONALIZADOS[titulo]
-        titulo, cierre, etiquetas = GANCHOS[titulo], f"{cierre}\n\n{pregunta}", f"{propias} {etiquetas}"
+        titulo, etiquetas = GANCHOS[titulo], f"{propias} {etiquetas}"
+    else:
+        pregunta = "¿A quién le mandarías esta historia? Etiquetalo 👇"
+    cierre += f"\n\n{pregunta}"
     return (f"{titulo}\n\n{inicio} {nudo}\n\n{p1}: «{f1}»\n{p2}: «{f2}»\n\n{desenlace} {cierre}\n\n{lectura}{aviso}\n{producto}\n"
             f"🔗 {(fiesta or {}).get('cierre', CIERRE)}. {PROPIO}: escribinos por WhatsApp al +{WHATSAPP}\n\n"
             f"{origen}. Animación y voces hechas con herramientas de IA.\n\n"
@@ -192,6 +195,54 @@ def capa_texto(texto, w, h, tam, arriba=False):
         dr.text((w / 2, y), l, font=f, fill="white", anchor="ma", stroke_width=round(tam * .11), stroke_fill="#2B1E33")
         y += paso
     return capa
+
+
+def rotulo(nombre):
+    """Cartelito con el nombre de un personaje."""
+    f = ImageFont.truetype(str(RAIZ / "fuentes/Figtree.ttf"), 46)
+    f.set_variation_by_axes([800])
+    ancho = int(f.getlength(nombre)) + 64
+    im = Image.new("RGBA", (ancho * 2, 168))
+    dr = ImageDraw.Draw(im)
+    dr.rounded_rectangle((6, 6, ancho * 2 - 6, 162), 48, fill="#8E2F3C", outline="#FFF7E6", width=8)
+    dr.text((ancho, 84), nombre, font=f.font_variant(size=92), fill="#FFF7E6", anchor="mm", stroke_width=2, stroke_fill="#FFF7E6")
+    return animacion.superficie(im.resize((ancho, 84), Image.LANCZOS))
+
+
+def subtitulos(x, hz, hablado, mostrado, espera, arriba):
+    """[(segundo, dibujo, y)]: de a pocas palabras, con la que se está diciendo en color. El tiempo de cada palabra sale de la parte del audio con voz."""
+    frase, _, cita = mostrado.partition("\n")
+    grupos, pos = [[]], 0
+    for p in frase.split():
+        if grupos[-1] and (len(grupos[-1]) == 4 or len(" ".join(q for q, _ in grupos[-1])) + len(p) > 19 or grupos[-1][-1][0][-1] in ".,:;!?…»"):
+            grupos.append([])
+        grupos[-1].append((p, pos))
+        pos += len(p) + 1
+    k = hz // 100
+    e = np.sqrt((x[:len(x) // k * k].reshape(-1, k) ** 2).mean(1))
+    voz = np.cumsum(e > .06 * e.max())
+    def cuando(c): return espera + np.searchsorted(voz, voz[-1] * c / (len(hablado) + 1)) / 100
+    tam = 104 if arriba else 88
+    f = ImageFont.truetype(str(RAIZ / "fuentes/Figtree.ttf"), tam)
+    f.set_variation_by_axes([800])
+    def dibujar(palabras, activa):
+        lineas = [[]]
+        for i, p in enumerate(palabras):
+            if lineas[-1] and f.getlength(" ".join(q for _, q in [*lineas[-1], (i, p)])) > 900:
+                lineas.append([])
+            lineas[-1].append((i, p))
+        paso = int(tam * 1.16)
+        im = Image.new("RGBA", (1080, paso * len(lineas) + 40))
+        dr = ImageDraw.Draw(im)
+        for n, l in enumerate(lineas):
+            px = 540 - f.getlength(" ".join(q for _, q in l)) / 2
+            for i, p in l:
+                dr.text((px, 14 + n * paso), p, font=f, fill="#FFC94D" if i == activa else "white" if i < activa else "#B9B2C4", stroke_width=11, stroke_fill="#2B1E33")
+                px += f.getlength(p + " ")
+        return animacion.superficie(im), 270 if arriba else 1330 - im.height // 2
+    res = [(cuando(c), *dibujar([q for q, _ in g], i)) for g in grupos for i, (_, c) in enumerate(g)]
+    res[0] = (0 if espera < .3 else animacion.FUNDIDO, *res[0][1:])  # nunca durante el fundido, para que no se pisen dos textos
+    return res + [(cuando(pos), *dibujar([cita.strip("()")], 0))] if cita else res
 
 
 REMERA = [(-60, -300), (-150, -270), (-300, -120), (-215, -35), (-165, -85), (-165, 320), (165, 320), (165, -85),
@@ -370,7 +421,7 @@ def guion(historia, escena, cta):
             (((v1, f"{m1}, {a1}".strip(", ")), f1), f1, 68, False),
             (((v2, f"{m2}, {a2}".strip(", ")), f2), f2, 68, False),
             ((NARRADORA, desenlace), desenlace, 60, False),
-            ((NARRADORA, f"{cierre} {leer_cita(cita)}" if cita else cierre), f"{cierre}\n({cita})" if cita else cierre, 68, False),
+            ((NARRADORA, f"{cierre} {leer_cita(cita.split('; ')[0])}" if cita else cierre), f"{cierre}\n({cita})" if cita else cierre, 68, False),
             (None, None if escena["producto"] else escena["grupo"], 88, True),
             ((NARRADORA, f"{cta}. {PROPIO}."), None, 0, False)]
 
@@ -382,9 +433,10 @@ def armar_reel(tomas, escena, filas, musica, destino):
         con_voz = [i for i, f in enumerate(filas) if f[0]]
         audio = dict(zip(con_voz, locutar([filas[i][0] for i in con_voz])))
         largo = {i: len(x) / hz for i, (_, x, hz) in audio.items()}
-        espera = {i: .5 if i else .35 for i in con_voz}  # silencio antes de cada frase
-        dur = [max(2.6, largo[i] + 1.05) if i in largo else 2.4 for i in range(len(filas))]
-        capas = [animacion.superficie(capa_texto(f[1], 1080, 1920, *f[2:])) if f[1] else None for f in filas]
+        espera = {i: .35 if i else .1 for i in con_voz}  # silencio antes de cada frase: corto, para no perder ritmo
+        dur = [max(1.8, largo[i] + espera[i] + (1.2 if i == len(filas) - 1 else .45)) if i in largo else 2 for i in range(len(filas))]
+        capas = [None if not f[1] else subtitulos(*audio[i][1:], f[0][1], f[1], espera[i], f[3]) if i in audio
+                 else [(.15, animacion.superficie(capa_texto(f[1], 1080, 1920, *f[2:])), 0)] for i, f in enumerate(filas)]
         bocas = [boca(audio[i][1], audio[i][2], espera[i]) if i in audio else None for i in range(len(filas))]
         st = animacion.video(escena, tomas(escena, bocas), capas, dur, mudo)
         arranca = [st[i] + espera[i] for i in con_voz]
@@ -477,6 +529,8 @@ def preparar(tiempo, k, alto):
               "estampas": [animacion.superficie(x.resize((480, 480 * x.height // x.width), Image.LANCZOS)) for x in todos],
               "grupo": PERSONALIZADOS[historia[0]][0] if propio else "Para todo tu grupo",
               "fuegos": tiempo == "anio-nuevo" or historia[0] == "Cada una con su nombre", "confeti": tiempo in ("carnaval", "egresados")}
+    relato = " ".join(historia[1])
+    escena["rotulos"] = [rotulo(next((n for n in NOMBRES_PROPIOS.get(q, ()) if n in relato), q)) for q in (historia[2], historia[4])]
     if lugar == "barca":
         escena["set_final"] = animacion.Set("lago", cielo)
     return historia, escena, placa

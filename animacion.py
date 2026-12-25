@@ -9,7 +9,7 @@ import numpy as np
 
 W, H, FPS = 1080, 1920, 30
 INK = (.29, .18, .17)
-FUNDIDO = .4
+FUNDIDO = .3
 
 
 def col(h): h = h.lstrip("#"); return tuple(int(h[i:i+2], 16)/255 for i in (0, 2, 4))
@@ -503,7 +503,7 @@ def reposo(t, f=0): return (-108+3*math.sin(t*1.7+f), 262), (108-3*math.sin(t*1.
 
 def toma_inicio(g, t, D, e, zoom=1.2, y0=1070, desde=0):
     """e: set, p1, p2, quien ('1', '2' o '12'), pose, objeto. `desde` arranca el movimiento más adelante."""
-    c = g.c; c.save(); camara(c, zoom+.07*ease(t/D), 540, y0); t += desde*D; e["set"].pintar(g, t); fiesta(g, t, e)
+    c = g.c; c.save(); camara(c, zoom+.16*ease(t/D), 540, y0); t += desde*D; e["set"].pintar(g, t); fiesta(g, t, e)
     que, pose = e["objeto"], e["pose"]; solo = len(e["quien"]) == 1; barca = que == "barca"
     if que and que not in EN_MANO: objeto(g, que, 540 if barca else 770, {"paloma": 620, "barrilete": 560, "llamas": 700, "barca": 1420}.get(que, 1420), t)
     for i, q in enumerate(e["quien"]):
@@ -526,18 +526,29 @@ def toma_inicio(g, t, D, e, zoom=1.2, y0=1070, desde=0):
 
 def toma_presenta(g, t, D, e):
     """Los dos personajes, de cuerpo entero: para el inicio del relato."""
-    toma_inicio(g, t, D, dict(e, quien="12", pose="quieto", objeto="", set=e.get("set_final", e["set"])), 1.02, 1060)
+    toma_inicio(g, t, D, dict(e, quien="12", pose="quieto", objeto="", set=e.get("set_final", e["set"])), 1.04, 1060)
+    if "rotulos" in e:
+        g.c.save(); camara(g.c, 1.04+.16*ease(t/D), 540, 1060)
+        for i, q in enumerate("12"): cartel(g, e["rotulos"][i], (365, 715)[i], 1050-330+(300 if ELENCO[e["p"+q]].get("alto") else 0)-40*bool(ELENCO[e["p"+q]].get("gorro") or ELENCO[e["p"+q]]["est"] == "rodete"), t-.35-.45*i)
+        g.c.restore()
+
+
+def cartel(g, s, x, y, t):
+    """El nombre de un personaje, que aparece con un saltito."""
+    k = spring(t/.7)
+    if k > 0: g.c.save(); g.c.translate(x, y); g.c.scale(k, k); g.c.set_source_surface(s, -s.get_width()/2, -s.get_height()/2); g.c.paint(); g.c.restore()
 
 
 def toma_nudo(g, t, D, e): toma_inicio(g, t, D, e, 1.4, 1040, 1)
 
 
 def toma_dialogo(g, t, D, e, q, boca):
-    c = g.c; lado = 1 if q == "1" else -1; p = ELENCO[e["p"+q]]; c.save(); camara(c, 1.5+.05*ease(t/D), 540-lado*20, 960); e["set"].pintar(g, t, -lado*110, False); c.restore()
-    m = boca(t); hab = ease((t-.2)/.7); chico = p.get("alto", 1); c.save(); camara(c, 1+.03*ease(t/D), 540, 1000)
+    c = g.c; lado = 1 if q == "1" else -1; p = ELENCO[e["p"+q]]; c.save(); camara(c, 1.5+.12*ease(t/D), 540-lado*20, 960); e["set"].pintar(g, t, -lado*110, False); c.restore()
+    m = boca(t); hab = ease((t-.2)/.7); chico = p.get("alto", 1); c.save(); camara(c, 1+.10*ease(t/D), 540, 1000)
     manos = (None, (104, 236-84*hab+7*math.sin(t*2.6)*hab)) if lado > 0 else ((-104, 236-60*hab+7*math.sin(t*2.4)*hab), None)
     mira = lado*(.8-.7*ease((t-.9)/.5)*(q == "2"))
     pie(g, p, 540, 1120, 2.45/chico, t, m, mira, .5+.5*hab, lado*.5, manos, None, lado*(.035*math.sin(t*1.9)+.03*m), largo=460, fase=lado)
+    if "rotulos" in e: cartel(g, e["rotulos"][int(q)-1], 540, 470-60*bool(p.get("gorro") or p["est"] == "rodete"), t-.15)
     c.restore()
 
 
@@ -545,7 +556,7 @@ def toma_cierre(g, t, D, e): toma_final(g, t, D, e, 1.4, 1060, 1)
 
 
 def toma_final(g, t, D, e, zoom=1.22, y0=1130, desde=0):
-    c = g.c; f = e["final"]; c.save(); camara(c, zoom+.07*ease(t/D), 540, y0); t += desde*D; (e["set_final"] if "set_final" in e else e["set"]).pintar(g, t); fiesta(g, t, e); a, b = ELENCO[e["p1"]], ELENCO[e["p2"]]; que = e["objeto"]
+    c = g.c; f = e["final"]; c.save(); camara(c, zoom+.16*ease(t/D), 540, y0); t += desde*D; (e["set_final"] if "set_final" in e else e["set"]).pintar(g, t); fiesta(g, t, e); a, b = ELENCO[e["p1"]], ELENCO[e["p2"]]; que = e["objeto"]
     if que in ("cruz", "pozo", "paloma", "llamas"): objeto(g, que, 540, {"paloma": 560, "llamas": 660, "cruz": 1330}.get(que, 1470), t)
     u = ease(t/1.1); alt = lambda p: 170 if p.get("alto") else 0
     if f == "abrazo":
@@ -608,7 +619,7 @@ def fotos(e):
 
 
 def video(e, lista, capas, duracion, destino):
-    """capas: superficies de texto (o None) por toma. Devuelve el segundo en que arranca cada toma."""
+    """capas: por toma, None o [(segundo, texto, y)]; se ve el último que ya empezó. Devuelve el segundo en que arranca cada toma."""
     st = [0]
     for d in duracion[:-1]: st.append(st[-1]+d-FUNDIDO)
     pr = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr0", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "20", "-maxrate", "4M", "-bufsize", "8M", "-g", "60", "-preset", "veryfast", "-pix_fmt", "yuv420p", str(destino)], stdin=subprocess.PIPE)
@@ -618,7 +629,7 @@ def video(e, lista, capas, duracion, destino):
             t = T-st[i]
             if not 0 <= t < duracion[i]: continue
             a = 1 if i == 0 else ease(t/FUNDIDO); c.set_source_surface(cuadro(e, lista, i, t, duracion[i])); c.paint_with_alpha(a)
-            if capas[i]: c.set_source_surface(capas[i]); c.paint_with_alpha(ease((t-.15)/.4) if i else 1)
+            if capas[i] and t >= capas[i][0][0]: _, dibujo, y = [q for q in capas[i] if q[0] <= t][-1]; c.set_source_surface(dibujo, 0, y); c.paint_with_alpha(a)
         pr.stdin.write(bytes(s.get_data()))
     pr.stdin.close()
     if pr.wait(): raise SystemExit("ffmpeg no pudo armar el video.")

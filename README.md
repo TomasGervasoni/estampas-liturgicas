@@ -57,4 +57,4 @@ No hace falta página de Facebook ni revisión de Meta, y el token no vence.
 
 ## Cómo está armada cada historia
 
-Gancho → inicio (quiénes son) → nudo → diálogo → desenlace → cierre. Las bíblicas dicen y muestran su pasaje (`CITAS`). `paracaidas.py` es un corto especial, con escenas propias: `--campania paracaidas`.
+Gancho → inicio (quiénes son) → nudo → diálogo → desenlace → cierre. Las bíblicas dicen y muestran su pasaje (`CITAS`). `paracaidas.py` es un corto especial, con escenas propias: `--campania paracaidas`. En pantalla, el subtítulo va de a pocas palabras, sincronizado con la voz, y cada personaje aparece con su nombre (`NOMBRES_PROPIOS`).

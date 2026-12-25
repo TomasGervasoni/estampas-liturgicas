@@ -2,7 +2,7 @@ from datetime import date
 
 import animacion
 import publicar as p
-from contenido import CITAS, ESCENAS, FESTIVIDADES, GANCHOS, HISTORIAS, PERSONAJES, PERSONALIZADOS
+from contenido import CITAS, ESCENAS, FESTIVIDADES, GANCHOS, HISTORIAS, NOMBRES_PROPIOS, PERSONAJES, PERSONALIZADOS
 
 
 def test_fechas():
@@ -94,3 +94,19 @@ def test_citas():
     assert p.leer_cita("Lc 1, 26-38") == "Evangelio de San Lucas, capítulo 1, versículos 26 al 38."
     assert all(p.leer_cita(c) for c in CITAS.values())
     assert "📖 Esta historia: Mt 1, 18-24" in p.epigrafe(date(2027, 11, 20), "adviento", HISTORIAS["adviento"][1])
+
+
+def test_nombres():
+    for hs in HISTORIAS.values():
+        for h in hs:
+            for q in (h[2], h[4]):
+                if q in NOMBRES_PROPIOS and q != "Fiel":
+                    assert any(n in " ".join(h[1]) for n in NOMBRES_PROPIOS[q]), (h[0], q)
+
+
+def test_subtitulos():
+    import numpy as np
+    x = np.r_[np.ones(24000), np.zeros(12000), np.ones(24000)] * np.sin(np.arange(60000) / 9)
+    subs = p.subtitulos(x, 24000, "Hola, vengan. Evangelio de San Lucas.", "Hola, vengan.\n(Lc 1, 2)", .3, False)
+    tiempos = [q[0] for q in subs]
+    assert len(subs) == 3 and tiempos == sorted(tiempos) and tiempos[-1] < 2.8
