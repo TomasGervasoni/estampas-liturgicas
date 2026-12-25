@@ -15,7 +15,8 @@ import soundfile
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 import animacion
-from contenido import FOLKLORE, MUJERES, RELIGIOSAS, ANIMO, CIERRE, CUENTA_IG, DIAS, ESCENAS, FESTIVIDADES, GANCHOS, HISTORIAS, MARCA, NARRADORA, PERSONALIZADOS, PERSONAJES, PROPIO, TONO_VOZ, WHATSAPP
+import paracaidas
+from contenido import ANIMO, CIERRE, CITAS, CUENTA_IG, DIAS, ESCENAS, FESTIVIDADES, FOLKLORE, GANCHOS, HISTORIAS, MARCA, MUJERES, NARRADORA, PERSONALIZADOS, PERSONAJES, PROPIO, RELIGIOSAS, TONO_VOZ, WHATSAPP
 
 RAIZ = Path(__file__).parent
 SALIDA = RAIZ / "salida"
@@ -133,7 +134,7 @@ def formato(tiempo, k):
 
 # ---------- Texto ----------
 def epigrafe(d, tiempo, historia):
-    titulo, relato, p1, f1, p2, f2, cierre = historia
+    titulo, (inicio, nudo, desenlace), p1, f1, p2, f2, cierre = historia
     fiesta = FESTIVIDADES.get(tiempo)
     ini = d if fiesta and fiesta.get("manual") else vigentes(d)[tiempo][1]
     y = anio_liturgico(ini)
@@ -147,13 +148,14 @@ def epigrafe(d, tiempo, historia):
     quienes = fiesta.get("para") if fiesta else "parroquia, coro, catequesis, retiro o misión"
     producto = (fiesta or {}).get("producto") or (f"👕 Un mismo diseño para todo el grupo: {quienes}. "
                                                   "Remeras de varios colores y buzos canguro negros, impresos a pedido.")
-    lectura = f"📖 {EVANGELIO[tiempo][ciclo]} · Año litúrgico {'ABC'[ciclo]}\n\n" if tiempo in EVANGELIO else ""
-    origen = "Historia de ficción" if fiesta else "Animación inspirada en el Evangelio y la tradición"
+    lectura = f"📖 Esta historia: {CITAS[titulo]}\n" if titulo in CITAS else ""
+    lectura += f"📖 Evangelio del tiempo: {EVANGELIO[tiempo][ciclo]} · Año litúrgico {'ABC'[ciclo]}\n\n" if tiempo in EVANGELIO else "\n" if lectura else ""
+    origen = "Historia de ficción" if titulo not in CITAS else "Animación inspirada en el Evangelio y la tradición"
     etiquetas = HASHTAGS[tiempo]
     if titulo in PERSONALIZADOS:
         _, pregunta, propias = PERSONALIZADOS[titulo]
         titulo, cierre, etiquetas = GANCHOS[titulo], f"{cierre}\n\n{pregunta}", f"{propias} {etiquetas}"
-    return (f"{titulo}\n\n{relato}\n\n{p1}: «{f1}»\n{p2}: «{f2}»\n\n{cierre}\n\n{lectura}{aviso}\n{producto}\n"
+    return (f"{titulo}\n\n{inicio} {nudo}\n\n{p1}: «{f1}»\n{p2}: «{f2}»\n\n{desenlace} {cierre}\n\n{lectura}{aviso}\n{producto}\n"
             f"🔗 {(fiesta or {}).get('cierre', CIERRE)}. {PROPIO}: escribinos por WhatsApp al +{WHATSAPP}\n\n"
             f"{origen}. Animación y voces hechas con herramientas de IA.\n\n"
             f"{etiquetas} #TownEstiloUrbano {'#Personalizados' if fiesta else '#RemerasCatólicas #GrupoParroquial'}")
@@ -182,7 +184,7 @@ def capa_texto(texto, w, h, tam, arriba=False):
     capa = Image.new("RGBA", (w, h))
     dr = ImageDraw.Draw(capa)
     f = letra(tam, 700)
-    lineas = renglones(dr, texto, f, w - 170)
+    lineas = [l for parrafo in texto.split("\n") for l in renglones(dr, parrafo, f, w - 170)]
     paso = int(tam * 1.22)
     reel = h > 1400  # en reels Instagram tapa los bordes con su interfaz
     y = (250 if reel else 80) if arriba else h - (440 if reel else 90) - paso * len(lineas)
@@ -309,16 +311,19 @@ def grabar(pedir, voz, estilo, texto):
 
 def locutar(frases):
     """[((voz, matiz), texto)] -> [(archivo, muestras, hz)], sin los silencios de las puntas. Si un servicio falla o se queda sin cupo,
-    todo el corto pasa al siguiente, para no mezclar voces. Las frases vienen en orden: gancho, personaje 1, personaje 2, cierre y placa."""
+    todo el corto pasa al siguiente, para no mezclar voces."""
     VOCES.mkdir(exist_ok=True)
-    m1, m2 = (frases[i][0][0] in MUJERES for i in (1, 2))
-    narra, p1, p2 = "selena", "estrella" if m1 else "aquila", "celeste" if m2 else "javier"
-    t1, t2 = (.95, 1.07) if m1 == m2 else (1.05 if m1 else 1, 1.05 if m2 else 1)
-    k1, k2 = (("ef_dora" if m else "em_alex", t) for m, t in ((m1, t1), (m2, t2)))
+    quienes = list(dict.fromkeys(voz for (voz, _), _ in frases if voz != NARRADORA[0]))  # personaje 1 y personaje 2
+    mujer = [v in MUJERES for v in quienes]
+    igual = len(set(mujer)) == 1
+    nube, local = {NARRADORA[0]: "selena"}, {NARRADORA[0]: ("ef_dora", 1.0)}
+    for v, m, el, ella, tono in zip(quienes, mujer, ("aquila", "javier"), ("estrella", "celeste"), (.95, 1.07)):
+        nube[v] = ella if m else el
+        local[v] = ("ef_dora" if m else "em_alex", tono if igual else 1.05 if m else 1)
     servicios = {
         "gemini": (pedir_voz, [(voz, ", ".join(filter(None, (TONO_VOZ, matiz)))) for (voz, matiz), _ in frases]),
-        "cloudflare": (pedir_cloudflare, [(v, "aura-2-es") for v in (narra, p1, p2, narra, narra)]),
-        "kokoro": (pedir_kokoro, [("ef_dora", 1.0), k1, k2, ("ef_dora", 1.0), ("ef_dora", 1.0)]),
+        "cloudflare": (pedir_cloudflare, [(nube[voz], "aura-2-es") for (voz, _), _ in frases]),
+        "kokoro": (pedir_kokoro, [local[voz] for (voz, _), _ in frases]),
     }
     for nombre in [os.environ["VOZ"]] if os.environ.get("VOZ") else servicios:
         pedir, voces = servicios[nombre]
@@ -341,28 +346,54 @@ def boca(x, hz, inicio):
     return lambda t: float(np.interp((t - inicio) * 100 + 10, np.arange(len(e)), e, 0, 0))
 
 
-def armar_reel(escena, historia, cta, musica, destino):
-    titulo, _, p1, f1, p2, f2, cierre = historia
+LIBROS = {"Mt": "Evangelio de San Mateo", "Mc": "Evangelio de San Marcos", "Lc": "Evangelio de San Lucas", "Jn": "Evangelio de San Juan", "Hch": "Hechos de los Apóstoles"}
+
+
+def leer_cita(cita):
+    """«Lc 1, 26-38» -> como se dice en voz alta."""
+    partes = []
+    for c in cita.split("; "):
+        libro, capitulo, versiculos = c.replace(",", "").split()
+        partes.append(f"{LIBROS[libro]}, capítulo {capitulo}, versículo{'s' if '-' in versiculos else ''} {versiculos.replace('-', ' al ')}")
+    return ". ".join(partes) + "."
+
+
+def guion(historia, escena, cta):
+    """Una fila por toma: ((voz, matiz), lo que se oye) o None, texto en pantalla, tamaño y si va arriba."""
+    titulo, (inicio, nudo, desenlace), p1, f1, p2, f2, cierre = historia
     (v1, m1), (v2, m2) = PERSONAJES[p1], PERSONAJES[p2]
     a1, a2 = ANIMO[escena["pose"]], ANIMO[escena["final"]]
+    cita = CITAS.get(titulo)
+    return [((NARRADORA, GANCHOS[titulo]), GANCHOS[titulo], 92, True),
+            ((NARRADORA, inicio), inicio, 60, False),
+            ((NARRADORA, nudo), nudo, 60, False),
+            (((v1, f"{m1}, {a1}".strip(", ")), f1), f1, 68, False),
+            (((v2, f"{m2}, {a2}".strip(", ")), f2), f2, 68, False),
+            ((NARRADORA, desenlace), desenlace, 60, False),
+            ((NARRADORA, f"{cierre} {leer_cita(cita)}" if cita else cierre), f"{cierre}\n({cita})" if cita else cierre, 68, False),
+            (None, None if escena["producto"] else escena["grupo"], 88, True),
+            ((NARRADORA, f"{cta}. {PROPIO}."), None, 0, False)]
+
+
+def armar_reel(tomas, escena, filas, musica, destino):
+    """`tomas(escena, bocas)` devuelve un dibujo por fila del guion."""
     with tempfile.TemporaryDirectory() as tmp:
-        tmp = Path(tmp)
-        frases = [(NARRADORA, GANCHOS[titulo]), ((v1, f"{m1}, {a1}".strip(", ")), f1), ((v2, f"{m2}, {a2}".strip(", ")), f2), (NARRADORA, cierre), (NARRADORA, f"{cta}. {PROPIO}.")]
-        audio = locutar(frases)
-        largo = [len(x) / hz for _, x, hz in audio]
-        espera = [.35, .5, .5, .5, .5]  # silencio antes de cada frase
-        dur = [max(2.8, largo[0] + 1), largo[1] + 1.1, largo[2] + 1.1, max(3, largo[3] + 1), 2.4, largo[4] + 1.2]
-        textos = [(GANCHOS[titulo], 92, True), (f1, 68, False), (f2, 68, False), (cierre, 68, False), None if escena["producto"] else (escena["grupo"], 88, True), None]
-        capas = [animacion.superficie(capa_texto(t[0], 1080, 1920, *t[1:])) if t else None for t in textos]
-        mudo = tmp / "mudo.mp4"
-        st = animacion.video(escena, [boca(audio[i][1], audio[i][2], espera[i]) for i in (1, 2)], capas, dur, mudo)
-        arranca = [st[i] + e for i, e in zip((0, 1, 2, 3, 5), espera)]
-        assert all(a + d < b for a, d, b in zip(arranca, largo, arranca[1:])), "hay voces superpuestas"
-        total = st[-1] + dur[-1]
+        mudo = Path(tmp) / "mudo.mp4"
+        con_voz = [i for i, f in enumerate(filas) if f[0]]
+        audio = dict(zip(con_voz, locutar([filas[i][0] for i in con_voz])))
+        largo = {i: len(x) / hz for i, (_, x, hz) in audio.items()}
+        espera = {i: .5 if i else .35 for i in con_voz}  # silencio antes de cada frase
+        dur = [max(2.6, largo[i] + 1.05) if i in largo else 2.4 for i in range(len(filas))]
+        capas = [animacion.superficie(capa_texto(f[1], 1080, 1920, *f[2:])) if f[1] else None for f in filas]
+        bocas = [boca(audio[i][1], audio[i][2], espera[i]) if i in audio else None for i in range(len(filas))]
+        st = animacion.video(escena, tomas(escena, bocas), capas, dur, mudo)
+        arranca = [st[i] + espera[i] for i in con_voz]
+        assert all(a + largo[i] < b for a, i, b in zip(arranca, con_voz, arranca[1:])), "hay voces superpuestas"
+        total, n = st[-1] + dur[-1], len(con_voz)
         filtros = [f"[{i + 1}:a]aresample=48000,highpass=f=70,loudnorm=I=-16:TP=-2:LRA=9,aresample=48000,adelay={int(a * 1000)}:all=1[s{i}]" for i, a in enumerate(arranca)]
-        filtros.append(f"[6:a]aresample=48000,loudnorm=I=-30,aresample=48000,afade=t=in:d=1,afade=t=out:st={total - 1.5:.2f}:d=1.5[m]")
-        filtros.append("[m][s0][s1][s2][s3][s4]amix=inputs=6:duration=first:normalize=0,alimiter=limit=0.95,aformat=channel_layouts=stereo[a]")
-        ffmpeg("-i", mudo, *[x for w, _, _ in audio for x in ("-i", w)], "-stream_loop", -1, "-i", musica, "-filter_complex", ";".join(filtros),
+        filtros.append(f"[{n + 1}:a]aresample=48000,loudnorm=I=-30,aresample=48000,afade=t=in:d=1,afade=t=out:st={total - 1.5:.2f}:d=1.5[m]")
+        filtros.append(f"[m]{''.join(f'[s{i}]' for i in range(n))}amix=inputs={n + 1}:duration=first:normalize=0,alimiter=limit=0.95,aformat=channel_layouts=stereo[a]")
+        ffmpeg("-i", mudo, *[x for w, _, _ in audio.values() for x in ("-i", w)], "-stream_loop", -1, "-i", musica, "-filter_complex", ";".join(filtros),
                "-map", "0:v", "-map", "[a]", "-t", f"{total:.3f}", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", destino)
 
 
@@ -454,24 +485,32 @@ def animo_musica(tiempo, titulo):
 
 
 def generar(d, tiempo, k):
+    SALIDA.mkdir(exist_ok=True)
+    destino = SALIDA / "reel.mp4"
+    if tiempo == "paracaidas":  # corto especial, con sus propias escenas
+        disenos = [Image.open(f).convert("RGBA") for f in sorted((RAIZ / "disenos/paracaidas").glob("*.png"))]
+        cta = "Pedí la tuya en la bio"
+        placa = placa_final(disenos[0], 1080, 1920, cta, None, disenos[1:3])
+        escena = paracaidas.escena(animacion.superficie(placa), [animacion.superficie(x) for x in disenos])
+        filas = [((NARRADORA if q == "N" else PERSONAJES[q], t), t, tam, arriba) for q, t, tam, arriba in paracaidas.GUION]
+        armar_reel(paracaidas.tomas, escena, [*filas, ((NARRADORA, f"{cta}. {PROPIO}."), None, 0, False)], RAIZ / "musica/alegre/funk.m4a", destino)
+        return "reel", [destino], f"{paracaidas.EPIGRAFE}\n\n🔗 {cta}. {PROPIO}: escribinos por WhatsApp al +{WHATSAPP}\n\nHistoria de ficción. Animación y voces hechas con herramientas de IA.\n\n{paracaidas.HASHTAGS} #TownEstiloUrbano"
     tipo = formato(tiempo, k)
     historia, escena, placa = preparar(tiempo, k, 1920 if tipo == "reel" else 1350)
-    SALIDA.mkdir(exist_ok=True)
     texto = epigrafe(d, tiempo, historia)
     (SALIDA / "epigrafe.txt").write_text(texto, encoding="utf-8")
+    filas = guion(historia, escena, FESTIVIDADES.get(tiempo, {}).get("cierre", CIERRE))
     if tipo == "reel":
         musicas = sorted((RAIZ / "musica" / animo_musica(tiempo, historia[0])).glob("*.*"))
-        destino = SALIDA / "reel.mp4"
-        armar_reel(escena, historia, FESTIVIDADES.get(tiempo, {}).get("cierre", CIERRE), musicas[k % len(musicas)], destino)
+        armar_reel(animacion.tomas, escena, filas, musicas[k % len(musicas)], destino)
         return tipo, [destino], texto
-    textos = [(GANCHOS[historia[0]], 88, True), (historia[3], 60, False), (historia[5], 60, False), (historia[6], 60, False), (escena["grupo"], 76, True)]
     laminas = [f.crop((0, 330, 1080, 1680)) for f in animacion.fotos(escena)]
     if escena["producto"]:
         laminas.pop()
     archivos = []
     for i, lamina in enumerate(laminas + [placa]):
         if i < len(laminas):
-            capa = capa_texto(textos[i][0], 1080, 1350, *textos[i][1:])
+            capa = capa_texto(filas[i][1], 1080, 1350, round(filas[i][2] * .92), filas[i][3])
             lamina.paste(capa, mask=capa)
         archivos.append(SALIDA / f"{i + 1}.jpg")
         lamina.save(archivos[-1], quality=92)
@@ -482,7 +521,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fecha", type=date.fromisoformat)
     ap.add_argument("--calendario", action="store_true")
-    ap.add_argument("--campania", choices=[t for t, f in FESTIVIDADES.items() if f.get("manual")], help="campaña manual")
+    ap.add_argument("--campania", choices=[t for t, f in FESTIVIDADES.items() if f.get("manual")] + ["paracaidas"], help="campaña manual")
     ap.add_argument("--publicar", action="store_true", help="con --campania: publica ahora")
     a = ap.parse_args()
     hoy = datetime.now(ZoneInfo("America/Argentina/Cordoba")).date()
@@ -498,7 +537,7 @@ def main():
         if (pascua(d.year) - d).days in (1, 2):
             print(f"{d}: Viernes y Sábado Santo no se publica.")
             return
-        agenda[d] = (a.campania, turno_personalizado(d))
+        agenda[d] = (a.campania, turno_personalizado(d) if a.campania == "personalizado" else 0)
     if d not in agenda:
         print(f"{d}: no toca publicar.")
         return

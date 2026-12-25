@@ -86,6 +86,8 @@ ELENCO = {
     "Peregrina": dict(piel="#D99A6C", pelo="#3A2622", est="corto", mujer=1, mayor=1, ropa="#D98A5B", gorro="gorra"),
     "Murguero": dict(piel="#C98C5E", pelo="#2F2022", est="rulos", ropa="#8E4FA0", manto="#EBC05F"),
     "Guitarrero": dict(piel="#C98C5E", pelo="#B9B2AE", est="corto", barba=1, mayor=1, ropa="#F1E6D0", gorro="sombrero"),
+    "Paracaidista": dict(piel="#D99A6C", pelo="#5A3626", est="rulos", ropa="#E8703F", gorro="casco"),
+    "Vendedora": dict(piel="#E3B08A", pelo="#2F2022", est="cola", mujer=1, ropa="#1C1C20"),
     "Abuelo": dict(piel="#EFC1A0", pelo="#F0ECE8", est="corto", bigote=1, mayor=1, ropa="#94704F", gorro="boina"),
 }
 GRUPO = [
@@ -370,6 +372,12 @@ def fondo_estatico(g, lugar):
         else:
             g.rr(620, 540, 340, 430, 12); g.f(col(vid), 4.5); g.line([(790, 540), (790, 970)], 9, col("#FBF8F0"), 3); g.line([(620, 755), (960, 755)], 9, col("#FBF8F0"), 3); g.line([(80, 740), (480, 740)], 20, col("#A97C58"), 4)
             for i, q in enumerate(("#D9573F", "#EBC05F", "#7FA5B8", "#7FA07A")): g.rr(110+i*92, 650, 62, 80, 14); g.f(col(q), 4.5)
+    elif lugar == "tienda":
+        grad(c, -130, 1350, ["#F6E7CC", "#F0DAB8"], -130, W+260); suelo(g, 1345, "#C99B72", "#A97C58"); c.rectangle(-130, 1318, W+260, 30); g.f(col("#C9A67C"), 4.5)
+        for y in (560, 860):
+            g.line([(40, y), (1040, y)], 14, col("#8A5A3C"), 4)
+            for i, q in enumerate(("#D9573F", "#FFFFFF", "#EBC05F", "#5F82A8", "#7FA07A", "#1C1C20", "#EE9FA8", "#8E6AA5")):
+                x = 100+i*126; g.line([(x, y), (x, y+34)], 5, INK, 0); c.save(); c.translate(x, y+126); c.scale(.62, .95); g.path([(-34, -92), (-70, -78), (-128, -20), (-92, 18), (-74, 2), (-74, 96), (74, 96), (74, 2), (92, 18), (128, -20), (70, -78), (34, -92), (0, -74)]); g.f(col(q), 4.5); c.restore()
     else:  # patio
         lomas(g, 1040, 60, "#8E88B4", 2); casa(g, -130, 1350, 520, 640, "#E9A07C", "#A9564A", False); g.rr(70, 900, 180, 456, 88); g.f(col("#FBDF9C"), 4.5); g.rr(300, 900, 74, 110, 12); g.f(col("#FBE9BC"), 4.5)
         arbol(g, 970, 1350, 1.35); [(g.el(x, y, 14, 16), g.f(col("#F2C84F"), 4)) for x, y in ((880, 940), (970, 860), (1050, 960), (930, 1010))]; suelo(g, 1345, "#C48A7E", "#9C6A6C")
@@ -493,9 +501,9 @@ def fiesta(g, t, e):
 def reposo(t, f=0): return (-108+3*math.sin(t*1.7+f), 262), (108-3*math.sin(t*1.7+f), 262)
 
 
-def toma_inicio(g, t, D, e):
-    """e: set, p1, p2, quien ('1', '2' o '12'), pose, objeto."""
-    c = g.c; c.save(); camara(c, 1.2+.06*ease(t/D), 540, 1070); e["set"].pintar(g, t); fiesta(g, t, e)
+def toma_inicio(g, t, D, e, zoom=1.2, y0=1070, desde=0):
+    """e: set, p1, p2, quien ('1', '2' o '12'), pose, objeto. `desde` arranca el movimiento más adelante."""
+    c = g.c; c.save(); camara(c, zoom+.07*ease(t/D), 540, y0); t += desde*D; e["set"].pintar(g, t); fiesta(g, t, e)
     que, pose = e["objeto"], e["pose"]; solo = len(e["quien"]) == 1; barca = que == "barca"
     if que and que not in EN_MANO: objeto(g, que, 540 if barca else 770, {"paloma": 620, "barrilete": 560, "llamas": 700, "barca": 1420}.get(que, 1420), t)
     for i, q in enumerate(e["quien"]):
@@ -516,6 +524,14 @@ def toma_inicio(g, t, D, e):
     c.restore()
 
 
+def toma_presenta(g, t, D, e):
+    """Los dos personajes, de cuerpo entero: para el inicio del relato."""
+    toma_inicio(g, t, D, dict(e, quien="12", pose="quieto", objeto="", set=e.get("set_final", e["set"])), 1.02, 1060)
+
+
+def toma_nudo(g, t, D, e): toma_inicio(g, t, D, e, 1.4, 1040, 1)
+
+
 def toma_dialogo(g, t, D, e, q, boca):
     c = g.c; lado = 1 if q == "1" else -1; p = ELENCO[e["p"+q]]; c.save(); camara(c, 1.5+.05*ease(t/D), 540-lado*20, 960); e["set"].pintar(g, t, -lado*110, False); c.restore()
     m = boca(t); hab = ease((t-.2)/.7); chico = p.get("alto", 1); c.save(); camara(c, 1+.03*ease(t/D), 540, 1000)
@@ -525,8 +541,11 @@ def toma_dialogo(g, t, D, e, q, boca):
     c.restore()
 
 
-def toma_final(g, t, D, e):
-    c = g.c; f = e["final"]; c.save(); camara(c, 1.22+.06*ease(t/D), 540, 1130); (e["set_final"] if "set_final" in e else e["set"]).pintar(g, t); fiesta(g, t, e); a, b = ELENCO[e["p1"]], ELENCO[e["p2"]]; que = e["objeto"]
+def toma_cierre(g, t, D, e): toma_final(g, t, D, e, 1.4, 1060, 1)
+
+
+def toma_final(g, t, D, e, zoom=1.22, y0=1130, desde=0):
+    c = g.c; f = e["final"]; c.save(); camara(c, zoom+.07*ease(t/D), 540, y0); t += desde*D; (e["set_final"] if "set_final" in e else e["set"]).pintar(g, t); fiesta(g, t, e); a, b = ELENCO[e["p1"]], ELENCO[e["p2"]]; que = e["objeto"]
     if que in ("cruz", "pozo", "paloma", "llamas"): objeto(g, que, 540, {"paloma": 560, "llamas": 660, "cruz": 1330}.get(que, 1470), t)
     u = ease(t/1.1); alt = lambda p: 170 if p.get("alto") else 0
     if f == "abrazo":
@@ -569,10 +588,9 @@ def toma_placa(g, t, D, e):
 
 
 def tomas(e, bocas=None):
-    b = bocas or [lambda t: .45]*2
-    lista = [toma_inicio, lambda g, t, D, e: toma_dialogo(g, t, D, e, "1", b[0]), lambda g, t, D, e: toma_dialogo(g, t, D, e, "2", b[1]), toma_final, toma_grupo, toma_placa]
-    if e["producto"]: lista[4] = toma_placa  # el producto no es una prenda: se muestra su foto
-    return lista
+    b = bocas or [lambda t: .45]*9
+    return [toma_inicio, toma_presenta, toma_nudo, lambda g, t, D, e: toma_dialogo(g, t, D, e, "1", b[3]), lambda g, t, D, e: toma_dialogo(g, t, D, e, "2", b[4]),
+            toma_final, toma_cierre, toma_placa if e["producto"] else toma_grupo, toma_placa]  # si el producto no es una prenda, se muestra su foto en vez del grupo
 
 
 def cuadro(e, lista, i, t, D):
@@ -582,16 +600,16 @@ def cuadro(e, lista, i, t, D):
 
 
 def fotos(e):
-    """Las cinco imágenes del carrusel, sin texto."""
+    """Las imágenes del carrusel, sin texto."""
     from PIL import Image
     res = []
-    for i, t in enumerate((1.6, .8, .8, 1.6, 1.2)): s = cuadro(e, tomas(e), i, t, 2.6); res.append(Image.frombuffer("RGB", (W, H), bytes(s.get_data()), "raw", "BGRX", s.get_stride(), 1))
+    for i, t in enumerate((1.6, 1.2, 1.2, .8, .8, 1.6, 1.2, 1.2)): s = cuadro(e, tomas(e), i, t, 2.6); res.append(Image.frombuffer("RGB", (W, H), bytes(s.get_data()), "raw", "BGRX", s.get_stride(), 1))
     return res
 
 
-def video(e, bocas, capas, duracion, destino):
+def video(e, lista, capas, duracion, destino):
     """capas: superficies de texto (o None) por toma. Devuelve el segundo en que arranca cada toma."""
-    lista = tomas(e, bocas); st = [0]
+    st = [0]
     for d in duracion[:-1]: st.append(st[-1]+d-FUNDIDO)
     pr = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr0", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast", "-pix_fmt", "yuv420p", str(destino)], stdin=subprocess.PIPE)
     for k in range(round((st[-1]+duracion[-1])*FPS)):

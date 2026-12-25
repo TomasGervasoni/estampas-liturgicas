@@ -2,7 +2,7 @@ from datetime import date
 
 import animacion
 import publicar as p
-from contenido import ESCENAS, GANCHOS, HISTORIAS, PERSONAJES, PERSONALIZADOS
+from contenido import CITAS, ESCENAS, FESTIVIDADES, GANCHOS, HISTORIAS, PERSONAJES, PERSONALIZADOS
 
 
 def test_fechas():
@@ -38,6 +38,8 @@ def test_contenido():
             assert {h[2], h[4]} <= set(PERSONAJES) & set(animacion.ELENCO)
             assert len({p.NARRADORA[0], PERSONAJES[h[2]][0], PERSONAJES[h[4]][0]}) == 3, h[0]  # tres voces distintas
             assert h[0] in ESCENAS
+            assert len(h[1]) == 3 and all(len(x) <= 110 for x in h[1]), h[0]  # inicio, nudo y desenlace
+            assert t in FESTIVIDADES or h[0] in CITAS, h[0]  # lo bíblico siempre lleva su cita
             assert len(p.epigrafe(dia.get(t, date(2026, 12, 24)), t, h)) <= 2200
 
 
@@ -86,3 +88,9 @@ def test_voces_de_respaldo(monkeypatch, tmp_path):
 def test_musica():
     usadas = {p.animo_musica(t, h[0]) for t, hs in HISTORIAS.items() for h in hs}
     assert usadas == {"alegre", "emotiva", "folklore"} and all(any((p.RAIZ / "musica" / u).glob("*.m4a")) for u in usadas)
+
+
+def test_citas():
+    assert p.leer_cita("Lc 1, 26-38") == "Evangelio de San Lucas, capítulo 1, versículos 26 al 38."
+    assert all(p.leer_cita(c) for c in CITAS.values())
+    assert "📖 Esta historia: Mt 1, 18-24" in p.epigrafe(date(2027, 11, 20), "adviento", HISTORIAS["adviento"][1])

@@ -54,3 +54,7 @@ No hace falta página de Facebook ni revisión de Meta, y el token no vence.
 ## Pendientes
 
 - [ ] Ecommerce: agregar pago en destino (contra entrega) para estos productos. Cuando esté activo, sumarlo al texto de las publicaciones.
+
+## Cómo está armada cada historia
+
+Gancho → inicio (quiénes son) → nudo → diálogo → desenlace → cierre. Las bíblicas dicen y muestran su pasaje (`CITAS`). `paracaidas.py` es un corto especial, con escenas propias: `--campania paracaidas`.
