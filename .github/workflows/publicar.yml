@@ -16,8 +16,12 @@ on:
         description: "Campaña manual, por ejemplo: personalizado"
         required: false
       turno:
-        description: "Con personalizado: número de historia extra, aparte de la del día"
+        description: "Con personalizado: números de historias extra, separados por espacios, aparte de la del día"
         required: false
+      prueba:
+        description: "Publicarlas como reels de prueba"
+        type: boolean
+        default: false
       publicar:
         description: "Publicar ahora la campaña manual (sin tildar, solo la genera)"
         type: boolean
@@ -31,7 +35,7 @@ concurrency: publicar
 jobs:
   publicar:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v6
         with:
@@ -47,6 +51,7 @@ jobs:
           FECHA: ${{ inputs.fecha }}
           CAMPANIA: ${{ inputs.campania }}
           TURNO: ${{ inputs.turno }}
+          PRUEBA: ${{ inputs.prueba }}
           YA: ${{ inputs.publicar }}
           PUBLICAR: ${{ vars.PUBLICAR || 'true' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -62,7 +67,12 @@ jobs:
             [ $hora -lt 1810 ] || python publicar.py || error=1
             exit $error
           fi
-          python publicar.py ${FECHA:+--fecha "$FECHA"} ${CAMPANIA:+--campania "$CAMPANIA"} ${TURNO:+--turno "$TURNO"} $([ "$YA" = true ] && echo --publicar)
+          if [ -n "$TURNO" ]; then
+            error=0
+            for n in $TURNO; do python publicar.py --campania personalizado --turno "$n" $([ "$YA" = true ] && echo --publicar) $([ "$PRUEBA" = true ] && echo --prueba) || error=1; done
+            exit $error
+          fi
+          python publicar.py ${FECHA:+--fecha "$FECHA"} ${CAMPANIA:+--campania "$CAMPANIA"} $([ "$YA" = true ] && echo --publicar)
       - uses: actions/upload-artifact@v6
         if: always()
         with:

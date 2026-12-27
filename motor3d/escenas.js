@@ -2,7 +2,7 @@
 import {T, M, G, mat, rb, sph, cap, cyl, tor, persona, posar, prenda, clamp, ease, resorte, lienzo} from './munecos.js';
 import {CIELOS, lugar, objeto, animaObjeto, mesa, EN_MANO} from './lugares.js';
 const PI = Math.PI, S = Math.sin, c = document.getElementById('lienzo');
-const r = new T.WebGLRenderer({canvas: c, antialias: true, preserveDrawingBuffer: true}); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.12;
+const D0 = {aa: new URLSearchParams(location.search).has('aa')}, r = new T.WebGLRenderer({canvas: c, antialias: D0.aa, preserveDrawingBuffer: true}); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.12;
 const cam = new T.PerspectiveCamera(32, .5625, .1, 80), esc = new T.Scene();
 let D, sol, borde, amb, punto, fondos = {}, P = {}, sets = {}, gente, confe, fuegos, placa, prendas = [], piso;
 
@@ -68,7 +68,7 @@ function toma(i, t, d, boca) {
   if (n === 'adelanto') { ver(lf); final(t+1.2, lf); const a = -.75+1.1*u; camara(8.6*S(a), 1.9+.4*u, 8.8*Math.cos(a), 0, 1.45); }
   if (n === 'presenta') { ver(lf); luzDe(lf); vivo(lf, t); for (const [k, x, r0] of [['1', -.8, .1], ['2', .8, .55]]) { const q = clamp((t-r0)/.5), y = q < 1 ? 3.2*(1-q*q) : 0, w = t-r0-.5, ap = w > 0 ? .22*Math.exp(-7*w)*Math.cos(20*w) : 0; const m = poner(k, x, 0, -Math.sign(x)*.3, w > 1 ? 'habla' : 'quieto', t, {boca: 0}); m.raiz.visible = t > r0; m.raiz.position.y = y; m.cuerpoTodo.scale.set(1+ap*.7, 1-ap, 1+ap*.7); const s = resorte((w-.05)/.6); m.et.visible = s > .01; const h = m.raiz.scale.y*(m.p.gorro === 'sombrero' || m.p.est === 'rodete' ? 3.05 : 2.78)+.24; m.et.position.set(x, h, .3); m.et.scale.set(1.5*s, .375*s, 1); } camara(.9-1.8*u, 1.95, 10.8-.9*u, 0, 1.6); }
   if (n === 'nudo') { ver(l1); accion(t+2.4, l1); const a = .62-.95*u; camara(8.4*S(a), 2.2-.3*u, 9*Math.cos(a)-1.1*u, D.quien.length > 1 ? 0 : P.obj && !EN_MANO.has(D.objeto) ? .12 : 0, 1.5); }
-  if (n === 'dialogo1' || n === 'dialogo2') { ver(l1); luzDe(l1); vivo(l1, t); const k = n.slice(-1), o = k === '1' ? '2' : '1', s = k === '1' ? -1 : 1, al = sets[l1].userData.barca ? .28 : 0; const m = poner(k, s*.45, 0, -s*.5, 'habla', t, {boca, animo: D.pose === 'triste' && k === D.quien[0] ? -.5 : 1}), y = poner(o, -s*1.12, 1.3, s*2.6, 'quieto', t+.5, {}); m.raiz.position.y = y.raiz.position.y = al; m.et.visible = true; const h = 2.95*m.raiz.scale.y+(m.p.est === 'rodete' || m.p.gorro === 'sombrero' ? .26 : 0)+al, q = resorte((t-.12)/.6); m.et.position.set(s*.45, h+.02, .3); m.et.scale.set(1.05*q, .262*q, 1); const cy = m.raiz.scale.y*1.72+al, z = 4.6-.75*ease(u)+.35*(1-pop); camara(-s*(.62-.25*u), cy+.16, z+.75, s*.36, cy+.0); }
+  if (n === 'dialogo1' || n === 'dialogo2') { ver(l1); luzDe(l1); vivo(l1, t); const k = n.slice(-1), o = k === '1' ? '2' : '1', s = k === '1' ? -1 : 1, al = sets[l1].userData.barca ? .28 : 0; const m = poner(k, s*.45, 0, -s*.5, 'habla', t, {boca, animo: D.pose === 'triste' && k === D.quien[0] ? -.5 : 1}), y = poner(o, -s*1.12, 1.3, s*2.6, 'quieto', t+.5, {}); m.raiz.position.y = y.raiz.position.y = al; m.et.visible = true; const h = 2.95*m.raiz.scale.y+(m.p.est === 'rodete' || m.p.gorro === 'sombrero' ? .26 : 0)+al, q = resorte((t-.12)/.6); m.et.position.set(s*.45, h+.02, .3); m.et.scale.set(1.05*q, .262*q, 1); const cy = m.raiz.scale.y*1.72+al, z = 4.6-.75*ease(u)+.35*(1-pop); camara(-s*(.62-.25*u), cy+.12, z+1.55, s*.3, cy-.18); }
   if (n === 'final') { ver(lf); final(t, lf); const a = .5-.75*u; camara(10.4*S(a), 2+.5*u, 10.6*Math.cos(a), 0, 1.5); }
   if (n === 'cierre') { ver(lf); final(t+4, lf); const a = -.28+.3*u; camara(8.8*S(a), 1.9, (9.4-1.2*ease(u))*Math.cos(a), 0, 1.5); }
   if (n === 'grupo') { ver('set_grupo'); luzDe('set_grupo'); vivo('set_grupo', t); gente.visible = true; const L = gente.userData.l; L.forEach((m, k) => { const at = k > 2, x = at ? (k-4.5)*1.3 : (k-1)*1.5; m.raiz.position.set(x, at ? 1.15 : 0, at ? -1.6 : 0); m.raiz.rotation.y = -x*.07; posar(m, k === 1 ? 'festeja' : 'baila', t+k*.02, {boca: .5+.3*S(t*6+k)}); m.raiz.scale.setScalar(.96*Math.max(.001, resorte((t+.25-k*.05)/.5))); }); papelitos(t); camara(1.5-3*u, 2.7, 15.2-1.6*u, 0, 1.75); }
@@ -76,9 +76,9 @@ function toma(i, t, d, boca) {
     if (D.foto) { const a = prendas[0]; a.scale.setScalar(Math.max(.001, k)); a.rotation.set(.03*S(t*1.6), .42*S(t*1.1), 0); a.position.y = 2.45+.06*S(t*2); }
     else { const w = 1.15, v = Math.max(0, t-.9)/w, m = Math.floor(v), g = v-m, giro = ease(clamp(g/.55)); prendas.slice(0, 3).forEach((p, i) => { const act = (m+(giro > .5 ? 1 : 0)) % 3 === i; p.visible = act; p.position.set(0, 1.92+.05*S(t*2.2), .1); p.scale.setScalar(1.42*Math.max(.001, k)); p.rotation.set(0, (giro > .5 ? giro-1 : giro)*2*PI*.5+.16*S(t*1.5), 0); });
       [[3, -1], [4, 1]].forEach(([i, s]) => { const q = resorte((t-.25-.12*i+.36)/.8), p = prendas[i]; p.position.set(s*(1.22+3*(1-q)), 3.62+.07*S(t*1.9+i), -1.7); p.rotation.set(0, -s*.35+.2*S(t*1.4+i), s*-.06); p.scale.setScalar(.98); }); }
-    papelitos(t); camara(.7*S(t*.6), 2.0, 12-.5*u+1.6*(1-pop), 0, 1.02); }
+    papelitos(t); camara(.7*S(t*.6), 2.0, 12-.5*u+1.6*(1-pop), 0, .78); }
   if (kids && n === 'inicio') cam.position.y -= .2;
 }
 window.cuadro = (i, t, d, boca) => { toma(i, t, d, boca); r.render(esc, cam); return c.toDataURL('image/jpeg', .93); };
-window.info = () => r.info.render.triangles;
+window.info = () => r.info.render.triangles; window.r_ = r; window.dibujar = (i, t, d, b) => { toma(i, t, d, b); r.render(esc, cam); r.getContext().finish(); };
 window.listo = 1;

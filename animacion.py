@@ -647,8 +647,10 @@ def video(e, lista, capas, duracion, destino):
     """capas: por toma, None o [(segundo, texto, y)]; se ve el último que ya empezó. Devuelve el segundo en que arranca cada toma."""
     st = [0]
     for d in duracion[:-1]: st.append(st[-1]+d-FUNDIDO)
+    n = round((st[-1]+duracion[-1])*FPS)
+    if "precalcular" in e: e["precalcular"]([(i, k/FPS-st[i], duracion[i]) for k in range(n) for i in range(len(lista)) if 0 <= k/FPS-st[i] < duracion[i]])
     pr = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr0", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "20", "-maxrate", "4M", "-bufsize", "8M", "-g", "60", "-preset", "veryfast", "-pix_fmt", "yuv420p", str(destino)], stdin=subprocess.PIPE)
-    for k in range(round((st[-1]+duracion[-1])*FPS)):
+    for k in range(n):
         T = k/FPS; s = C.ImageSurface(C.FORMAT_RGB24, W, H); c = C.Context(s)
         for i in range(len(lista)):
             t = T-st[i]

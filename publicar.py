@@ -4,7 +4,7 @@
   python publicar.py --fecha 2027-02-16   vista previa de otra fecha, nunca publica
   python publicar.py --calendario         muestra el plan del año litúrgico
 """
-import argparse, base64, csv, functools, hashlib, io, os, subprocess, tempfile, time
+import argparse, base64, csv, functools, hashlib, json, io, os, subprocess, tempfile, time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -240,7 +240,7 @@ def subtitulos(x, hz, hablado, mostrado, espera, arriba):
             for i, p in l:
                 dr.text((px, 14 + n * paso), p, font=f, fill="#FFC94D" if i == activa else "white" if i < activa else "#B9B2C4", stroke_width=11, stroke_fill="#2B1E33")
                 px += f.getlength(p + " ")
-        return animacion.superficie(im), 270 if arriba else 1330 - im.height // 2
+        return animacion.superficie(im), 270 if arriba else 1420 - im.height // 2
     res = [(cuando(c), *dibujar([q for q, _ in g], i)) for g in grupos for i, (_, c) in enumerate(g)]
     res[0] = (0 if espera < .3 else animacion.FUNDIDO, *res[0][1:])  # nunca durante el fundido, para que no se pisen dos textos
     return res + [(cuando(pos), *dibujar([cita.strip("()")], 0))] if cita else res
@@ -502,7 +502,9 @@ def subir_fotos(fotos):
     return [f"https://raw.githubusercontent.com/{repo}/{sha}/{f.name}" for f in fotos]
 
 
-def publicar(tipo, archivos, texto):
+def publicar(tipo, archivos, texto, prueba=False):
+    """`prueba`: reel de prueba, que primero ven quienes no siguen la cuenta; la dueña lo comparte con todos desde la app."""
+    extra = {"trial_params": json.dumps({"graduation_strategy": "MANUAL"})} if prueba and tipo == "reel" else {}
     if tipo == "carrusel":
         hijos = [ig("POST", f"{CUENTA_IG}/media", image_url=u, is_carousel_item="true")["id"] for u in subir_fotos(archivos)]
         for h in hijos:
@@ -511,7 +513,7 @@ def publicar(tipo, archivos, texto):
     else:
         video = archivos[0].read_bytes()
         for intento in range(3):  # la subida a veces falla del lado de Instagram; cada intento usa un contenedor nuevo y nada se publica hasta el final
-            cont = ig("POST", f"{CUENTA_IG}/media", media_type="REELS", upload_type="resumable", caption=texto, is_ai_generated="true")["id"]
+            cont = ig("POST", f"{CUENTA_IG}/media", media_type="REELS", upload_type="resumable", caption=texto, is_ai_generated="true", **extra)["id"]
             r = requests.post(f"https://rupload.facebook.com/ig-api-upload/{GRAPH.rsplit('/', 1)[1]}/{cont}", data=video, timeout=300,
                               headers={"Authorization": f"OAuth {os.environ['IG_TOKEN']}", "offset": "0", "file_size": str(len(video))})
             if r.ok:
@@ -581,7 +583,7 @@ def generar(d, tiempo, k):
     filas = guion(historia, escena, FESTIVIDADES.get(tiempo, {}).get("cierre", CIERRE))
     musicas = sorted((RAIZ / "musica" / animo_musica(tiempo, historia[0])).glob("*.*"))
     try:
-        with motor3d.Motor(escena["datos3d"], *((720, 1280) if tipo == "reel" else (1080, 1920))) as motor:
+        with motor3d.Motor(escena["datos3d"], *((720, 1280, os.cpu_count()) if tipo == "reel" else (1080, 1920))) as motor:
             tomas = functools.partial(motor3d.tomas, motor)
             if tipo == "reel":
                 armar_reel(tomas, escena, filas, musicas[k % len(musicas)], destino)
@@ -590,6 +592,7 @@ def generar(d, tiempo, k):
     except Exception as e:  # si Chrome falla, el día sale igual con los dibujos planos
         print(f"::warning::Sin 3D: {e!r}")
     escena["papel"] = True
+    escena.pop("precalcular", None)
     if tipo == "reel":
         armar_reel(animacion.tomas, escena, filas, musicas[k % len(musicas)], destino)
         return tipo, [destino], texto
@@ -617,6 +620,7 @@ def main():
     ap.add_argument("--calendario", action="store_true")
     ap.add_argument("--campania", choices=[t for t, f in FESTIVIDADES.items() if f.get("manual")] + ["paracaidas"], help="campaña manual")
     ap.add_argument("--publicar", action="store_true", help="con --campania: publica ahora")
+    ap.add_argument("--prueba", action="store_true", help="reel de prueba; si la cuenta no puede, sale como reel común")
     ap.add_argument("--turno", type=int, help="con --campania personalizado: historia extra, aparte de la del día")
     a = ap.parse_args()
     hoy = datetime.now(ZoneInfo("America/Argentina/Cordoba")).date()
@@ -638,14 +642,20 @@ def main():
         return
     real = os.environ.get("PUBLICAR") == "true" and not a.fecha and (a.publicar or not a.campania)
     tiempo, k = agenda[d]
-    registro = tiempo if a.turno is None else "extra"
+    registro = tiempo if a.turno is None else f"extra-{a.turno}"
     if real and any((f["fecha"], f["tiempo"]) == (str(d), registro) for f in csv.DictReader(REGISTRO.open(encoding="utf-8"))):
         print(f"{d}: ya se publicó.")
         return
     tipo, archivos, texto = generar(d, tiempo, k)
     print(f"{d}: {tipo} de {tiempo} generado.")
     if real:
-        media = publicar(tipo, archivos, texto)
+        try:
+            media = publicar(tipo, archivos, texto, a.prueba)
+        except SystemExit as e:
+            if not a.prueba:
+                raise
+            print(f"::warning::No se pudo como reel de prueba, va como reel común: {e}")
+            media = publicar(tipo, archivos, texto)
         with REGISTRO.open("a", newline="", encoding="utf-8") as f:
             csv.writer(f).writerow([d, registro, tipo, media])
         print(f"Publicado: {media}")

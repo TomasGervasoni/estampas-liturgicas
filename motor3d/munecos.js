@@ -46,11 +46,11 @@ export function persona(p, estampa) {
   // cabeza
   const cab = G(torso, 0, .74, 0), C = G(cab, 0, .58, 0), k = p.cabeza ? 1.12 : 1; C.scale.setScalar(k);
   M(C, rb(1.14, 1.06, 1, .4, 9), piel); M(torso, cyl(.17, .19, .2), osc, 0, .78, 0);
-  for (const s of [-1, 1]) { M(C, sph(.15), piel, s*.58, -.04, 0, [.55, 1, .85]); M(C, sph(.1), mat('#f07a6a', {a: .38, r: .9}), s*.37, -.17, .455, [1.25, .75, .3]).castShadow = false; }
+  for (const s of [-1, 1]) { M(C, sph(.15), piel, s*.58, -.04, 0, [.55, 1, .85]); if (!p.barba) M(C, sph(.1), mat('#f07a6a', {a: .38, r: .9}), s*.37, -.17, .455, [1.25, .75, .3]).castShadow = false; }
   const ojos = [-1, 1].map(s => { const o = G(C, s*.235, .03, .485); M(o, sph(.1), tinta, 0, 0, 0, [.82, 1.28, .5]); const b = new T.MeshBasicMaterial({color: '#fff'}); M(o, sph(.034), b, .028, .05, .045); M(o, sph(.017), b, -.03, -.045, .046); if (p.mujer) M(o, cap(.014, .07), tinta, s*.1, .1, .02, 1, [0, 0, -s*1.0]); return o; });
   const cejas = [-1, 1].map(s => M(C, cap(.032, .17), mat(p.mayor ? mezcla(p.pelo, '#555', .2) : mezcla(p.pelo, '#000', .25), {r: .5}), s*.235, .275, .5, 1, [0, 0, Math.PI/2]));
   M(C, sph(.085), osc, 0, -.09, .53, [1, .85, .8]);
-  const zb = p.barba ? .585 : .5, sonrisa = M(C, tor(.12, .02, Math.PI*.9), tinta, 0, -.2, zb, 1, [0, 0, Math.PI*1.05]), abierta = G(C, 0, -.27, zb-.02); M(abierta, sph(.13), mat('#4a1220', {r: .6}), 0, 0, 0, [1, 1, .3]); M(abierta, sph(.08), mat('#e0707a', {r: .5}), 0, -.06, .022, [1, .55, .28]); M(abierta, rb(.15, .035, .02, .01), '#fffdf6', 0, .085, .034);
+  const zb = p.barba ? .585 : .5, arco = p.barba ? .55 : .9, sonrisa = M(C, tor(.12, .02, Math.PI*arco), p.barba ? '#d98a78' : tinta, 0, -.2, zb, 1, [0, 0, Math.PI*(1.5-arco/2)]), abierta = G(C, 0, -.27, zb-.02); M(abierta, sph(.13), mat('#4a1220', {r: .6}), 0, 0, 0, [1, 1, .3]); M(abierta, sph(.08), mat('#e0707a', {r: .5}), 0, -.06, .022, [1, .55, .28]); M(abierta, rb(.15, .035, .02, .01), '#fffdf6', 0, .085, .034);
   if (p.barba) { M(C, rb(1.2, .56, .98, .3), pelo, 0, -.33, .07); if (p.barba === 'larga') M(C, rb(.78, .6, .42, .2), pelo, 0, -.68, .24); for (const s of [-1, 1]) M(C, cap(.055, .16), pelo, s*.12, -.165, .55, 1, [0, 0, s*1.25]); }
   if (p.bigote) for (const s of [-1, 1]) M(C, cap(.075, .17), pelo, s*.13, -.185, .53, 1, [0, 0, s*1.2]);
   if (p.lentes) { for (const s of [-1, 1]) M(C, tor(.2, .025), '#7a3e2b', s*.235, .03, .56); M(C, cap(.02, .06), '#7a3e2b', 0, .06, .58, 1, [0, 0, Math.PI/2]); }
