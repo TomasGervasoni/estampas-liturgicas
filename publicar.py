@@ -583,7 +583,7 @@ def generar(d, tiempo, k):
     filas = guion(historia, escena, FESTIVIDADES.get(tiempo, {}).get("cierre", CIERRE))
     musicas = sorted((RAIZ / "musica" / animo_musica(tiempo, historia[0])).glob("*.*"))
     try:
-        with motor3d.Motor(escena["datos3d"], *((720, 1280, os.cpu_count()) if tipo == "reel" else (1080, 1920))) as motor:
+        with motor3d.Motor(escena["datos3d"], *((720, 1280, 2) if tipo == "reel" else (1080, 1920))) as motor:
             tomas = functools.partial(motor3d.tomas, motor)
             if tipo == "reel":
                 armar_reel(tomas, escena, filas, musicas[k % len(musicas)], destino)
