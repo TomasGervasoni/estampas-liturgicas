@@ -1,0 +1,29 @@
+name: Métricas
+
+# Aparte de publicar.yml: si esto falla, las publicaciones siguen igual
+on:
+  schedule:
+    - cron: "47 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: metricas
+
+jobs:
+  metricas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: pip install -q requests
+      - run: python metricas.py
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      - name: Guardar en la rama datos
+        run: |
+          git switch -q --orphan datos
+          git add instagram.json
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "Métricas de Instagram"
+          git push -qf origin datos

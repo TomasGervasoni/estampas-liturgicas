@@ -43,6 +43,10 @@ No hace falta página de Facebook ni revisión de Meta, y el token no vence.
 7. En instagram.com desde el navegador: Configuración → Permisos del sitio web → Apps y sitios web → Invitaciones de tester → aceptar.
 8. Actualizar la página de la app → **Generate token** → elegir portfolio y cuenta → copiarlo (se muestra una sola vez) y cargarlo como `IG_TOKEN`.
 
+### Panel de Town
+
+`metricas.py` lee cada hora el perfil y los reels, y deja `instagram.json` en la rama `datos` (se pisa en cada corrida). De ahí lo toma la pestaña Contenido de Town. El token no sale de GitHub.
+
 ## Qué se edita
 
 - `contenido.py`: marca, WhatsApp, texto de cierre, días de publicación, historias, ganchos y puesta en escena de cada una (`ESCENAS`).
