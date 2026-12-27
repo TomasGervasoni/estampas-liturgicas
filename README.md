@@ -53,6 +53,7 @@ No hace falta página de Facebook ni revisión de Meta, y el token no vence.
 - Para sumar otra fecha: `FESTIVIDADES` en `contenido.py`.
 - `animacion.py`: el dibujo de personajes (`ELENCO`), fondos y objetos.
 - `disenos/<tiempo>/`: las estampas, en PNG con fondo transparente (en `set-jardin`, fotos del producto). Si hay varias, rotan.
+- `motor3d/`: los muñecos, lugares y cámaras en 3D (three.js en Chrome, sin placa de video ni IA). Si falla, sale con los dibujos planos de `animacion.py`.
 - `musica/`: música de los reels por ánimo (`alegre`, `emotiva`, `folklore`), compuesta para este proyecto; va rotando. Para sumar, solo pistas con licencia de uso comercial.
 
 ## Pendientes

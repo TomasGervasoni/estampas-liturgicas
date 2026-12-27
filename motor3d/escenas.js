@@ -1,0 +1,84 @@
+// Arma y dibuja cada toma. Python llama a montar(datos) una vez y a cuadro(toma, t, duración, boca) por cada cuadro.
+import {T, M, G, mat, rb, sph, cap, cyl, tor, persona, posar, prenda, clamp, ease, resorte, lienzo} from './munecos.js';
+import {CIELOS, lugar, objeto, animaObjeto, mesa, EN_MANO} from './lugares.js';
+const PI = Math.PI, S = Math.sin, c = document.getElementById('lienzo');
+const r = new T.WebGLRenderer({canvas: c, antialias: true, preserveDrawingBuffer: true}); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.12;
+const cam = new T.PerspectiveCamera(32, .5625, .1, 80), esc = new T.Scene();
+let D, sol, borde, amb, punto, fondos = {}, P = {}, sets = {}, gente, confe, fuegos, placa, prendas = [], piso;
+
+const cieloTex = cs => lienzo(4, 512, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); cs.forEach((x, i) => q.addColorStop(i/(cs.length-1)*.72, x)); g.fillStyle = q; g.fillRect(0, 0, w, h); });
+function ambiente() { // reflejos suaves de estudio, para que los muñecos parezcan de vinilo
+  const s = new T.Scene(), b = (c, k, x, y, z, w, h) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide})); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
+  s.background = new T.Color('#4a4450'); b('#ffffff', 9, 0, 7, 3, 7, 5); b('#ffe2c0', 5, -7, 2, 3, 3, 7); b('#bcd0ff', 5, 7, 2, 2, 3, 7); b('#8a6a50', 1, 0, -6, 0, 14, 14); const g = new T.PMREMGenerator(r), t = g.fromScene(s, .05).texture; esc.environment = t; esc.environmentIntensity = .42;
+}
+const textura = async u => { const t = await new T.TextureLoader().loadAsync(u); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
+function etiqueta(txt) { const t = lienzo(512, 128, (g) => { g.font = '800 64px Figtree, sans-serif'; const w = Math.min(500, g.measureText(txt).width+70); g.fillStyle = '#fff7e6'; g.beginPath(); g.roundRect(256-w/2, 14, w, 100, 46); g.fill(); g.fillStyle = '#8e2f3c'; g.beginPath(); g.roundRect(256-w/2+7, 21, w-14, 86, 40); g.fill(); g.fillStyle = '#fff7e6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 256, 67); }); const s = new T.Sprite(new T.SpriteMaterial({map: t, depthTest: false, toneMapped: false})); s.renderOrder = 9; esc.add(s); return s; }
+
+window.montar = async d => {
+  D = d; r.setSize(d.w, d.h, false); await document.fonts.load('800 64px Figtree'); ambiente();
+  sol = new T.DirectionalLight('#fff', 3); sol.castShadow = true; sol.shadow.mapSize.set(1536, 1536); Object.assign(sol.shadow.camera, {left: -6, right: 6, top: 8, bottom: -3, near: 1, far: 30}); sol.shadow.radius = 5; sol.shadow.bias = -.0006; sol.shadow.normalBias = .03; borde = new T.DirectionalLight('#fff', 2); borde.position.set(-4, 5, -7); amb = new T.HemisphereLight('#fff', '#888', 1); punto = new T.PointLight('#ff9a3a', 0, 9, 1.6); esc.add(sol, sol.target, borde, amb, punto);
+  const est = await Promise.all(d.estampas.map(textura));
+  for (const k of ['set', 'set_final', 'set_grupo']) { let [l, ci] = d[k] ?? d.set; if (l === 'taller' && d.p1.tunica) l = 'establo'; const id = l+ci; sets[k] = fondos[id] ??= Object.assign(lugar(l, ci), {visible: false}); sets[k].userData.cielo = ci; esc.add(sets[k]); }
+  for (const k of ['1', '2']) { P[k] = persona(d['p'+k]); P[k].fase = +k-1; P[k].et = etiqueta(d.nombres[+k-1]); esc.add(P[k].raiz); }
+  gente = G(esc); d.grupo.forEach((p, i) => { const m = persona(p, est[i % est.length]); m.fase = i*.37; gente.add(m.raiz); (gente.userData.l ??= []).push(m); });
+  const gr = M(gente, rb(6.2, 1.15, 1.5, .08), '#8e2f3c', 0, .56, -1.75); M(gente, rb(6.3, .1, 1.6, .04), mat('#ffcf5a', {e: '#ffae2a', ei: 1.2}), 0, 1.1, -1.75);
+  P.obj = d.objeto ? objeto(d.objeto, est[1 % est.length]) : null; if (P.obj) esc.add(P.obj); P.mesa = mesa(); esc.add(P.mesa);
+  confe = new T.InstancedMesh(new T.PlaneGeometry(.1, .16), new T.MeshStandardMaterial({side: T.DoubleSide, roughness: .5}), 130); ['#f2c84f', '#ee5f7a', '#5fc0e8', '#7fce7a', '#ffffff', '#b07fe0'].forEach((x, i) => { for (let k = i; k < 130; k += 6) confe.setColorAt(k, new T.Color(x)); }); confe.frustumCulled = false; esc.add(confe);
+  fuegos = new T.InstancedMesh(new T.SphereGeometry(.075, 8, 6), new T.MeshBasicMaterial({toneMapped: false}), 240); fuegos.frustumCulled = false; esc.add(fuegos);
+  // vidriera final: remeras en 3D sobre una tarima
+  placa = G(esc); if (d.foto) { const t = await textura(d.foto), a = G(placa, 0, 2.55, 0); M(a, rb(3.1, 3.1, .16, .08), '#ffffff'); const m = new T.Mesh(new T.PlaneGeometry(2.86, 2.86), new T.MeshBasicMaterial({map: t, toneMapped: false})); m.position.z = .09; a.add(m); prendas.push(a); }
+  else { ['#ffffff', '#1f3a6f', '#8a1f2e'].forEach((x, i) => { const g = prenda(d.remera, x, est[(d.frente) % est.length]); placa.add(g); prendas.push(g); }); const n = prenda(d.remera, '#f2b53a', est[0]), z = prenda(d.buzo, '#1b1b21', est[2 % est.length], true); placa.add(n, z); prendas.push(n, z); }
+  M(placa, cyl(1.75, 1.9, .3, 56), mat('#8e2f3c', {r: .25}), 0, .15, 0); M(placa, cyl(1.8, 1.8, .05, 56), mat('#ffcf5a', {e: '#ffae2a', ei: 2.2}), 0, .29, 0); M(placa, cyl(1.62, 1.62, .06, 56), mat('#2a1a2c', {r: .2}), 0, .31, 0); M(placa, cyl(30, 30, .1, 40), mat('#3a1c34', {r: .3}), 0, -.05, 0); const pared = M(placa, new T.PlaneGeometry(30, 22), mat('#5a2342', {r: .95}), 0, 8, -6); for (let i = 0; i < 9; i++) M(placa, rb(.09, 14, .09, .03), mat('#ff5f8a', {e: '#ff3f7a', ei: i % 2 ? 1.8 : .5}), -5.6+i*1.4, 6, -5.8).castShadow = false;
+  window.montado = 1;
+};
+
+const ver = (l) => { for (const k in fondos) fondos[k].visible = false; if (l) sets[l].visible = true; P['1'].raiz.visible = P['2'].raiz.visible = P.mesa.visible = gente.visible = placa.visible = confe.visible = fuegos.visible = false; P['1'].et.visible = P['2'].et.visible = false; if (P.obj) P.obj.visible = false; punto.intensity = 0; };
+function luzDe(l) { const s = sets[l], C = CIELOS[s.userData.cielo], int = s.userData.interior; esc.background = s.userData.fondo ??= cieloTex(C.c); sol.color.set(int ? '#ffe6c4' : C.sol); sol.intensity = int ? 2.9 : C.k; sol.position.set(...(int ? [3, 7.4, 6.5] : C.dir)); amb.color.set(int ? '#fff0dc' : C.amb[0]); amb.groundColor.set(int ? '#a87858' : C.amb[1]); amb.intensity = int ? (s.userData.cielo === 'noche' ? .75 : 1) : C.amb[2]; borde.color.set(C.borde); borde.intensity = int ? 1.2 : C.kb; esc.fog = null; }
+const poner = (k, x, z, ry, modo, t, o) => { const m = P[k]; m.raiz.visible = true; m.raiz.position.set(x, 0, z); m.raiz.rotation.set(0, ry, 0); posar(m, modo, t, o); return m; };
+const camara = (x, y, z, mx, my, mz = 0) => { cam.position.set(x, y, z); cam.lookAt(mx, my, mz); };
+const O = new T.Object3D();
+function papelitos(t) { confe.visible = true; for (let i = 0; i < 130; i++) { const a = i*127.1 % 1000/1000, b = i*311.7 % 1000/1000, v = 1.1+a*1.1; O.position.set(-3+6*b+.3*S(t*2+i), 7-((t*v+a*7+b*3) % 7.2), -2.4+4.4*(i*74.7 % 100/100)); O.rotation.set(t*3+i, t*4+i*2, i); O.scale.setScalar(1); O.updateMatrix(); confe.setMatrixAt(i, O.matrix); } confe.instanceMatrix.needsUpdate = true; }
+const colF = ['#ffd34f', '#ff6f8f', '#7fd8ff', '#ffffff', '#b98bff', '#8dff9a'].map(x => new T.Color(x));
+function cohetes(t) { fuegos.visible = true; for (let k = 0; k < 6; k++) { const T0 = 1.7, u = ((t+k*.61) % (T0*2))/T0, n = Math.floor((t+k*.61)/(T0*2)), x = -5+((k*2.7+n*3.1) % 10), y = 7.6+(k*1.3+n) % 3.4; for (let i = 0; i < 40; i++) { const th = i*2.399963, ph = Math.acos(1-2*(i+.5)/40), R = 2.5*(1-Math.pow(1-clamp(u), 3)); O.position.set(x+R*S(ph)*Math.cos(th), y+R*Math.cos(ph)-.9*u*u, -11+R*.4*S(ph)*S(th)); O.rotation.set(0, 0, 0); O.scale.setScalar(u > 1 ? .0001 : 1.7*(1-u*u)); O.updateMatrix(); fuegos.setMatrixAt(k*40+i, O.matrix); fuegos.setColorAt(k*40+i, colF[(k+n) % 6]); } } fuegos.instanceMatrix.needsUpdate = true; if (fuegos.instanceColor) fuegos.instanceColor.needsUpdate = true; }
+function vivo(l, t) { const u = sets[l].userData; u.nubes?.forEach((n, i) => { n.userData.x ??= n.position.x; n.position.x = n.userData.x+t*.12*(1+i % 3*.4); }); if (u.agua) { const p = u.agua.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, .07*S(p.getX(i)*1.3+t*1.8)+.05*S(p.getY(i)*1.7+t*1.3)); p.needsUpdate = true; u.agua.geometry.computeVertexNormals(); } if (u.barca) { u.barca.position.y = .2+.07*S(t*1.5); u.barca.rotation.z = .03*S(t*1.2); } if (D.fuegos && !u.interior) cohetes(t); }
+
+const objetoEn = (k, t, l) => { // en las manos del personaje o en el piso
+  const o = P.obj; if (!o) return; o.visible = true; animaObjeto(o, t); const m = P[k]; o.rotation.set(0, 0, 0);
+  if (EN_MANO.has(D.objeto)) { m.raiz.updateWorldMatrix(true, true); const a = m.brazos[0].m.getWorldPosition(new T.Vector3()), b = m.brazos[1].m.getWorldPosition(new T.Vector3()); o.position.copy(a).add(b).multiplyScalar(.5); const q = m.raiz.rotation.y; o.position.x += .16*S(q); o.position.z += .16*Math.cos(q); if (D.objeto === 'remera') o.position.y -= .1; if (D.objeto === 'paloma') { o.position.y += 1.9+.12*S(t*2); o.position.z -= .2; } o.rotation.set(0, q, .03*S(t*2)); if (D.objeto === 'guitarra') o.rotation.z = .28; }
+  else { const q = D.objeto, pos = {barrilete: [1.5, 4.5+.25*S(t*1.7), -1.4], llamas: [0, 0, 0], cruz: [1.35, 0, -1.3], fogata: [1.05, 0, .55], pesebre: [1.05, 0, .35], silla: [1.15, 0, -.2], bici: [1.05, 0, .35], olla: [1.1, 0, .3], pozo: [1.2, 0, -.5], palangana: [.95, 0, .7], cordero: [1.05, 0, .5], oveja_perdida: [1.15, 0, .3]}[q] ?? [1.1, 0, .2]; o.position.set(...pos); if (q === 'silla') o.rotation.y = -.45; if (q === 'barrilete') o.rotation.z = .3*S(t*1.3)-.2; if (q === 'cordero') o.position.y = .05*Math.abs(S(t*4)); }
+  if (o.userData.luz || D.objeto === 'olla') { punto.intensity = 9+2*S(t*15); punto.position.copy(o.position); punto.position.y += D.objeto === 'llamas' ? 3.6 : .7; punto.position.z += .5; }
+};
+function accion(t, l, zoom, dt) { // pose principal de la historia, sola o de a dos
+  luzDe(l); vivo(l, t); const dos = D.quien.length > 1, k = D.quien[0], suelta = P.obj && !EN_MANO.has(D.objeto) && !['llamas', 'barrilete'].includes(D.objeto), pose = P.obj && EN_MANO.has(D.objeto) && D.objeto !== 'paloma' && !['arrodilla', 'reza'].includes(D.pose) ? 'sostiene' : {quieto: 'habla', triste: 'triste', arrodilla: 'arrodilla', reza: 'reza', camina: 'camina', 'señala': 'señala'}[D.pose];
+  const an = D.pose === 'triste' ? -1 : 1, x = dos ? -.72 : suelta ? -.62 : 0, alza = sets[l].userData.barca ? .28 : 0; const m = poner(k, x, 0, dos ? .45 : suelta ? .35 : .12*S(t*.8), pose, t, {animo: an, boca: 0}); m.raiz.position.y = alza; if (D.pose === 'camina') m.raiz.position.z = -1.8+1.8*ease(t/2.2);
+  if (dos) { const n = poner(k === '1' ? '2' : '1', .72, -.05, -.45, 'quieto', t, {animo: 1}); n.raiz.position.y = alza; } objetoEn(k, t, l); return m;
+}
+function final(t, l) { luzDe(l); vivo(l, t); const f = D.final, u = ease(t/.9);
+  if (f === 'abrazo') { poner('1', -.98+.38*u, 0, .72*u+.2, 'abraza', t, {u, lado: -1}); poner('2', .98-.38*u, .04, -.72*u-.2, 'abraza', t+.4, {u, lado: 1}); }
+  else if (f === 'caminan') { const z = -1.6+1.3*clamp(t/3); poner('1', -.68, z, .1, 'camina', t); poner('2', .68, z+.1, -.1, 'camina', t+.42); }
+  else if (f === 'rodillas') { poner('1', .62, -.35, -.65, 'bendice', t); poner('2', -.45, .35, .75, 'arrodilla', t); }
+  else if (f === 'festejan' && D.p1.tunica) { poner('1', -.76, 0, .3, 'alegre', t, {boca: .3}); poner('2', .76, 0, -.3, 'alegre', t+.6, {boca: 0}); }
+  else if (f === 'festejan') { poner('1', -.76, 0, .22, 'festeja', t, {boca: .75}); poner('2', .76, 0, -.22, 'festeja', t+.31, {boca: .75}); papelitos(t); }
+  else { poner('1', -.95, -.95, .3, 'mesa', t, {boca: .25*Math.max(0, S(t*7))}); poner('2', .95, -.95, -.3, 'mesa', t+.5, {boca: 0}); P.mesa.visible = true; P.mesa.position.set(0, 0, .15); animaObjeto(P.mesa, t); punto.intensity = 7+S(t*13); punto.position.set(0, 1.9, .3); }
+  const q = D.objeto; if (P.obj && ['cruz', 'pozo', 'paloma', 'llamas', 'cordero', 'oveja_perdida', 'pesebre', 'fogata', 'bici', 'barrilete'].includes(q)) { P.obj.visible = true; animaObjeto(P.obj, t); P.obj.rotation.set(0, 0, 0); P.obj.position.set(...({cruz: [0, 0, -1.6], pozo: [0, 0, -1.7], paloma: [0, 3.7+.12*S(t*2), 0], llamas: [0, 0, 0], barrilete: [1.2, 4.6+.2*S(t*2), -1.5], bici: [0, 0, -1.5]}[q] ?? [0, 0, 1.15])); if (P.obj.userData.luz) { punto.intensity = 9; punto.position.set(0, q === 'llamas' ? 3.5 : 1, 1.3); } } }
+
+function toma(i, t, d, boca) {
+  const n = D.tomas[i], u = t/d, l1 = 'set', lf = D.set_final ? 'set_final' : 'set', pop = resorte(t/.55), kids = Math.min(P['1'].raiz.scale.y, P['2'].raiz.scale.y) < .9;
+  if (n === 'inicio') { ver(l1); const m = accion(t, l1); m.raiz.scale.multiplyScalar(1); const z = 14-4.6*(1-Math.pow(1-clamp(t/.55), 4))-1.0*u; camara(-1.5*(1-ease(t/.7))+.5*S(u*2), 1.9, z, 0, 1.75); }
+  if (n === 'adelanto') { ver(lf); final(t+1.2, lf); const a = -.75+1.1*u; camara(8.6*S(a), 1.9+.4*u, 8.8*Math.cos(a), 0, 1.45); }
+  if (n === 'presenta') { ver(lf); luzDe(lf); vivo(lf, t); for (const [k, x, r0] of [['1', -.8, .1], ['2', .8, .55]]) { const q = clamp((t-r0)/.5), y = q < 1 ? 3.2*(1-q*q) : 0, w = t-r0-.5, ap = w > 0 ? .22*Math.exp(-7*w)*Math.cos(20*w) : 0; const m = poner(k, x, 0, -Math.sign(x)*.3, w > 1 ? 'habla' : 'quieto', t, {boca: 0}); m.raiz.visible = t > r0; m.raiz.position.y = y; m.cuerpoTodo.scale.set(1+ap*.7, 1-ap, 1+ap*.7); const s = resorte((w-.05)/.6); m.et.visible = s > .01; const h = m.raiz.scale.y*(m.p.gorro === 'sombrero' || m.p.est === 'rodete' ? 3.05 : 2.78)+.24; m.et.position.set(x, h, .3); m.et.scale.set(1.5*s, .375*s, 1); } camara(.9-1.8*u, 1.95, 10.8-.9*u, 0, 1.6); }
+  if (n === 'nudo') { ver(l1); accion(t+2.4, l1); const a = .62-.95*u; camara(8.4*S(a), 2.2-.3*u, 9*Math.cos(a)-1.1*u, D.quien.length > 1 ? 0 : P.obj && !EN_MANO.has(D.objeto) ? .12 : 0, 1.5); }
+  if (n === 'dialogo1' || n === 'dialogo2') { ver(l1); luzDe(l1); vivo(l1, t); const k = n.slice(-1), o = k === '1' ? '2' : '1', s = k === '1' ? -1 : 1, al = sets[l1].userData.barca ? .28 : 0; const m = poner(k, s*.45, 0, -s*.5, 'habla', t, {boca, animo: D.pose === 'triste' && k === D.quien[0] ? -.5 : 1}), y = poner(o, -s*1.12, 1.3, s*2.6, 'quieto', t+.5, {}); m.raiz.position.y = y.raiz.position.y = al; m.et.visible = true; const h = 2.95*m.raiz.scale.y+(m.p.est === 'rodete' || m.p.gorro === 'sombrero' ? .26 : 0)+al, q = resorte((t-.12)/.6); m.et.position.set(s*.45, h+.02, .3); m.et.scale.set(1.05*q, .262*q, 1); const cy = m.raiz.scale.y*1.72+al, z = 4.6-.75*ease(u)+.35*(1-pop); camara(-s*(.62-.25*u), cy+.16, z+.75, s*.36, cy+.0); }
+  if (n === 'final') { ver(lf); final(t, lf); const a = .5-.75*u; camara(10.4*S(a), 2+.5*u, 10.6*Math.cos(a), 0, 1.5); }
+  if (n === 'cierre') { ver(lf); final(t+4, lf); const a = -.28+.3*u; camara(8.8*S(a), 1.9, (9.4-1.2*ease(u))*Math.cos(a), 0, 1.5); }
+  if (n === 'grupo') { ver('set_grupo'); luzDe('set_grupo'); vivo('set_grupo', t); gente.visible = true; const L = gente.userData.l; L.forEach((m, k) => { const at = k > 2, x = at ? (k-4.5)*1.3 : (k-1)*1.5; m.raiz.position.set(x, at ? 1.15 : 0, at ? -1.6 : 0); m.raiz.rotation.y = -x*.07; posar(m, k === 1 ? 'festeja' : 'baila', t+k*.02, {boca: .5+.3*S(t*6+k)}); m.raiz.scale.setScalar(.96*Math.max(.001, resorte((t+.25-k*.05)/.5))); }); papelitos(t); camara(1.5-3*u, 2.7, 15.2-1.6*u, 0, 1.75); }
+  if (n === 'placa') { ver(null); placa.visible = true; esc.background = new T.Color('#2a1026'); sol.color.set('#ffe9cf'); sol.intensity = 3.4; sol.position.set(2.5, 8, 7); amb.color.set('#ffd0e0'); amb.groundColor.set('#5a2a48'); amb.intensity = .9; borde.color.set('#ff7fb0'); borde.intensity = 4; const k = resorte((t-.05)/.7);
+    if (D.foto) { const a = prendas[0]; a.scale.setScalar(Math.max(.001, k)); a.rotation.set(.03*S(t*1.6), .42*S(t*1.1), 0); a.position.y = 2.45+.06*S(t*2); }
+    else { const w = 1.15, v = Math.max(0, t-.9)/w, m = Math.floor(v), g = v-m, giro = ease(clamp(g/.55)); prendas.slice(0, 3).forEach((p, i) => { const act = (m+(giro > .5 ? 1 : 0)) % 3 === i; p.visible = act; p.position.set(0, 1.92+.05*S(t*2.2), .1); p.scale.setScalar(1.42*Math.max(.001, k)); p.rotation.set(0, (giro > .5 ? giro-1 : giro)*2*PI*.5+.16*S(t*1.5), 0); });
+      [[3, -1], [4, 1]].forEach(([i, s]) => { const q = resorte((t-.25-.12*i+.36)/.8), p = prendas[i]; p.position.set(s*(1.22+3*(1-q)), 3.62+.07*S(t*1.9+i), -1.7); p.rotation.set(0, -s*.35+.2*S(t*1.4+i), s*-.06); p.scale.setScalar(.98); }); }
+    papelitos(t); camara(.7*S(t*.6), 2.0, 12-.5*u+1.6*(1-pop), 0, 1.02); }
+  if (kids && n === 'inicio') cam.position.y -= .2;
+}
+window.cuadro = (i, t, d, boca) => { toma(i, t, d, boca); r.render(esc, cam); return c.toDataURL('image/jpeg', .93); };
+window.info = () => r.info.render.triangles;
+window.listo = 1;

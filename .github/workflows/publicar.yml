@@ -15,6 +15,9 @@ on:
       campania:
         description: "Campaña manual, por ejemplo: personalizado"
         required: false
+      turno:
+        description: "Con personalizado: número de historia extra, aparte de la del día"
+        required: false
       publicar:
         description: "Publicar ahora la campaña manual (sin tildar, solo la genera)"
         type: boolean
@@ -43,6 +46,7 @@ jobs:
         env:
           FECHA: ${{ inputs.fecha }}
           CAMPANIA: ${{ inputs.campania }}
+          TURNO: ${{ inputs.turno }}
           YA: ${{ inputs.publicar }}
           PUBLICAR: ${{ vars.PUBLICAR || 'true' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -58,7 +62,7 @@ jobs:
             [ $hora -lt 1810 ] || python publicar.py || error=1
             exit $error
           fi
-          python publicar.py ${FECHA:+--fecha "$FECHA"} ${CAMPANIA:+--campania "$CAMPANIA"} $([ "$YA" = true ] && echo --publicar)
+          python publicar.py ${FECHA:+--fecha "$FECHA"} ${CAMPANIA:+--campania "$CAMPANIA"} ${TURNO:+--turno "$TURNO"} $([ "$YA" = true ] && echo --publicar)
       - uses: actions/upload-artifact@v6
         if: always()
         with:

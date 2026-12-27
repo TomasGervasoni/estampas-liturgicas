@@ -15,6 +15,7 @@ import soundfile
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 import animacion
+import motor3d
 import paracaidas
 from contenido import ANIMO, CIERRE, CITAS, CUENTA_IG, DIAS, ESCENAS, FESTIVIDADES, FOLKLORE, GANCHOS, HISTORIAS, MARCA, MUJERES, NARRADORA, NOMBRES_PROPIOS, PERSONALIZADOS, PERSONAJES, PROPIO, RELIGIOSAS, TENSION, TONO_VOZ, WHATSAPP
 
@@ -251,7 +252,7 @@ BUZO = [(-70, -290), (-160, -262), (-235, -150), (-300, 235), (-225, 255), (-178
         (225, 255), (300, 235), (235, -150), (160, -262), (70, -290)]
 
 
-def placa_final(diseno, w, h, cta, producto=None, laterales=None, solo=None, frente="#FFFFFF"):
+def placa_final(diseno, w, h, cta, producto=None, laterales=None, solo=None, frente="#FFFFFF", tinta="#2B2230"):
     """El producto real: la foto, o la estampa sobre remeras de colores y un buzo negro (con otros diseños si hay `laterales`).
     `solo` dibuja una única pieza sobre fondo transparente (0 a 2 prendas, 3 a 6 textos), para animarlas por separado."""
     estampas = iter([*(laterales or [diseno, diseno]), diseno])
@@ -293,7 +294,7 @@ def placa_final(diseno, w, h, cta, producto=None, laterales=None, solo=None, fre
     y = cy + 510
     for i, (texto, tam, peso) in enumerate(((cta, 60, 700), (PROPIO, 48, 700), (detalle, 36, 500), (MARCA, 34, 500))):
         if solo in (None, 3 + i):
-            dr.text((w / 2, y), texto, font=letra(tam, peso), fill="#2B2230", anchor="ma")
+            dr.text((w / 2, y), texto, font=letra(tam, peso), fill=tinta, anchor="ma")
         y += tam * 1.55
     return img
 
@@ -541,12 +542,16 @@ def preparar(tiempo, k, alto):
     placa = placa_final(diseno, 1080, alto, cta, producto, laterales)
     lugar, cielo, quien, pose, objeto, final = ESCENAS[historia[0]]
     escena = {"set": animacion.Set(lugar, cielo), "set_grupo": animacion.Set(lugar if fiesta else "iglesia", cielo), "p1": historia[2], "p2": historia[4],
-              "quien": quien, "pose": pose, "objeto": objeto, "final": final, "producto": bool(producto), "placa": placa_animada(diseno, cta, producto, laterales) if alto == 1920 or producto else None,
+              "quien": quien, "pose": pose, "objeto": objeto, "final": final, "producto": bool(producto), "placa": placa_animada(diseno, cta, producto, laterales) if alto == 1920 else None, "para_placa": (diseno, cta, producto, laterales),
               "estampas": [animacion.superficie(x.resize((480, 480 * x.height // x.width), Image.LANCZOS)) for x in todos],
               "grupo": PERSONALIZADOS[historia[0]][0] if propio else "Para todo tu grupo",
               "fuegos": tiempo == "anio-nuevo" or historia[0] == "Cada una con su nombre", "confeti": tiempo in ("carnaval", "egresados")}
     relato = " ".join(historia[1])
-    escena["rotulos"] = [rotulo(next((n for n in NOMBRES_PROPIOS.get(q, ()) if n in relato), q)) for q in (historia[2], historia[4])]
+    nombres = [next((n for n in NOMBRES_PROPIOS.get(q, ()) if n in relato), q) for q in (historia[2], historia[4])]
+    escena["rotulos"] = [rotulo(n) for n in nombres]
+    escena["papel"] = False
+    escena["datos3d"] = motor3d.datos(escena, nombres, todos, REMERA, BUZO, diseno if producto else None)
+    escena["textos3d"] = [animacion.superficie(placa_final(diseno, 1080, 1920, cta, producto, laterales, i, tinta="#FFF7E6")) for i in range(3, 7)]
     if lugar == "barca":
         escena["set_final"] = animacion.Set("lago", cielo)
     return historia, escena, placa
@@ -570,25 +575,40 @@ def generar(d, tiempo, k):
         armar_reel(paracaidas.tomas, escena, [*filas, ((NARRADORA, f"{cta}. {PROPIO}."), None, 0, False)], RAIZ / "musica/alegre/funk.m4a", destino)
         return "reel", [destino], f"{paracaidas.EPIGRAFE}\n\n🔗 {cta}. {PROPIO}: escribinos por WhatsApp al +{WHATSAPP}\n\nHistoria de ficción. Animación y voces hechas con herramientas de IA.\n\n{paracaidas.HASHTAGS} #TownEstiloUrbano"
     tipo = formato(tiempo, k)
-    historia, escena, placa = preparar(tiempo, k, 1920 if tipo == "reel" else 1350)
+    historia, escena, _ = preparar(tiempo, k, 1920 if tipo == "reel" else 1350)
     texto = epigrafe(d, tiempo, historia)
     (SALIDA / "epigrafe.txt").write_text(texto, encoding="utf-8")
     filas = guion(historia, escena, FESTIVIDADES.get(tiempo, {}).get("cierre", CIERRE))
+    musicas = sorted((RAIZ / "musica" / animo_musica(tiempo, historia[0])).glob("*.*"))
+    try:
+        with motor3d.Motor(escena["datos3d"], *((720, 1280) if tipo == "reel" else (1080, 1920))) as motor:
+            tomas = functools.partial(motor3d.tomas, motor)
+            if tipo == "reel":
+                armar_reel(tomas, escena, filas, musicas[k % len(musicas)], destino)
+                return tipo, [destino], texto
+            return tipo, carrusel(tomas, escena, filas), texto
+    except Exception as e:  # si Chrome falla, el día sale igual con los dibujos planos
+        print(f"::warning::Sin 3D: {e!r}")
+    escena["papel"] = True
     if tipo == "reel":
-        musicas = sorted((RAIZ / "musica" / animo_musica(tiempo, historia[0])).glob("*.*"))
         armar_reel(animacion.tomas, escena, filas, musicas[k % len(musicas)], destino)
         return tipo, [destino], texto
-    laminas = [f.crop((0, 330, 1080, 1680)) for f in animacion.fotos(escena)]
+    escena["placa"] = placa_animada(*escena["para_placa"])
+    return tipo, carrusel(animacion.tomas, escena, filas), texto
+
+
+def carrusel(tomas, escena, filas):
+    laminas = [f.crop((0, 330, 1080, 1680)) for f in animacion.fotos(escena, tomas)]
     if escena["producto"]:
-        laminas.pop()
+        laminas.pop(-2)  # sin grupo, la foto del producto ya está en la última
     archivos = []
-    for i, lamina in enumerate(laminas + [placa]):
-        if i < len(laminas):
+    for i, lamina in enumerate(laminas):
+        if i < len(filas) and filas[i][1]:
             capa = capa_texto(filas[i][1], 1080, 1350, round(filas[i][2] * .92), filas[i][3])
             lamina.paste(capa, mask=capa)
         archivos.append(SALIDA / f"{i + 1}.jpg")
         lamina.save(archivos[-1], quality=92)
-    return tipo, archivos, texto
+    return archivos
 
 
 def main():
@@ -597,6 +617,7 @@ def main():
     ap.add_argument("--calendario", action="store_true")
     ap.add_argument("--campania", choices=[t for t, f in FESTIVIDADES.items() if f.get("manual")] + ["paracaidas"], help="campaña manual")
     ap.add_argument("--publicar", action="store_true", help="con --campania: publica ahora")
+    ap.add_argument("--turno", type=int, help="con --campania personalizado: historia extra, aparte de la del día")
     a = ap.parse_args()
     hoy = datetime.now(ZoneInfo("America/Argentina/Cordoba")).date()
     d = a.fecha or hoy
@@ -611,13 +632,14 @@ def main():
         if (pascua(d.year) - d).days in (1, 2):
             print(f"{d}: Viernes y Sábado Santo no se publica.")
             return
-        agenda[d] = (a.campania, turno_personalizado(d) if a.campania == "personalizado" else 0)
+        agenda[d] = (a.campania, 0 if a.campania != "personalizado" else turno_personalizado(d) if a.turno is None else a.turno)
     if d not in agenda:
         print(f"{d}: no toca publicar.")
         return
     real = os.environ.get("PUBLICAR") == "true" and not a.fecha and (a.publicar or not a.campania)
     tiempo, k = agenda[d]
-    if real and any((f["fecha"], f["tiempo"]) == (str(d), tiempo) for f in csv.DictReader(REGISTRO.open(encoding="utf-8"))):
+    registro = tiempo if a.turno is None else "extra"
+    if real and any((f["fecha"], f["tiempo"]) == (str(d), registro) for f in csv.DictReader(REGISTRO.open(encoding="utf-8"))):
         print(f"{d}: ya se publicó.")
         return
     tipo, archivos, texto = generar(d, tiempo, k)
@@ -625,7 +647,7 @@ def main():
     if real:
         media = publicar(tipo, archivos, texto)
         with REGISTRO.open("a", newline="", encoding="utf-8") as f:
-            csv.writer(f).writerow([d, tiempo, tipo, media])
+            csv.writer(f).writerow([d, registro, tipo, media])
         print(f"Publicado: {media}")
 
 
