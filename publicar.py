@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 import animacion
 import paracaidas
-from contenido import ANIMO, CIERRE, CITAS, CUENTA_IG, DIAS, ESCENAS, FESTIVIDADES, FOLKLORE, GANCHOS, HISTORIAS, MARCA, MUJERES, NARRADORA, NOMBRES_PROPIOS, PERSONALIZADOS, PERSONAJES, PROPIO, RELIGIOSAS, TONO_VOZ, WHATSAPP
+from contenido import ANIMO, CIERRE, CITAS, CUENTA_IG, DIAS, ESCENAS, FESTIVIDADES, FOLKLORE, GANCHOS, HISTORIAS, MARCA, MUJERES, NARRADORA, NOMBRES_PROPIOS, PERSONALIZADOS, PERSONAJES, PROPIO, RELIGIOSAS, TENSION, TONO_VOZ, WHATSAPP
 
 RAIZ = Path(__file__).parent
 SALIDA = RAIZ / "salida"
@@ -414,8 +414,11 @@ def guion(historia, escena, cta):
     titulo, (inicio, nudo, desenlace), p1, f1, p2, f2, cierre = historia
     (v1, m1), (v2, m2) = PERSONAJES[p1], PERSONAJES[p2]
     a1, a2 = ANIMO[escena["pose"]], ANIMO[escena["final"]]
+    adelanto, lazo1, lazo2 = TENSION[titulo]
+    nudo, desenlace = f"{nudo} {lazo1}", f"{lazo2} {desenlace}"
     cita = CITAS.get(titulo)
     return [((NARRADORA, GANCHOS[titulo]), GANCHOS[titulo], 92, True),
+            ((NARRADORA, adelanto), adelanto, 60, False),
             ((NARRADORA, inicio), inicio, 60, False),
             ((NARRADORA, nudo), nudo, 60, False),
             (((v1, f"{m1}, {a1}".strip(", ")), f1), f1, 68, False),

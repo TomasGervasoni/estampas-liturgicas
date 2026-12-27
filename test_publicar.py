@@ -2,7 +2,7 @@ from datetime import date
 
 import animacion
 import publicar as p
-from contenido import CITAS, ESCENAS, FESTIVIDADES, GANCHOS, HISTORIAS, NOMBRES_PROPIOS, PERSONAJES, PERSONALIZADOS
+from contenido import CITAS, ESCENAS, FESTIVIDADES, GANCHOS, HISTORIAS, NOMBRES_PROPIOS, PERSONAJES, PERSONALIZADOS, TENSION
 
 
 def test_fechas():
@@ -110,3 +110,8 @@ def test_subtitulos():
     subs = p.subtitulos(x, 24000, "Hola, vengan. Evangelio de San Lucas.", "Hola, vengan.\n(Lc 1, 2)", .3, False)
     tiempos = [q[0] for q in subs]
     assert len(subs) == 3 and tiempos == sorted(tiempos) and tiempos[-1] < 2.8
+
+
+def test_tension():
+    assert set(TENSION) == {h[0] for hs in HISTORIAS.values() for h in hs}
+    assert all(len(x) <= 55 for v in TENSION.values() for x in v)

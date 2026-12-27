@@ -552,6 +552,9 @@ def toma_dialogo(g, t, D, e, q, boca):
     c.restore()
 
 
+def toma_adelanto(g, t, D, e): toma_final(g, t, D, e, 1.55, 1010, 2)
+
+
 def toma_cierre(g, t, D, e): toma_final(g, t, D, e, 1.4, 1060, 1)
 
 
@@ -599,8 +602,8 @@ def toma_placa(g, t, D, e):
 
 
 def tomas(e, bocas=None):
-    b = bocas or [lambda t: .45]*9
-    return [toma_inicio, toma_presenta, toma_nudo, lambda g, t, D, e: toma_dialogo(g, t, D, e, "1", b[3]), lambda g, t, D, e: toma_dialogo(g, t, D, e, "2", b[4]),
+    b = bocas or [lambda t: .45]*10
+    return [toma_inicio, toma_adelanto, toma_presenta, toma_nudo, lambda g, t, D, e: toma_dialogo(g, t, D, e, "1", b[4]), lambda g, t, D, e: toma_dialogo(g, t, D, e, "2", b[5]),
             toma_final, toma_cierre, toma_placa if e["producto"] else toma_grupo, toma_placa]  # si el producto no es una prenda, se muestra su foto en vez del grupo
 
 
@@ -614,7 +617,7 @@ def fotos(e):
     """Las imágenes del carrusel, sin texto."""
     from PIL import Image
     res = []
-    for i, t in enumerate((1.6, 1.2, 1.2, .8, .8, 1.6, 1.2, 1.2)): s = cuadro(e, tomas(e), i, t, 2.6); res.append(Image.frombuffer("RGB", (W, H), bytes(s.get_data()), "raw", "BGRX", s.get_stride(), 1))
+    for i, t in enumerate((1.6, 1.2, 1.2, 1.2, .8, .8, 1.6, 1.2, 1.2)): s = cuadro(e, tomas(e), i, t, 2.6); res.append(Image.frombuffer("RGB", (W, H), bytes(s.get_data()), "raw", "BGRX", s.get_stride(), 1))
     return res
 
 
