@@ -598,7 +598,22 @@ def superficie(im):
 
 
 def toma_placa(g, t, D, e):
-    c = g.c; c.set_source_rgb(*col("#F4EDE0")); c.paint(); c.save(); camara(c, .96+.04*ease(t/.6)+.008*t); c.set_source_surface(e["placa"]); c.get_source().set_filter(C.FILTER_GOOD); c.paint(); c.restore()
+    """Las prendas entran con rebote, la del frente gira y cambia de color, y el llamado a comprar late."""
+    c = g.c; c.set_source_rgb(*col("#F4EDE0")); c.paint(); p = e["placa"]; producto = len(p) == 7
+    def pieza(s, x, y, kx, ky, dx=0, dy=0, rot=0):
+        if kx <= 0 or ky <= 0: return
+        c.save(); c.translate(x+dx, y+dy); c.rotate(rot); c.scale(kx, ky); c.translate(-x, -y); c.set_source_surface(s); c.get_source().set_filter(C.FILTER_GOOD); c.paint(); c.restore()
+    glow(c, 540, 860, 620, (1, .86, .6), .55*ease(t/.6))
+    if producto: k = spring((t-.05)/.8); pieza(p[0], 540, 768, k*(1+.012*t), k*(1+.012*t))
+    else:
+        for i, x, lado in ((0, 238, -1), (1, 842, 1)): k = spring((t-.05-.12*i)/.9); pieza(p[i], x, 580, 1, 1, lado*620*(1-k), 8*math.sin(t*2.2+i*2), lado*(.5*(1-k)+.03*math.sin(t*1.8+i)))
+        q = max(0, t-1.5)/.95; n = int(q); u = clamp((q-n)/.42)  # un giro cada 0,95 s
+        frente = (p[2], *p[7:]); k = spring((t-.3)/.9)
+        pieza(frente[(n+(u > .5)) % 3] if q else frente[0], 540, 888, k*max(.02, abs(math.cos(math.pi*u))) if q else k, k, 0, 260*(1-k)+7*math.sin(t*2.6))
+    for i in range(4):
+        k = spring((t-.55-.14*i)/.7); y = (1318, 1405, 1470, 1525)[i]
+        if i == 0 and t > 1.6: k *= 1+.045*math.sin((t-1.6)*6.5)
+        pieza(p[3+i], 540, y, k, k)
 
 
 def tomas(e, bocas=None):

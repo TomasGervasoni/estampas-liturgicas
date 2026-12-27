@@ -251,21 +251,25 @@ BUZO = [(-70, -290), (-160, -262), (-235, -150), (-300, 235), (-225, 255), (-178
         (225, 255), (300, 235), (235, -150), (160, -262), (70, -290)]
 
 
-def placa_final(diseno, w, h, cta, producto=None, laterales=None):
-    """El producto real: la foto, o la estampa sobre remeras de colores y un buzo negro (con otros diseños si hay `laterales`)."""
+def placa_final(diseno, w, h, cta, producto=None, laterales=None, solo=None, frente="#FFFFFF"):
+    """El producto real: la foto, o la estampa sobre remeras de colores y un buzo negro (con otros diseños si hay `laterales`).
+    `solo` dibuja una única pieza sobre fondo transparente (0 a 2 prendas, 3 a 6 textos), para animarlas por separado."""
     estampas = iter([*(laterales or [diseno, diseno]), diseno])
     esc = 2
-    img = Image.new("RGB", (w * esc, h * esc), "#F4EDE0")
+    img = Image.new("RGB", (w * esc, h * esc), "#F4EDE0") if solo is None else Image.new("RGBA", (w * esc, h * esc), (244, 237, 224, 0))
     dr = ImageDraw.Draw(img)
     cy = h * 0.4
-    if producto:
+    if producto and solo in (None, 0):
         lado = 900 * esc
         foto = ImageOps.fit(diseno.convert("RGB"), (lado, lado), Image.LANCZOS)
         marco = Image.new("L", (lado, lado))
         ImageDraw.Draw(marco).rounded_rectangle((0, 0, lado, lado), 48 * esc, fill=255)
         img.paste(foto, (int(w * esc - lado) // 2, int((cy - 460) * esc)), marco)
-    prendas = [] if producto else [(w * .22, cy - 190, .62, "#7A1F2B", REMERA), (w * .78, cy - 180, .64, "#17171A", BUZO), (w * .5, cy + 120, 1.02, "#FFFFFF", REMERA)]
-    for x, y, s, color, forma in prendas:
+    prendas = [] if producto else [(w * .22, cy - 190, .62, "#7A1F2B", REMERA), (w * .78, cy - 180, .64, "#17171A", BUZO), (w * .5, cy + 120, 1.02, frente, REMERA)]
+    for i, (x, y, s, color, forma) in enumerate(prendas):
+        e = next(estampas)
+        if solo not in (None, i):
+            continue
         def pt(a, b):
             return (x + a * s) * esc, (y + b * s) * esc
         buzo = forma is BUZO
@@ -279,7 +283,6 @@ def placa_final(diseno, w, h, cta, producto=None, laterales=None):
             dr.line([pt(-120, 300), pt(-120, 225), pt(-80, 165), pt(80, 165), pt(120, 225), pt(120, 300)], fill="#5A5A62", width=4, joint="curve")
             for lado in (-28, 28):
                 dr.line([pt(lado, -262), pt(lado, -175)], fill="#D8D8DC", width=5)
-        e = next(estampas)
         alto_e = int((258 if not buzo else 245) * s * esc)
         ancho = alto_e * e.width // e.height
         e = e.resize((ancho, alto_e), Image.LANCZOS)
@@ -288,10 +291,19 @@ def placa_final(diseno, w, h, cta, producto=None, laterales=None):
     dr = ImageDraw.Draw(img)
     detalle = producto or "Remeras de varios colores y buzos canguro negros"
     y = cy + 510
-    for texto, tam, peso in ((cta, 60, 700), (PROPIO, 48, 700), (detalle, 36, 500), (MARCA, 34, 500)):
-        dr.text((w / 2, y), texto, font=letra(tam, peso), fill="#2B2230", anchor="ma")
+    for i, (texto, tam, peso) in enumerate(((cta, 60, 700), (PROPIO, 48, 700), (detalle, 36, 500), (MARCA, 34, 500))):
+        if solo in (None, 3 + i):
+            dr.text((w / 2, y), texto, font=letra(tam, peso), fill="#2B2230", anchor="ma")
         y += tam * 1.55
     return img
+
+
+def placa_animada(diseno, cta, producto=None, laterales=None):
+    """Las piezas de la placa para el reel: 3 prendas, 4 textos y la remera del frente en otros dos colores."""
+    piezas = [placa_final(diseno, 1080, 1920, cta, producto, laterales, i) for i in range(7)]
+    if not producto:
+        piezas += [placa_final(diseno, 1080, 1920, cta, None, laterales, 2, color) for color in ("#1F3A5F", "#7A1F2B")]
+    return [animacion.superficie(x) for x in piezas]
 
 
 # ---------- Reel ----------
@@ -525,10 +537,11 @@ def preparar(tiempo, k, alto):
     if propio:  # cada prenda lleva un nombre distinto
         todos = [Image.open(f).convert("RGBA") for f in disenos]
         diseno = todos[3]
-    placa = placa_final(diseno, 1080, alto, fiesta.get("cierre", CIERRE), producto, [todos[0], todos[2]] if len(todos) > 2 else None)
+    cta, laterales = fiesta.get("cierre", CIERRE), [todos[0], todos[2]] if len(todos) > 2 else None
+    placa = placa_final(diseno, 1080, alto, cta, producto, laterales)
     lugar, cielo, quien, pose, objeto, final = ESCENAS[historia[0]]
     escena = {"set": animacion.Set(lugar, cielo), "set_grupo": animacion.Set(lugar if fiesta else "iglesia", cielo), "p1": historia[2], "p2": historia[4],
-              "quien": quien, "pose": pose, "objeto": objeto, "final": final, "producto": bool(producto), "placa": animacion.superficie(placa),
+              "quien": quien, "pose": pose, "objeto": objeto, "final": final, "producto": bool(producto), "placa": placa_animada(diseno, cta, producto, laterales) if alto == 1920 or producto else None,
               "estampas": [animacion.superficie(x.resize((480, 480 * x.height // x.width), Image.LANCZOS)) for x in todos],
               "grupo": PERSONALIZADOS[historia[0]][0] if propio else "Para todo tu grupo",
               "fuegos": tiempo == "anio-nuevo" or historia[0] == "Cada una con su nombre", "confeti": tiempo in ("carnaval", "egresados")}
@@ -552,8 +565,7 @@ def generar(d, tiempo, k):
     if tiempo == "paracaidas":  # corto especial, con sus propias escenas
         disenos = [Image.open(f).convert("RGBA") for f in sorted((RAIZ / "disenos/paracaidas").glob("*.png"))]
         cta = "Pedí la tuya en la bio"
-        placa = placa_final(disenos[0], 1080, 1920, cta, None, disenos[1:3])
-        escena = paracaidas.escena(animacion.superficie(placa), [animacion.superficie(x) for x in disenos])
+        escena = paracaidas.escena(placa_animada(disenos[0], cta, None, disenos[1:3]), [animacion.superficie(x) for x in disenos])
         filas = [((NARRADORA if q == "N" else PERSONAJES[q], t), t, tam, arriba) for q, t, tam, arriba in paracaidas.GUION]
         armar_reel(paracaidas.tomas, escena, [*filas, ((NARRADORA, f"{cta}. {PROPIO}."), None, 0, False)], RAIZ / "musica/alegre/funk.m4a", destino)
         return "reel", [destino], f"{paracaidas.EPIGRAFE}\n\n🔗 {cta}. {PROPIO}: escribinos por WhatsApp al +{WHATSAPP}\n\nHistoria de ficción. Animación y voces hechas con herramientas de IA.\n\n{paracaidas.HASHTAGS} #TownEstiloUrbano"
