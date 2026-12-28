@@ -150,7 +150,7 @@ def dialogo(g, carpeta, tomas=2):
     for modelo in ("gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-pro-preview-tts", "gemini-3.8-flash-lite-tts"):
         if "3.8" in modelo:
             contenido = [{"type": "text", "text": f, "annotations": [{"type": "speech_metadata", "speaker": q, "style": f"{publicar.TONO_VOZ}, {m}"}]} for q, m, f in turnos]
-            cuerpo = {"input": [{"type": "user_input", "content": contenido}], "generation_config": {"speech_config": {"mode": "conversational", "speakers": voces}}}
+            cuerpo = {"input": [{"type": "user_input", "content": contenido}], "generation_config": {"speech_config": {"speakers": voces}}}
         else:
             cuerpo = {"input": g["direccion"] + "\n\n" + "\n".join(f"{q}: {f}" for q, _, f in turnos), "generation_config": {"speech_config": voces}}
         while listas < tomas:
