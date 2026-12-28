@@ -1,0 +1,30 @@
+{
+ "estilo": "peli", "musica": "persecucion", "golpe": "2-corre",
+ "estampa": ["La Abuela", "MANDA", "EN ESTA CASA", 0], "otras": ["El Nono", "Tu nombre"],
+ "gancho": "POV: hoy cumple años la abuela",
+ "elenco": {
+  "nico": ["hombre", "a lanky 20 year old Argentine guy with messy dark curly hair, light brown skin, thick eyebrows, open sky blue shirt over a white t-shirt, black jeans, red canvas sneakers"],
+  "perro": ["", "a scruffy medium sized caramel colored street dog with one floppy ear and a mischievous grin"],
+  "abuela": ["señora", "a tiny cheerful Argentine grandmother with a white hair bun and big round red glasses"]
+ },
+ "tomas": [
+  {"id": "1-olvido", "efecto": "temblor", "dice": ["nico", "aterrado, se acaba de acordar", "¡El cumple de la abuela!"],
+   "imagen": "{nico} jolts upright in his messy bed, hands on his head, eyes wide in comic panic, morning sun through the window blinds, a wall calendar behind him with one day circled in red."},
+  {"id": "2-corre",
+   "imagen": "{nico} sprinting desperately at full speed towards the camera, body leaning forward, mouth open, down a steep cobblestone street of colorful old houses in Cordoba Argentina, carrying in one hand a square white paper shopping bag with paper handles, jacaranda petals in the air, low angle wide lens.",
+   "mueve": "From the first frame the young man is sprinting at full speed straight towards the camera, legs and arms pumping, his open blue shirt flapping, the paper bag swinging in his hand. The camera tracks backwards in front of him. Pink petals fly by."},
+  {"id": "3-perro", "desde": 2.2, "dice": ["nico", "gritando desesperado", "¡Ey! ¡La remera no!"],
+   "imagen": "{perro} leaps through the air biting the handle of a white paper shopping bag and snatching it away from the hands of {nico} who screams in comic shock, street corner, dynamic diagonal composition.",
+   "mueve": "The dog snatches the bag and runs off, the man stumbles, shouts and starts chasing it."},
+  {"id": "4-feria",
+   "imagen": "Chase through a crowded street vegetable market: {perro} runs in the foreground with a white paper bag in its mouth, behind it {nico} crashes through a stall, oranges and lettuce flying everywhere, surprised vendors, low angle.",
+   "mueve": "From the first frame the dog gallops happily towards the camera holding the white paper bag in its mouth, ears bouncing. Behind it the young man runs after the dog with one arm stretched out. Oranges fall and bounce. The vendors shout and wave their arms. The camera tracks backwards at ground level."},
+  {"id": "5-salto", "seg": 1.7, "efecto": "empuje", "foco": [0.6, 0.45],
+   "imagen": "{nico} in the air in a desperate goalkeeper dive over a dusty neighborhood football pitch, arms stretched towards {perro} that runs away on four legs with a white paper bag in its mouth, football goal and kids in jerseys watching with open mouths, dust and sun flare, side view."},
+  {"id": "6-abuela", "dice": [["abuela", "feliz, muerta de risa", "¡Obvio que mando yo!"], ["N", "cálida y divertida", "Hay regalos que valen la corrida."]],
+   "imagen": "Outdoor scene, sunset backyard birthday party with string lights, green grapevine and a birthday cake. Waist up shot of {abuela} in the center close to the camera, laughing with her arms open, wearing {remera}. Behind her {nico} messy and exhausted but smiling, hugging {perro}.",
+   "mueve": "The grandmother laughs out loud and dances in place, moving her shoulders and open arms with joy. The young man behind her laughs and the dog in his arms licks his cheek. The candle flames flicker. Slow camera push in."}
+ ],
+ "epigrafe": "Se acordó tarde, corrió media ciudad y se peleó con un perro. Pero la remera llegó. 🐶🎂\n\n¿Quién manda en tu casa? Contanos y le hacemos la suya 👇",
+ "hashtags": "#RegalosPersonalizados #RemerasPersonalizadas #Abuela #Cumpleaños #EstampadoDTF #Cordoba #Argentina"
+}

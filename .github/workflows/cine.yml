@@ -2,42 +2,62 @@ name: Cine
 on:
   workflow_dispatch:
     inputs:
-      que:
-        type: choice
-        options: [imagenes, videos, voces]
-      cortos:
-        default: "abuela truco"
-      semilla:
-        default: "7"
-      rehacer:
-        description: "Archivos de cine/ a borrar y pedir de nuevo, separados por espacios"
+      nombre:
+        description: "Nombre corto del reel, en minúsculas y sin espacios (ej: asado)"
+        required: true
+      idea:
+        description: "La idea en una o dos frases. Vacío si el guion ya existe en guiones/"
+        required: false
+      publicar:
+        description: "Publicarlo en Instagram al terminar"
+        type: boolean
+        default: false
+      voz:
+        description: "Forzar un servicio de voz: gemini, cloudflare o kokoro (vacío: elige solo)"
         required: false
 permissions:
   contents: write
-concurrency: cine
+concurrency: publicar
 jobs:
   cine:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
-      - run: pip install -q -r requirements.txt gradio_client
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/cache@v5
+        with:
+          path: cine
+          key: cine-${{ inputs.nombre }}-${{ github.run_id }}
+          restore-keys: cine-${{ inputs.nombre }}-
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libcairo2 && pip install -q -r requirements.txt gradio_client opencv-python-headless cairosvg
       - env:
-          QUE: ${{ inputs.que }}
-          CORTOS: ${{ inputs.cortos }}
-          SEMILLA: ${{ inputs.semilla }}
-          REHACER: ${{ inputs.rehacer }}
+          NOMBRE: ${{ inputs.nombre }}
+          IDEA: ${{ inputs.idea }}
+          YA: ${{ inputs.publicar }}
+          VOZ: ${{ inputs.voz }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python cine.py hacer "$NOMBRE" --idea "$IDEA" $([ "$YA" = true ] && echo --publicar)
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: reel
+          path: cine/${{ inputs.nombre }}/final.mp4
+          if-no-files-found: ignore
+      - name: Guardar guion, voces y registro
+        if: always()
         run: |
-          for f in $REHACER; do rm -f "cine/$f"; done
-          python cine.py "$QUE" $CORTOS --semilla "$SEMILLA"
-      - if: always()
-        run: |
-          git config user.name TomasGervasoni
-          git config user.email TomasGervasoni@users.noreply.github.com
-          git add -A cine voces
-          git diff --cached --quiet || git commit -qm "Imágenes y videos de cine"
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git add publicados.csv voces guiones
+          git diff --cached --quiet || git commit -qm "Cine: ${{ github.run_id }}"
           git pull -q --rebase && git push -q

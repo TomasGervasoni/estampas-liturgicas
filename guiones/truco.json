@@ -1,0 +1,31 @@
+{
+ "estilo": "anime", "musica": "duelo", "golpe": "5-grito",
+ "estampa": ["Truco", "REYES DEL", "DEL BARRIO", 1], "otras": ["Asado", "Mate"],
+ "gancho": "El truco no es un juego",
+ "elenco": {
+  "luli": ["mujer", "a fierce 22 year old Argentine woman with short black bob hair, sharp eyes, silver hoop earrings, olive green bomber jacket"],
+  "cacho": ["señor", "a tough 70 year old Argentine man with a big grey moustache, flat cap, deep wrinkles, burgundy knitted vest over a white shirt"]
+ },
+ "tomas": [
+  {"id": "1-club", "efecto": "empuje", "foco": [0.57, 0.52], "dice": ["N", "tensa, como tráiler de película", "Final de truco en el club del barrio."],
+   "imagen": "Night, exterior of an old Argentine neighborhood social club with a warm lit doorway, wet cobblestone street, plane trees, a parked old bicycle, moths around a street lamp, moody and epic."},
+  {"id": "2-mesa", "seg": 1.9, "efecto": "lampara", "foco": [0.5, 0.42], "dice": ["cacho", "desafiante, grave", "¡Truco!"],
+   "imagen": "{luli} and {cacho} face each other across a small wooden table each holding a fan of three playing cards with plain dark red backs towards the viewer, a few dried beans on the table, a single hanging lamp above, extreme tension, wide low angle."},
+  {"id": "3-ojos", "seg": 0.9, "efecto": "ojos", "foco": [0.53, 0.35], "imagen": "Extreme close up of the eyes of {cacho}, one drop of sweat running down his temple, harsh lamp light."},
+  {"id": "4-ojos", "seg": 1.5, "efecto": "contra", "con": "3-ojos", "foco": [0.53, 0.35], "imagen": "Extreme close up of the eyes of {luli}, confident half smile, harsh lamp light."},
+  {"id": "5-grito", "desde": 0.6, "dice": ["luli", "gritando con toda la furia", "¡Quiero retruco!"],
+   "imagen": "{luli} stands up slamming one hand on the table and shouting with her mouth wide open, hair blown by the energy, radial speed lines, dramatic red and yellow background.",
+   "mueve": "The young woman slams the table with both hands and yells furiously straight at the camera, her mouth opening wide and moving as she shouts one long word. Her hair and jacket whip in a strong wind. Speed lines rush outwards behind her. The camera shakes and pushes in fast to her face."},
+  {"id": "6-carta", "seg": 1.0, "efecto": "impacto", "foco": [0.5, 0.5],
+   "imagen": "Extreme close up of a hand slamming one playing card on a wooden table, only the plain dark red patterned back of the card is visible, circular shockwave of dust and light, dried beans jumping in the air, dramatic low angle."},
+  {"id": "7-publico", "seg": 1.2, "efecto": "aleja", "foco": [0.5, 0.75],
+   "imagen": "A crowd of Argentine neighbors of all ages in an old social club, all with their mouths open and hands on their heads in exaggerated shock, warm lamp light, comic expressions."},
+  {"id": "8-cacho", "efecto": "temblor", "foco": [0.5, 0.4], "dice": ["cacho", "llorando desconsolado", "¡Quince años invicto!"],
+   "imagen": "{cacho} defeated, eyes shut tight, mouth wide open crying two huge comic fountains of tears, head thrown back, playing cards with plain red backs flying in the air around him, spotlight from above."},
+  {"id": "9-equipo", "dice": ["N", "épica", "Los campeones no se improvisan. Se estampan."],
+   "imagen": "Heroic team pose: {luli} but without the jacket, in the center with her hands on her hips, beside her a chubby bearded man and a grey haired woman, all three wearing {remera}, wind, sunrise behind them, low angle.",
+   "mueve": "The three teammates stand proud in a heroic pose while a strong wind moves their hair and the fabric of their t-shirts. The woman in the center lifts her chin and slowly smiles. Golden sun rays sweep behind them. Slow camera push in from below."}
+ ],
+ "epigrafe": "Quince años invicto… hasta que llegó Luli. 🃏🔥\n\n¿Con quién armás equipo? Etiquetalo y salgan con la remera puesta 👇",
+ "hashtags": "#Truco #RetrucoYValeCuatro #RemerasPersonalizadas #Anime #EstampadoDTF #Cordoba #Argentina"
+}
