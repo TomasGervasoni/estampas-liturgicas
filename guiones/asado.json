@@ -1,0 +1,94 @@
+{
+ "estilo": "peli",
+ "musica": "duelo",
+ "golpe": "3-roba",
+ "estampa": [
+  "El Asador",
+  "LEY",
+  "DEL QUINCHO",
+  1
+ ],
+ "otras": [
+  "Maestro",
+  "Fuego pleno"
+ ],
+ "gancho": "POV: querés robar un chorizo del asado",
+ "elenco": {
+  "gaston": [
+   "hombre",
+   "a rugged 30 year old Argentine guy with a thick dark beard, messy black hair, wearing an apron over a grey t-shirt, dirt smudged on his cheek, focused intense expression"
+  ],
+  "tino": [
+   "hombre",
+   "a lanky 28 year old Argentine guy with a buzz cut and a mischievous grin, wearing shorts and sandals, leaning forward with sneaky energy"
+  ],
+  "clau": [
+   "mujer",
+   "a smiling 27 year old Argentine woman with wavy brown hair tied in a ponytail, wearing sunglasses on her head and a bright yellow tank top"
+  ]
+ },
+ "tomas": [
+  {
+   "id": "1-alerta",
+   "efecto": "temblor",
+   "dice": [
+    "gaston",
+    "gritando con furia",
+    "¡Nadie toca el vacío!"
+   ],
+   "imagen": "{gaston} standing guard over a massive smoky brick grill, holding a giant stainless steel tong like a samurai sword, glaring furiously at the camera, backyard barbecue setup, dramatic shadows."
+  },
+  {
+   "id": "2-acecha",
+   "efecto": "empuje",
+   "foco": [
+    0.7,
+    0.4
+   ],
+   "dice": [
+    "tino",
+    "susurrando cómplice",
+    "Es solo un chinchulín..."
+   ],
+   "imagen": "{tino} creeping slowly behind a wooden patio table, eyes locked on the grill with intense tactical focus, hand reaching out toward a sizzling metal skewer."
+  },
+  {
+   "id": "3-roba",
+   "imagen": "{tino} lunges forward with lightning speed, grabbing a hot sausage straight from the grill with bare hands, while {gaston} swings his giant tongs downwards in a furious defensive strike, sparks flying, bright daylight.",
+   "mueve": "From the first frame the hand reaches in and grabs the meat off the grill. The man leaps back holding the burning hot sausage and blowing on his fingers while running away. The bearded grill master swings his tongs right behind him in slow motion, charcoal sparks bouncing everywhere. The camera tracks fast to the side."
+  },
+  {
+   "id": "4-escapa",
+   "imagen": "{tino} sprinting across a green lawn dodging garden chairs, holding the hot sausage in the air like a trophy, with {gaston} chasing him closely waving the heavy tongs and yelling in pure rage, sunny afternoon, wide cinematic angle.",
+   "mueve": "From the first frame the guy runs at full speed toward the camera holding the steaming sausage high, laughing frantically. Right behind him comes the angry grill master with his apron flying in the wind, shouting and waving his metal tongs. The camera tracks backwards keeping pace with the frantic chase."
+  },
+  {
+   "id": "5-emboscada",
+   "efecto": "impacto",
+   "foco": [
+    0.3,
+    0.5
+   ],
+   "dice": [
+    "clau",
+    "reía victoriosa",
+    "El botín ya es mío"
+   ],
+   "imagen": "{clau} stepping out from behind a lemon tree blocking {tino}'s path, casually snatching the stolen sausage from his hand with a smooth motion, backyard patio, bright sun."
+  },
+  {
+   "id": "6-remeras",
+   "dice": [
+    [
+     "N",
+     "épica y festiva",
+     "El asado es sagrado. La remera también."
+    ]
+   ],
+   "imagen": "Group shot in the sunny backyard next to the smoking grill: {gaston}, {tino}, and {clau} standing side by side smiling triumphantly at the camera, all three wearing matching black customized t-shirts with {remera} printed clearly on the chest, holding drinks and tongs.",
+   "mueve": "From the first frame all three characters turn towards the camera laughing and raising their drinks together in a toast. The grill master points proudly at his chest showing off the custom print. The smoke billows softly behind them in the warm afternoon sun. A slow camera push in."
+  }
+ ],
+ "epigrafe": "Nadie toca la parrilla del rey del asado sin consecuencias. 🥩🔥\n\n¿Querés vestir la gloria en tu próximo asado? Pedinos la tuya 👇",
+ "hashtags": "#AsadoArgentino #RemerasPersonalizadas #ReyDelAsado #Parrilla #EstampadoDTF #Cordoba #Argentina"
+}
