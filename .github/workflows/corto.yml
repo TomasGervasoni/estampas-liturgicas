@@ -11,7 +11,7 @@ on:
       hasta:
         description: "imagenes: solo el storyboard. borrador: monta con imágenes quietas, sin gastar cupo. todo: anima y monta"
         type: choice
-        options: [imagenes, borrador, todo]
+        options: [voces, imagenes, borrador, todo]
         default: imagenes
 permissions:
   contents: write
@@ -56,6 +56,7 @@ jobs:
         run: |
           mkdir /tmp/sale && cd /tmp/sale
           cp "$GITHUB_WORKSPACE/cine/$NOMBRE/"{final.mp4,hoja-tomas.jpg,hoja-final.jpg} . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/cine/$NOMBRE/"voz-*.wav . 2>/dev/null || true
           cp /tmp/guion.json .
           git init -q -b cortos && git add -A
           git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "Corto: $NOMBRE"

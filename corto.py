@@ -228,7 +228,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("nombre")
     ap.add_argument("--guion", required=True)
-    ap.add_argument("--hasta", choices=("imagenes", "borrador", "todo"), default="todo")
+    ap.add_argument("--hasta", choices=("voces", "imagenes", "borrador", "todo"), default="todo")
     a = ap.parse_args()
     assert re.fullmatch(r"[a-z0-9-]+", a.nombre), "el nombre va en minúsculas, sin espacios"
     g = json.loads(Path(a.guion).read_text(encoding="utf-8"))
@@ -239,6 +239,10 @@ def main():
     publicar.VOCES = carpeta / "voces"
     for viejo in ("final.mp4", "hoja-final.jpg"):  # que nunca se entregue un montaje viejo
         (carpeta / viejo).unlink(missing_ok=True)
+    if a.hasta == "voces":  # solo el audio de cada frase, para animar por fuera
+        for n, (_, x, hz) in grabar_voces(g).items():
+            soundfile.write(carpeta / f"voz-{n:02}.wav", x, hz)
+        return
     cine.imagenes(g, carpeta)
     if a.hasta == "todo":
         cine.videos(g, carpeta)
