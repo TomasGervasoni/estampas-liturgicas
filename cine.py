@@ -79,16 +79,24 @@ Reglas:
 - "estilo": peli o anime. "musica": persecucion (divertida) o duelo (tensa). "golpe": id de la toma donde explota la música, entre la 2 y la 5.
 - "estampa": [cinta de hasta 12 letras, arriba en mayúsculas hasta 10, abajo en mayúsculas hasta 14, color 0 a 3]. "otras": dos cintas distintas.
 - Personajes originales. Nada de marcas, famosos, clubes, personajes conocidos, política, violencia, alcohol ni nada sexual."""
-    for _ in range(3):
-        r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent", headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]},
-                          json={"contents": [{"parts": [{"text": pedido}]}], "generationConfig": {"responseMimeType": "application/json"}}, timeout=180)
+    for modelo in ("gemini-flash-latest", "gemini-flash-lite-latest", "@cf/meta/llama-3.3-70b-instruct-fp8-fast") * 2:  # si uno está saturado o entrega algo roto, sigue el otro
         try:
-            r.raise_for_status()
-            g = json.loads("".join(p.get("text", "") for p in r.json()["candidates"][0]["content"]["parts"]))
+            if modelo.startswith("@cf"):
+                r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT_ID']}/ai/run/{modelo}", headers={"Authorization": f"Bearer {os.environ['CF_API_TOKEN']}"},
+                                  json={"messages": [{"role": "user", "content": pedido}], "max_tokens": 4000}, timeout=180)
+                r.raise_for_status()
+                texto = r.json()["result"]["response"]
+            else:
+                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent", headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]},
+                                  json={"contents": [{"parts": [{"text": pedido}]}], "generationConfig": {"responseMimeType": "application/json"}}, timeout=180)
+                r.raise_for_status()
+                texto = "".join(p.get("text", "") for p in r.json()["candidates"][0]["content"]["parts"])
+            g = texto if isinstance(texto, dict) else json.loads(texto[texto.index("{"):texto.rindex("}") + 1])
             validar(g)
         except Exception as e:
-            print(f"::warning::Guion descartado: {e!r}")
+            print(f"::warning::Guion de {modelo} descartado: {e!r}"[:400])
             continue
+        print("guion de", modelo, flush=True)
         (RAIZ / f"guiones/{nombre}.json").write_text(json.dumps(g, ensure_ascii=False, indent=1), encoding="utf-8")
         return
     raise SystemExit("No salió un guion válido.")
