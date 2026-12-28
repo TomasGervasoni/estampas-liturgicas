@@ -5,6 +5,11 @@ on:
     - cron: "24 16 * * *"
     - cron: "54 17 * * *"
   workflow_dispatch:
+    inputs:
+      otra:
+        description: "Publicar aunque hoy ya haya salido una"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency: publicar
@@ -18,9 +23,11 @@ jobs:
         with:
           ref: main
       - id: cual
+        env:
+          OTRA: ${{ inputs.otra }}
         run: |
           hoy=$(TZ=America/Argentina/Cordoba date +%F)
-          if grep -q "^$hoy,pixel-taller-" publicados.csv; then echo "hoy ya salió uno"; exit 0; fi
+          if [ "$OTRA" != true ] && grep -q "^$hoy,pixel-taller-" publicados.csv; then echo "hoy ya salió uno"; exit 0; fi
           ultimo=$(grep -oP 'pixel-taller-\K\d+' publicados.csv | sort -n | tail -1)
           sigue=$((${ultimo:-0} + 1)); carpeta=$(printf %03d $sigue)
           git fetch -q --depth 1 origin serie
