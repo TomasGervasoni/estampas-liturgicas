@@ -57,6 +57,30 @@ CORTOS = {
 }
 
 
+CIERRE = "Pedí la tuya en la bio. Hacemos tu diseño personalizado."
+# toma: (quién, matiz, frase); N es la narradora
+VOCES = {
+    "abuela": {"1-olvido": ("Nieto", "aterrado, se acaba de acordar", "¡El cumple de la abuela!"),
+               "3-perro": ("Nieto", "gritando desesperado", "¡Ey! ¡La remera no!"),
+               "6-abuela": ("Abuela", "feliz, muerta de risa", "¡Obvio que mando yo!"),
+               "remate": ("N", "cálida y divertida", "Hay regalos que valen la corrida."),
+               "placa": ("N", "cálida y divertida", CIERRE)},
+    "truco": {"1-club": ("N", "tensa, como tráiler de película", "Final de truco en el club del barrio."),
+              "2-mesa": ("Padre", "desafiante, grave", "¡Truco!"),
+              "5-grito": ("Amiga", "gritando con toda la furia", "¡Quiero retruco!"),
+              "8-cacho": ("Padre", "llorando desconsolado", "¡Quince años invicto!"),
+              "9-equipo": ("N", "épica", "Los campeones no se improvisan. Se estampan."),
+              "placa": ("N", "épica y simpática", CIERRE)},
+}
+
+
+def voces(corto):
+    import publicar
+    from contenido import NARRADORA, PERSONAJES
+    filas = VOCES[corto]
+    return dict(zip(filas, publicar.locutar([(((NARRADORA if q == "N" else PERSONAJES[q])[0], matiz), frase) for q, matiz, frase in filas.values()])))
+
+
 def pedir_imagen(texto, refs, semilla):
     archivos = {"prompt": (None, texto), "width": (None, "768"), "height": (None, "1344"), "seed": (None, str(semilla))}
     for i, im in enumerate(refs):
@@ -106,14 +130,14 @@ def videos(corto, solo, segundos=3):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("que", choices=("imagenes", "videos"))
+    ap.add_argument("que", choices=("imagenes", "videos", "voces"))
     ap.add_argument("cortos", nargs="+", help="abuela, o abuela/3-perro para un solo video")
     ap.add_argument("--semilla", type=int, default=7)
     a = ap.parse_args()
     error = 0
     for c, _, solo in (x.partition("/") for x in a.cortos):
         try:
-            imagenes(c, a.semilla) if a.que == "imagenes" else videos(c, solo)
+            imagenes(c, a.semilla) if a.que == "imagenes" else voces(c) if a.que == "voces" else videos(c, solo)
         except (Exception, SystemExit) as e:  # lo que ya salió se guarda igual
             print(f"::warning::{c}: {e}")
             error = 1

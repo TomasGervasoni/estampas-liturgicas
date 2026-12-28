@@ -4,7 +4,7 @@ on:
     inputs:
       que:
         type: choice
-        options: [imagenes, videos]
+        options: [imagenes, videos, voces]
       cortos:
         default: "abuela truco"
       semilla:
@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
-      - run: pip install -q requests pillow gradio_client
+      - run: pip install -q -r requirements.txt gradio_client
       - env:
           QUE: ${{ inputs.que }}
           CORTOS: ${{ inputs.cortos }}
@@ -29,6 +29,7 @@ jobs:
           REHACER: ${{ inputs.rehacer }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           for f in $REHACER; do rm -f "cine/$f"; done
@@ -37,6 +38,6 @@ jobs:
         run: |
           git config user.name TomasGervasoni
           git config user.email TomasGervasoni@users.noreply.github.com
-          git add -A cine
+          git add -A cine voces
           git diff --cached --quiet || git commit -qm "Imágenes y videos de cine"
           git pull -q --rebase && git push -q
