@@ -28,14 +28,14 @@ CORTOS = {
         "perro": ([], f"Full body character design of {PERRO}, standing, plain light background.", None),
         "abuela": ([], f"Character design of {ABUELA}, waist up, plain light background.", None),
         "1-olvido": (["nico"], f"{NICO}, the same man as image 0, jolts upright in his messy bed, hands on his head, eyes wide in comic panic, morning sun through the window blinds, a wall calendar behind him with one day circled in red.", None),
-        "2-corre": (["nico"], f"{NICO}, the same man as image 0, sprinting desperately at full speed towards the camera, body leaning forward, mouth open, one foot almost touching the lens, down a steep cobblestone street of colorful old houses in Cordoba Argentina, clutching a white paper shopping bag to his chest, jacaranda petals in the air, low angle wide lens, dynamic pose.",
+        "2-corre": (["nico"], f"{NICO}, the same man as image 0, sprinting desperately at full speed towards the camera, body leaning forward, mouth open, one foot almost touching the lens, down a steep cobblestone street of colorful old houses in Cordoba Argentina, carrying in one hand a square white paper shopping bag with paper handles, jacaranda petals in the air, low angle wide lens, dynamic pose.",
                     "He sprints towards the camera down the street, shirt flapping, petals flying past, handheld tracking shot moving backwards in front of him."),
         "3-perro": (["nico", "perro"], f"{PERRO}, the same dog as image 1, leaps through the air biting the handle of a white paper shopping bag and snatching it away from the hands of {NICO}, the same man as image 0, who screams in comic shock, street corner, dynamic diagonal composition.",
                     "The dog snatches the bag and runs off to the left, the man stumbles, shouts and starts chasing it, fast whip pan following the dog."),
         "4-feria": (["nico", "perro"], f"Chase through a crowded street vegetable market: {PERRO}, the same dog as image 1, runs in the foreground with a white paper bag in its mouth, behind it {NICO}, the same man as image 0, crashes through a stall, oranges and lettuce flying everywhere, surprised vendors, low angle.",
                     "The dog gallops towards the camera with the bag, the man jumps over the crates behind it, oranges bounce and roll everywhere, fast tracking shot."),
         "5-salto": (["nico", "perro"], f"{NICO}, the same man as image 0, in the air in a desperate goalkeeper dive over a dusty neighborhood football pitch, arms stretched towards {PERRO}, the same dog as image 1, that runs away on four legs with a white paper bag in its mouth, football goal and kids in jerseys watching with open mouths, dust and sun flare, side view.", None),
-        "6-abuela": (["abuela", "nico", "perro", "@remera"], f"Waist up shot at a sunset backyard birthday party with string lights and a grapevine: {ABUELA.replace(', floral apron', '')}, the same woman as image 0, in the center close to the camera, laughing with her arms open, wearing a white t-shirt with exactly the colorful printed badge of image 3 big on the chest. Behind her {NICO}, the same man as image 1, messy and exhausted but smiling, hugging {PERRO}, the same dog as image 2.",
+        "6-abuela": (["abuela", "nico", "perro", "@remera"], f"Outdoor scene, sunset backyard birthday party, background full of string lights, green grapevine, a table with a birthday cake and blurred guests clapping. Waist up shot of {ABUELA.replace(', floral apron', '')}, the same woman as image 0, in the center close to the camera, laughing with her arms open, wearing a white t-shirt with exactly the colorful printed badge of image 3 big on the chest. Behind her {NICO}, the same man as image 1, messy and exhausted but smiling, hugging {PERRO}, the same dog as image 2.",
                      "The grandmother laughs and dances moving her shoulders, the man behind her laughs relieved, the dog licks his face, string lights sway, slow push in."),
     }),
     "truco": (ANIME, {
@@ -47,7 +47,7 @@ CORTOS = {
         "3-ojos": (["cacho"], f"Extreme close up of the eyes of {CACHO}, the same man as image 0, one drop of sweat running down his temple, harsh lamp light.", None),
         "4-ojos": (["luli"], f"Extreme close up of the eyes of {LULI}, the same woman as image 0, confident half smile, harsh lamp light.", None),
         "5-grito": (["luli"], f"{LULI}, the same woman as image 0, stands up slamming one hand on the table and shouting with her mouth wide open, hair blown by the energy, radial speed lines, dramatic red and yellow background.",
-                    "She slams the table and shouts at the camera, her hair and jacket blow in the wind, speed lines rush behind her, the camera shakes."),
+                    "1990s cel anime. The young woman slams the table with both hands and yells furiously straight at the camera, her mouth opening wide and moving as she shouts one long word. Her short black hair and green jacket whip in a strong wind. The red and yellow speed lines rush outwards behind her. The camera shakes and pushes in fast to her face."),
         "6-carta": ([], "Extreme close up of a hand slamming one playing card on a wooden table, only the plain dark red patterned back of the card is visible, circular shockwave of dust and light, dried beans jumping in the air, dramatic low angle.", None),
         "7-publico": ([], "A crowd of Argentine neighbors of all ages in an old social club, all with their mouths open and hands on their heads in exaggerated shock, warm lamp light, comic expressions.", None),
         "8-cacho": (["cacho"], f"{CACHO}, the same man as image 0, defeated, eyes shut tight, mouth wide open crying two huge comic fountains of tears, head thrown back, playing cards with plain red backs flying in the air around him, spotlight from above.", None),
@@ -91,13 +91,14 @@ def imagenes(corto, semilla):
             print("imagen", corto, nombre, flush=True)
 
 
-def videos(corto, solo, segundos=5):
+def videos(corto, solo, segundos=3):
     from gradio_client import Client, handle_file
+    print("con cuenta de Hugging Face" if os.environ.get("HF_TOKEN") else "sin cuenta de Hugging Face")
     cliente = Client("Upsampler/ltx-2-5", token=os.environ.get("HF_TOKEN") or None)
     for nombre, (_, _, movimiento) in CORTOS[corto][1].items():
         destino = RAIZ / f"cine/{corto}/{nombre}.mp4"
         if movimiento and solo in ("", nombre) and not destino.exists():
-            v = cliente.predict(prompt=movimiento, image_path=handle_file(str(destino.with_suffix(".jpg"))), height=1024, width=576, duration_s=segundos,
+            v = cliente.predict(prompt=movimiento, image_path=handle_file(str(destino.with_suffix(".jpg"))), height=1344, width=768, duration_s=segundos,
                                 seed=7, decoder="conv", auto_len=False, randomize_seed=False, do_enhance=False, api_name="/generate_video")
             shutil.copy(v["video"] if isinstance(v, dict) else v, destino)
             print("video", corto, nombre, flush=True)
