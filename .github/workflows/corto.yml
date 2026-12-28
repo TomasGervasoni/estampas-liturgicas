@@ -9,9 +9,9 @@ on:
         description: "El guion completo, en JSON"
         required: true
       hasta:
-        description: "imagenes: solo el storyboard. todo: anima y monta"
+        description: "imagenes: solo el storyboard. borrador: monta con imágenes quietas, sin gastar cupo. todo: anima y monta"
         type: choice
-        options: [imagenes, todo]
+        options: [imagenes, borrador, todo]
         default: imagenes
 permissions:
   contents: write

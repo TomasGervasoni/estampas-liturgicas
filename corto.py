@@ -2,6 +2,7 @@
 De cada clip de 5 s salen varios planos: la lista "cortes" del guion dice qué pedazo, con qué zoom y cuánto dura.
 
     python corto.py NOMBRE --guion guion.json --hasta imagenes   fichas y primer cuadro de cada toma (casi gratis)
+    python corto.py NOMBRE --guion guion.json --hasta borrador   monta ya, con la imagen quieta donde falte el clip
     python corto.py NOMBRE --guion guion.json                    anima lo que falte y monta; rehacer el montaje no gasta cupo
 """
 import argparse
@@ -167,13 +168,13 @@ def montar(g, carpeta):
             clip, zoom, foco = carpeta / f"{c['toma']}.mp4", c.get("zoom", 1), c.get("foco", (.5, .42))
             if c["toma"] == "placa":
                 cuadros = cine.cuadros_placa(g, ultimo, seg)
-            elif tomas[c["toma"]].get("mueve"):
+            elif clip.exists():
                 cuadros = cine.cuadros_video(clip, c.get("desde", 0), seg)
                 cuadros = cine.calcar(cuadros, cine.estampas(g)[0]) if "{remera}" in tomas[c["toma"]]["imagen"] else map(cine.llenar, cuadros)
                 x, i = sonido_clip(clip, c.get("desde", 0), seg), int(inicio * HZ)
                 ambiente[i:i + len(x)] += x[:len(ambiente) - i]
             else:
-                cuadros = cine.cuadros_imagen(carpeta / f"{c['toma']}.jpg", {"efecto": c.get("efecto", "impacto"), "foco": foco}, seg, g["estilo"])
+                cuadros = cine.cuadros_imagen(carpeta / f"{c['toma']}.jpg", {"efecto": c.get("efecto", "empuje" if tomas[c["toma"]].get("mueve") else "impacto"), "foco": foco}, seg, g["estilo"])
             baja = 170 if "{remera}" in tomas.get(c["toma"], {}).get("imagen", "") else 0  # que el subtítulo no tape la estampa
             if c.get("latigo"):
                 marcas.append((inicio, "barrido"))
@@ -227,7 +228,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("nombre")
     ap.add_argument("--guion", required=True)
-    ap.add_argument("--hasta", choices=("imagenes", "todo"), default="todo")
+    ap.add_argument("--hasta", choices=("imagenes", "borrador", "todo"), default="todo")
     a = ap.parse_args()
     assert re.fullmatch(r"[a-z0-9-]+", a.nombre), "el nombre va en minúsculas, sin espacios"
     g = json.loads(Path(a.guion).read_text(encoding="utf-8"))
@@ -245,7 +246,7 @@ def main():
     faltan = cine.sin_animar(g, carpeta)
     if a.hasta == "imagenes":
         print("imágenes listas")
-    elif faltan:
+    elif faltan and a.hasta == "todo":
         print("falta animar:", ", ".join(faltan))
     else:
         montar(g, carpeta)
