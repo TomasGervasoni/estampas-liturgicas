@@ -142,6 +142,35 @@ def grabar_voces(g):
     return {n: (frase, np.asarray(x, np.float32), hz) for (n, _, _, frase), (_, x, hz) in zip(con_voz, audio)}
 
 
+def dialogo(g, carpeta, tomas=2):
+    """La charla entera en un solo pedido a Gemini: dos actores fijos que se contestan. g["gemini"]: {"personaje": "Voz"}, justo dos."""
+    turnos = [c["dice"] for c in g["cortes"] if c.get("dice")]
+    voces = [{"speaker": q, "voice": v} for q, v in g["gemini"].items()]
+    listas = 0
+    for modelo in ("gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-pro-preview-tts", "gemini-3.8-flash-lite-tts"):
+        if "3.8" in modelo:
+            contenido = [{"type": "text", "text": f, "annotations": [{"type": "speech_metadata", "speaker": q, "style": f"{publicar.TONO_VOZ}, {m}"}]} for q, m, f in turnos]
+            cuerpo = {"input": [{"type": "user_input", "content": contenido}], "generation_config": {"speech_config": {"mode": "conversational", "speakers": voces}}}
+        else:
+            cuerpo = {"input": g["direccion"] + "\n\n" + "\n".join(f"{q}: {f}" for q, _, f in turnos), "generation_config": {"speech_config": voces}}
+        while listas < tomas:
+            r = requests.post("https://generativelanguage.googleapis.com/v1beta/interactions", headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]}, json={"model": modelo, "response_format": {"type": "audio"}, **cuerpo}, timeout=300)
+            datos = [b for paso in r.json().get("steps", []) for b in paso.get("content", []) if b.get("data")] if r.ok else []
+            if not datos:
+                print(f"::warning::{modelo} {r.status_code}: {r.text[:260]}")
+                break
+            crudo = base64.b64decode(datos[0]["data"])
+            destino = carpeta / f"voz-dialogo-{listas}.wav"
+            if crudo[:4] == b"RIFF":
+                destino.write_bytes(crudo)
+            else:  # PCM pelado
+                soundfile.write(destino, np.frombuffer(crudo, "<i2"), int((re.search(r"rate=(\d+)", datos[0].get("mime_type", "")) or [0, 24000])[1]))
+            listas += 1
+            print("Voces de", modelo, flush=True)
+    if not listas:
+        raise SystemExit("Error: ningún modelo de Gemini tiene cupo ahora")
+
+
 def montar(g, carpeta):
     W, H, cortes, tomas = cine.W, cine.H, g["cortes"], {t["id"]: t for t in g["tomas"]}
     largos = [round(c["seg"] * FPS) / FPS for c in cortes]
@@ -242,6 +271,8 @@ def main():
     if a.hasta == "voces":  # solo el audio de cada frase, para animar por fuera
         for viejo in carpeta.glob("voz-*.wav"):
             viejo.unlink()
+        if g.get("gemini"):
+            return dialogo(g, carpeta)
         if g.get("edge"):  # voces neuronales de Microsoft: {"personaje": "es-AR-ElenaNeural"}; cada corte puede llevar "tono" y "ritmo"
             for n, c in enumerate(g["cortes"]):
                 quien, _, frase = c["dice"]
