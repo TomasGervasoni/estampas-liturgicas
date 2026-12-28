@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><style>@font-face{font-family:Fig;src:url(Figtree.ttf);font-weight:300 900}@font-face{font-family:Alfa;src:url(AlfaSlabOne-Regular.ttf)}body{margin:0;background:#000}canvas{position:absolute;top:0;left:0}</style>
+<canvas id="sal" width="720" height="1280" style="z-index:9"></canvas>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">await Promise.all(['48px Alfa', '800 48px Fig', '700 48px Fig'].map(f => document.fonts.load(f))); const c = new URLSearchParams(location.search).get('c'); const lee = async f => (await fetch(`${c}/${f}`, { cache: 'no-store' })).json(); window.E = await lee('episodio.json'); window.D = await lee('tiempos.json'); await import('./film.js');</script>

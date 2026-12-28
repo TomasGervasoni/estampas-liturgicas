@@ -1,0 +1,10 @@
+node_modules/
+package-lock.json
+episodios/*/*.mp4
+episodios/*/*.wav
+episodios/*/*.png
+episodios/*/*.jpg
+episodios/*/tiempos.json
+episodios/*/voces/
+episodios/*/tomas/
+__pycache__/

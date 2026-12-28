@@ -1,0 +1,51 @@
+name: Taller
+on:
+  schedule: # al mediodía de Argentina; varias pasadas porque GitHub saltea algunas, y publica como mucho uno por día
+    - cron: "24 15 * * *"
+    - cron: "24 16 * * *"
+    - cron: "54 17 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: publicar
+jobs:
+  taller:
+    if: vars.PUBLICAR_TALLER != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - id: cual
+        run: |
+          hoy=$(TZ=America/Argentina/Cordoba date +%F)
+          if grep -q "^$hoy,pixel-taller-" publicados.csv; then echo "hoy ya salió uno"; exit 0; fi
+          ultimo=$(grep -oP 'pixel-taller-\K\d+' publicados.csv | sort -n | tail -1)
+          sigue=$((${ultimo:-0} + 1)); carpeta=$(printf %03d $sigue)
+          git fetch -q --depth 1 origin serie
+          mkdir -p /tmp/serie && git archive FETCH_HEAD | tar -x -C /tmp/serie
+          if [ ! -s "/tmp/serie/$carpeta/video.mp4" ]; then echo "::warning::El capítulo $sigue todavía no está hecho"; exit 0; fi
+          echo "sigue=$sigue" >> "$GITHUB_OUTPUT"; echo "carpeta=/tmp/serie/$carpeta" >> "$GITHUB_OUTPUT"
+      - if: steps.cual.outputs.sigue
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - if: steps.cual.outputs.sigue
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libcairo2 ffmpeg && pip install -q -r requirements.txt
+      - if: steps.cual.outputs.sigue
+        env:
+          SIGUE: ${{ steps.cual.outputs.sigue }}
+          CARPETA: ${{ steps.cual.outputs.carpeta }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python subir.py "taller-$SIGUE" "$CARPETA"
+      - if: always() && steps.cual.outputs.sigue
+        name: Guardar registro
+        run: |
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git add publicados.csv
+          git diff --cached --quiet || git commit -qm "Taller: parte ${{ steps.cual.outputs.sigue }}"
+          git pull -q --rebase --autostash && git push -q
