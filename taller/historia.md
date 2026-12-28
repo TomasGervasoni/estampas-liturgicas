@@ -1,6 +1,10 @@
-# El Taller: lo que ya pasó
+# Lo que ya pasó
 
-Se agrega un renglón por capítulo. Es la memoria de la serie: leelo entero antes de escribir.
+Se agrega un renglón por capítulo. Es la memoria de la serie: leelo entero antes de escribir. Cada historia dura 24 partes.
+
+# Historia 1: El Taller (capítulos 001 a 024)
+
+Final pensado: la remera que debe el abuelo es la del propio hombre del sombrero, que quedó atrapado entre un día y el otro desde que se estampó sin fecha. Caro le estampa la fecha que falta, él puede irse, y la plancha se apaga. Caro se queda con el taller y lo abre al público.
 
 ## Reglas del mundo
 - La plancha se prende sola y estampa **una remera por noche**. Lo que estampa, **pasa**. Nadie sabe quién elige.

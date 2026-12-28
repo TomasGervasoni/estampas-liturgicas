@@ -1,6 +1,6 @@
 # El Taller: cómo se hace un capítulo
 
-Serie de suspenso en 3D low-poly para @townurbanstyle. Sale una parte por día y no termina nunca. Todo corre en un Linux sin placa de video: un capítulo se filma en poco más de un minuto.
+Serie de suspenso en 3D low-poly para @townurbanstyle. Sale una parte por día. Cada historia dura **24 partes**, cierra con un final y al día siguiente empieza otra. Todo corre en un Linux sin placa de video: un capítulo se filma en poco más de un minuto.
 
 ## Paso a paso
 
@@ -19,6 +19,16 @@ cd taller && npm i --silent && bash preparar.sh
 9. `./guardar.sh NNN`: queda en la rama `serie` y sale solo.
 10. Agregá el renglón en `historia.md`, actualizá las preguntas abiertas y subí a `main` `episodio.json`, `texto.txt` e `historia.md`. Los videos y audios no van a `main`.
 
+## Historias de 24 partes
+
+La carpeta `NNN` y el número publicado no se reinician nunca. Historia = (NNN - 1) // 24 + 1. Parte = (NNN - 1) % 24 + 1. En `episodio.json`, `numero` es la parte (1 a 24) y `titulo` el nombre de la historia, en mayúsculas.
+
+- Partes 1 a 6: se plantea. 7 a 12: se complica y cambia lo que creíamos. 13 a 18: lo peor. 19 a 23: se van respondiendo las preguntas abiertas. No abras preguntas nuevas después de la 20.
+- **Parte 24: final de verdad.** Responde lo que quede y cierra a los personajes. La placa dice FIN sola; `pregunta` pasa a ser "Mañana, otra historia". En el texto, "Parte 24 | FINAL" y "Mañana empieza otra historia" en lugar de "Mañana, la parte N+1".
+- **Parte 1 de una historia nueva:** otro título, otro lugar, otros personajes, otras voces y otro misterio, contado desde cero. Mismo look 3D, mismo ritmo y siempre con una remera importante en la trama. Variá el género (terror suave, policial, ciencia ficción, comedia de enredos), apto para todo público. No repitas la premisa de una anterior.
+- Al empezar, agregá en `historia.md` una sección nueva con título, reglas del mundo, personajes con su voz, y el final ya pensado en dos renglones, para escribir hacia ahí. Las historias terminadas quedan resumidas en tres renglones.
+- El hashtag `#ElTaller` cambia por el de la historia nueva.
+
 ## Historia
 
 - 8 a 10 frases de 1 a 8 palabras, 22 a 30 s. Dos personajes con voz por capítulo: es el máximo de una grabación. Que se turnen y que no empiece siempre el mismo.
@@ -30,7 +40,7 @@ cd taller && npm i --silent && bash preparar.sh
 
 ## Voces
 
-Fijas, no se cambian: `caro` Aoede, `nico` Puck, `hombre` Algenib. Un personaje nuevo elige otra y queda anotado en `historia.md`. La charla se graba entera en un solo pedido; no les cambies tono ni velocidad. Si no hay cupo de Gemini, no uses otras voces: avisá y seguí al día siguiente.
+Fijas durante toda la historia. En El Taller: `caro` Aoede, `nico` Puck, `hombre` Algenib. Un personaje nuevo elige otra y queda anotado en `historia.md`. La charla se graba entera en un solo pedido; no les cambies tono ni velocidad. Si no hay cupo de Gemini, no uses otras voces: avisá y seguí al día siguiente.
 
 ## episodio.json
 
