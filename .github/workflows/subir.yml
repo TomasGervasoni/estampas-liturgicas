@@ -1,0 +1,43 @@
+name: Subir
+on:
+  workflow_dispatch: # solo a mano: publica lo que haya en la rama para-subir
+    inputs:
+      nombre:
+        description: "Nombre corto del reel, en minúsculas y sin espacios"
+        required: true
+      version:
+        description: "Commit exacto de la rama para-subir"
+        required: true
+permissions:
+  contents: write
+concurrency: publicar
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.version }}
+          path: para-subir
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libcairo2 ffmpeg && pip install -q -r requirements.txt
+      - env:
+          NOMBRE: ${{ inputs.nombre }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python subir.py "$NOMBRE" para-subir
+      - name: Guardar registro
+        if: always()
+        run: |
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git add publicados.csv
+          git diff --cached --quiet || git commit -qm "Subir: ${{ inputs.nombre }}"
+          git pull -q --rebase --autostash && git push -q
