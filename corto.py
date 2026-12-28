@@ -240,6 +240,14 @@ def main():
     for viejo in ("final.mp4", "hoja-final.jpg"):  # que nunca se entregue un montaje viejo
         (carpeta / viejo).unlink(missing_ok=True)
     if a.hasta == "voces":  # solo el audio de cada frase, para animar por fuera
+        for viejo in carpeta.glob("voz-*.wav"):
+            viejo.unlink()
+        if g.get("edge"):  # voces neuronales de Microsoft: {"personaje": "es-AR-ElenaNeural"}; cada corte puede llevar "tono" y "ritmo"
+            for n, c in enumerate(g["cortes"]):
+                quien, _, frase = c["dice"]
+                subprocess.run(["edge-tts", "--voice", g["edge"][quien], f"--rate={c.get('ritmo', '+0%')}", f"--pitch={c.get('tono', '+0Hz')}", "--text", frase, "--write-media", "/tmp/v.mp3"], check=True, timeout=60)
+                subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", "/tmp/v.mp3", carpeta / f"voz-{n:02}.wav"], check=True)
+            return
         for n, (_, x, hz) in grabar_voces(g).items():
             soundfile.write(carpeta / f"voz-{n:02}.wav", x, hz)
         return

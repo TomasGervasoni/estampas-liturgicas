@@ -31,7 +31,7 @@ jobs:
           path: cine
           key: corto-${{ inputs.nombre }}-${{ github.run_id }}
           restore-keys: corto-${{ inputs.nombre }}-
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libcairo2 libvulkan1 && pip install -q -r requirements.txt gradio_client opencv-python-headless cairosvg rife-ncnn-vulkan-python-tntwise
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libcairo2 libvulkan1 && pip install -q -r requirements.txt gradio_client opencv-python-headless cairosvg rife-ncnn-vulkan-python-tntwise edge-tts
       - env:
           NOMBRE: ${{ inputs.nombre }}
           GUION: ${{ inputs.guion }}
