@@ -19,7 +19,7 @@ Final pensado: la remera que debe el abuelo es la del propio hombre del sombrero
 
 ## Capítulos
 1. Caro entra de noche hablando con Nico. La plancha está caliente. La persiana se cierra sola. Adentro hay una remera con su cara. Aparece alguien atrás.
-2. Es el del sombrero: "Tu abuelo me debe una remera". El abuelo murió hace 20 años, pero "la estampó anoche". Explica la regla: lo que estampa, pasa. La espalda dice HOY 3:00. Son las 2:58. Él desaparece y se corta la luz.
+2. Es el del sombrero: "Tu abuelo me debe una remera". El abuelo murió hace 20 años, pero "la estampó anoche". Explica la regla: lo que estampa, pasa. La espalda dice HOY 3:00. Son las 2:58. Él desaparece y se corta la luz. Votación: A estampa otra remera, B sale corriendo. Emociones: miedo y nervios (el reloj).
 
 ## Preguntas abiertas
 - ¿Qué pasa a las 3?

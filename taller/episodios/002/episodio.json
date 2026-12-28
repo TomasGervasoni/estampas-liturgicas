@@ -148,7 +148,7 @@
    "mas": -0.1
   }
  },
- "pregunta": "¿Qué pasa a las 3?",
+ "pregunta": "Falta un minuto. ¿Qué hace Caro?",
  "cola": 3.0,
  "telefono": [],
  "etiquetas": {},
@@ -1095,5 +1095,9 @@
     "fin": true
    }
   }
- ]
+ ],
+ "opciones": {
+  "a": "Estampa otra remera",
+  "b": "Sale corriendo"
+ }
 }

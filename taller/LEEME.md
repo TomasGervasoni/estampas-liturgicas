@@ -9,7 +9,7 @@ cd taller && npm i --silent && bash preparar.sh
 ```
 
 1. Leé `historia.md` entero y `episodios/002/episodio.json`, que es el modelo.
-2. Escribí `episodios/NNN/episodio.json`.
+2. Mirá qué eligió el público (`./votos.sh N`), elegí las dos emociones y escribí `episodios/NNN/episodio.json`.
 3. Voces, desde la raíz del repo: `taller/lanzar.sh voces-serie-N taller/episodios/NNN/episodio.json voces taller/episodios/NNN/tomas` (tarda unos minutos).
 4. `python3 partir.py episodios/NNN/episodio.json "episodios/NNN/tomas/voz-dialogo-*.wav" episodios/NNN/voces`: claridad de 0.88 o más. Leé frase por frase que ninguna palabra haya quedado en la del vecino.
 5. `python3 hablantes.py episodios/NNN`: todas "bien". Si no, regrabá la charla completa.
@@ -28,6 +28,55 @@ La carpeta `NNN` y el número publicado no se reinician nunca. Historia = (NNN -
 - **Parte 1 de una historia nueva:** otro título, otro lugar, otros personajes, otras voces y otro misterio, contado desde cero. Mismo look 3D, mismo ritmo y siempre con una remera importante en la trama. Variá el género (terror suave, policial, ciencia ficción, comedia de enredos), apto para todo público. No repitas la premisa de una anterior.
 - Al empezar, agregá en `historia.md` una sección nueva con título, reglas del mundo, personajes con su voz, y el final ya pensado en dos renglones, para escribir hacia ahí. Las historias terminadas quedan resumidas en tres renglones.
 - El hashtag `#ElTaller` cambia por el de la historia nueva.
+
+## El público elige
+
+Cada parte termina con dos caminos, **A y B**, y la siguiente cuenta el que ganó.
+
+- En `episodio.json`: `"opciones": {"a": "Abre la fuente", "b": "Revisa la memoria"}`, de hasta 28 letras. Salen solas en la placa final.
+- Al publicarse el reel, la cuenta deja un comentario por opción. Se vota con un like en el comentario. Las encuestas de Instagram solo se pueden poner a mano desde la app.
+- **Antes de escribir la parte siguiente**, `./votos.sh N` con el número de la última publicada, sin ceros. Gana el comentario con más likes. **Si empatan, o no se pueden leer los votos, gana A.** Cuentan solo los likes de Instagram, nunca los de Facebook.
+- La parte nueva arranca mostrando lo elegido: "Ustedes eligieron…". Anotá en `historia.md` qué ganó y con cuántos votos. Nunca inventes un resultado.
+- Las dos opciones tienen que ser buenas, posibles y llevar a algo distinto. Al menos una trae una remera nueva. Ninguna elección rompe el final pensado: cambia el camino.
+- En la parte 24, las opciones son las dos historias que pueden venir después.
+- Por esto no se adelantan partes: la de hoy se hace a la mañana, con los votos de la de ayer. En el texto va "Votá A o B en los comentarios ❤️".
+
+## Por qué se queda, lo guarda y vuelve
+
+Escribí esto antes que las frases. Si falta alguno, el guion no está listo:
+
+1. **Gancho (0 a 2 s): algo que no cierra.** Un hecho raro, no un tema. "Hay alguien atrás de ella" sí; "Caro sigue en el taller" no. El primer cuadro ya muestra lo raro.
+2. **Pregunta abierta (3 a 8 s).** Se plantea y no se contesta. Tiene que seguir abierta cuando termina el video.
+3. **Sorpresa a mitad de camino.** Algo contradice lo que la persona venía pensando: el hombre no la amenaza, le cobra una deuda.
+4. **Motivo para guardarlo o volver a verlo.** Una pista escondida que se entiende después: algo en el fondo, un número, una frase con doble sentido. En el texto, avisá que hay una, sin decir cuál.
+5. **Motivo para mandarlo.** Una situación en la que cualquiera piensa en un amigo. En una parte de cada tres, no en todas.
+6. **Giro final (últimos 5 s).** Una respuesta chica que abre una pregunta más grande: la remera no tiene su cara por casualidad: dice cuándo. Nunca cierres con un resumen.
+7. **Voto.** Las opciones A y B salen de esa duda, y las dos dan curiosidad.
+
+- La intriga tiene respuesta: anotá en `historia.md` cada pregunta que abrís y en qué parte se contesta. Prometer algo que no llega quema la serie.
+- Cada parte contesta la duda anterior en los primeros 5 segundos, y el que llega de nuevo entiende igual.
+- La imagen acompaña: clara y rápida cuando hay respiro, oscura y lenta cuando hay misterio, con música baja y latidos en el giro.
+- El texto de la publicación repite la intriga en la primera línea.
+- Mirá qué funcionó: más guardados que likes es que sirvió; muchos votos es que la duda interesó. Repetí la estructura, no el tema.
+
+### La intriga nunca va sola
+
+Una pregunta abierta sin emoción se olvida. En cada parte, combiná la intriga con **una emoción principal y una secundaria**, elegidas antes de escribir:
+
+- **Suspenso:** quien mira sabe algo que el personaje no. Se ve la sombra antes de que ella se dé vuelta.
+- **Miedo:** algo está mal y se acerca. Primero el sonido, después la imagen, y nunca del todo.
+- **Angustia:** el personaje puede perder algo que quiere, y se nota en la cara y en la voz.
+- **Nervios:** el tiempo corre y se ve: un reloj, una barra, un ruido que se acelera.
+- **Necesidad de saber:** la respuesta está por aparecer y se corta un segundo antes. Es el cierre por defecto.
+- **Alivio y golpe:** parece que se arregló, respira, y ahí cae lo peor. Sirve para que el miedo no canse.
+
+Cómo combinarlas:
+
+- La emoción sube por escalones: empieza en 3 sobre 10, baja un momento cerca de la mitad y termina en 9. Si arranca en 10, no tiene a dónde ir.
+- No repitas la misma pareja dos partes seguidas. Anotá la que usaste en `historia.md`.
+- Se cuenta con todo a la vez: `miedo` y mirada del personaje, cámara más cerca, luz más baja, `tension` que crece, silencio justo antes del golpe.
+- El matiz de cada frase nombra la emoción ("con la voz quebrada", "sin aire"), no solo el volumen.
+- La tensión es del personaje, no del que mira: nada de asustar con su salud, su plata o su seguridad, ni de apurarlo a comprar.
 
 ## Historia
 

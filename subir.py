@@ -1,5 +1,6 @@
 """Publica un reel ya terminado: python subir.py NOMBRE CARPETA (con video.mp4, texto.txt y, si querés, portada.jpg)."""
 import csv
+import json
 import re
 import sys
 from datetime import datetime
@@ -20,4 +21,8 @@ media = publicar.publicar("reel", [carpeta / "video.mp4"], texto, portada=public
 with publicar.REGISTRO.open("a", newline="", encoding="utf-8") as f:
     csv.writer(f).writerow([datetime.now(ZoneInfo("America/Argentina/Cordoba")).date(), registro, "reel", media])
 print(f"Publicado: {media}")
+episodio = carpeta / "episodio.json"
+if episodio.exists() and (opciones := json.loads(episodio.read_text(encoding="utf-8")).get("opciones")):  # serie de El Taller: el público vota cómo sigue
+    from taller.votos import comentar
+    comentar(nombre.rsplit("-", 1)[1], media, opciones)
 print("Link:", publicar.ig("GET", media, fields="permalink")["permalink"])

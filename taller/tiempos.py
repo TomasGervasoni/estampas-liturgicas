@@ -16,7 +16,7 @@ for i, k in enumerate(E["cortes"]):
         if g and (len(" ".join(pal[y] for y in g+[z])) > 21 or pal[g[-1]][-1] in ".?!"): gr.append(g); g = []
         g.append(z)
     V.append(dict(q=q, x=x, t=round(t, 3), f=round(t+len(x)/HZ, 3), e=[round(float(z), 3) for z in e], pal=pal, tp=tp, gr=gr+[g])); t = V[-1]["f"]
-CARTEL = V[-1]["f"]+E.get("cola", 1.6); DUR = CARTEL+1.6
+CARTEL = V[-1]["f"]+E.get("cola", 1.6); DUR = CARTEL+(3.2 if E.get("opciones") else 1.6)
 def ref(r): return r if isinstance(r, (int, float)) else (V[r["linea"]]["f"] if r.get("fin") else V[r["linea"]]["tp"][min(r["palabra"], len(V[r["linea"]]["tp"])-1)] if "palabra" in r else V[r["linea"]]["t"])+r.get("mas", 0)
 if __name__ == "__main__":
     json.dump({"dur": DUR, "cartel": CARTEL, "lineas": [{k: v for k, v in l.items() if k != "x"} for l in V]}, open(f"{C}/tiempos.json", "w")); print("dura", round(DUR, 1), "cartel", round(CARTEL, 1), "frases", [l["t"] for l in V])
