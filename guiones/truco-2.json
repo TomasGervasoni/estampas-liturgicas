@@ -1,0 +1,90 @@
+{
+ "estilo": "anime",
+ "musica": "duelo",
+ "golpe": "3-grito",
+ "estampa": [
+  "Truco",
+  "REYES DEL",
+  "DEL BARRIO",
+  1
+ ],
+ "otras": [
+  "Asado",
+  "Mate"
+ ],
+ "gancho": "El truco no es un juego",
+ "elenco": {
+  "luli": [
+   "mujer",
+   "a fierce 22 year old Argentine woman with short black bob hair, sharp eyes, silver hoop earrings, olive green bomber jacket"
+  ],
+  "cacho": [
+   "señor",
+   "a tough 70 year old Argentine man with a big grey moustache, flat cap, deep wrinkles, burgundy knitted vest over a white shirt"
+  ]
+ },
+ "tomas": [
+  {
+   "id": "1-mesa",
+   "imagen": "{luli} and {cacho} face each other across a small wooden table each holding a fan of three playing cards with plain dark red backs towards the viewer, a few dried beans on the table, a single hanging lamp above, extreme tension, wide low angle.",
+   "dice": [
+    [
+     "N",
+     "tensa, como tráiler de película",
+     "Final de truco en el club del barrio."
+    ],
+    [
+     "cacho",
+     "desafiante, grave",
+     "¡Truco!"
+    ]
+   ],
+   "mueve": "From the first frame the hanging lamp swings slowly from side to side and the light and shadows sweep across the two players. The old man narrows his eyes and leans forward over the table, his moustache moves as he speaks one word. The young woman holds her cards and does not blink. Dust floats in the light. The camera pushes in slowly and steadily towards the table."
+  },
+  {
+   "id": "2-ojos",
+   "seg": 2.0,
+   "imagen": "Extreme close up of the eyes of {luli}, confident half smile, harsh lamp light.",
+   "mueve": "From the first frame the young woman lifts her eyes to the camera, narrows them and slowly raises one eyebrow, then one corner of her mouth curls into a confident smile. A light breeze moves her hair and her silver earrings swing. The lamp light flickers over her face. The camera pushes in steadily to her eyes."
+  },
+  {
+   "id": "3-grito",
+   "desde": 0.3,
+   "dice": [
+    "luli",
+    "gritando con toda la furia",
+    "¡Quiero retruco!"
+   ],
+   "imagen": "{luli} stands up slamming one hand on the table and shouting with her mouth wide open, hair blown by the energy, radial speed lines, dramatic red and yellow background.",
+   "mueve": "The young woman slams the table with both hands and yells furiously straight at the camera, her mouth opening wide and moving as she shouts one long word. Her hair and jacket whip in a strong wind. Speed lines rush outwards behind her. The camera shakes and pushes in fast to her face."
+  },
+  {
+   "id": "4-carta",
+   "seg": 2.4,
+   "imagen": "Extreme close up of a hand slamming one playing card on a wooden table, only the plain dark red patterned back of the card is visible, circular shockwave of dust and light, dried beans jumping in the air, dramatic low angle.",
+   "mueve": "From the first frame a ring of dust and light bursts outwards from the card on the wooden table, the dried beans jump high and bounce around, the whole table shakes. The hand presses the card and then slowly lifts away from it. Dust swirls in the warm light. The camera shakes with the hit and then pulls back smoothly."
+  },
+  {
+   "id": "5-cacho",
+   "imagen": "{cacho} defeated, eyes shut tight, mouth wide open crying two huge comic fountains of tears, head thrown back, playing cards with plain red backs flying in the air around him, spotlight from above.",
+   "dice": [
+    "cacho",
+    "llorando desconsolado",
+    "¡Quince años invicto!"
+   ],
+   "mueve": "From the first frame the old man cries out loud with his eyes shut, his mouth opens and closes and his moustache trembles as he sobs. Two big comic streams of tears spray continuously from his eyes to both sides. His shoulders shake up and down. Playing cards fall slowly around him. The camera pulls back slowly."
+  },
+  {
+   "id": "6-equipo",
+   "dice": [
+    "N",
+    "épica",
+    "Los campeones no se improvisan. Se estampan."
+   ],
+   "imagen": "Heroic team pose: {luli} but without the jacket, in the center with her hands on her hips, beside her a chubby bearded man and a grey haired woman, all three wearing {remera}, wind, sunrise behind them, low angle.",
+   "mueve": "The three teammates stand proud in a heroic pose while a strong wind moves their hair and the fabric of their t-shirts. The woman in the center lifts her chin and slowly smiles. Golden sun rays sweep behind them. Slow camera push in from below."
+  }
+ ],
+ "epigrafe": "Quince años invicto… hasta que llegó Luli. 🃏🔥\n\n¿Con quién armás equipo? Etiquetalo y salgan con la remera puesta 👇",
+ "hashtags": "#Truco #RetrucoYValeCuatro #RemerasPersonalizadas #Anime #EstampadoDTF #Cordoba #Argentina"
+}

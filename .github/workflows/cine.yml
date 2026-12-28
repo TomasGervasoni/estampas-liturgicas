@@ -1,10 +1,12 @@
 name: Cine
 on:
+  schedule: # avanza con el reel en curso y publica uno por día; varias pasadas porque GitHub se saltea algunas y el cupo de video se renueva cada 24 h
+    - cron: "41 14,17,20,23 * * *"
   workflow_dispatch:
     inputs:
       nombre:
-        description: "Nombre corto del reel, en minúsculas y sin espacios (ej: asado)"
-        required: true
+        description: "Nombre corto del reel, en minúsculas y sin espacios. Vacío: sigue con el que toca"
+        required: false
       idea:
         description: "La idea en una o dos frases. Vacío si el guion ya existe en guiones/"
         required: false
@@ -21,7 +23,7 @@ concurrency: publicar
 jobs:
   cine:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
         with:
@@ -30,28 +32,36 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-      - uses: actions/cache@v5
+      - uses: actions/cache/restore@v5
         with:
           path: cine
-          key: cine-${{ inputs.nombre }}-${{ github.run_id }}
-          restore-keys: cine-${{ inputs.nombre }}-
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libcairo2 && pip install -q -r requirements.txt gradio_client opencv-python-headless cairosvg
+          key: cine-${{ github.run_id }}
+          restore-keys: cine-
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libcairo2 libvulkan1 && pip install -q -r requirements.txt gradio_client opencv-python-headless cairosvg rife-ncnn-vulkan-python-tntwise
       - env:
           NOMBRE: ${{ inputs.nombre }}
           IDEA: ${{ inputs.idea }}
-          YA: ${{ inputs.publicar }}
+          YA: ${{ github.event_name == 'schedule' && vars.PUBLICAR != 'false' || inputs.publicar }}
           VOZ: ${{ inputs.voz }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
-        run: python cine.py hacer "$NOMBRE" --idea "$IDEA" $([ "$YA" = true ] && echo --publicar)
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$NOMBRE" ]; then python cine.py hacer "$NOMBRE" --idea "$IDEA" $([ "$YA" = true ] && echo --publicar)
+          else python cine.py seguir $([ "$YA" = true ] && echo --publicar); fi
+      - uses: actions/cache/save@v5 # también si algo falla: lo hecho no se vuelve a pedir
+        if: always()
+        with:
+          path: cine
+          key: cine-${{ github.run_id }}
       - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: reel
-          path: cine/${{ inputs.nombre }}/final.mp4
+          path: cine/*/final.mp4
           if-no-files-found: ignore
       - name: Guardar guion, voces y registro
         if: always()

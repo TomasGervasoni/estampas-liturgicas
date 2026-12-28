@@ -63,7 +63,6 @@ jobs:
         run: |
           if [ "$GITHUB_EVENT_NAME" = schedule ]; then
             hora=$(TZ=America/Argentina/Cordoba date +%H%M); error=0
-            [ $hora -lt 1200 ] || python publicar.py --campania personalizado --publicar || error=1
             [ $hora -lt 1810 ] || python publicar.py || error=1
             exit $error
           fi

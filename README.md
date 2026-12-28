@@ -7,7 +7,7 @@ Cada campaña empieza 25 días antes de su fecha (`ANTICIPO` en `publicar.py`) y
 - **Año litúrgico:** Adviento, Navidad, Bautismo del Señor, Cuaresma, Pascua, Pentecostés.
 - **Fechas especiales:** Año Nuevo, Carnaval, vuelta al cole, set de jardín, Trabajador, 25 de Mayo, Corpus Christi, Padre, 9 de Julio, Amigo, San Cayetano, Niñez, Maestro, Primavera, Luján, Madre, Tradición, Inmaculada, Egresados.
 
-- **Personalizados:** todos los días desde las 12:17, rotando 13 temas (equipos, despedidas, emprendimientos, regalos…) en corto y carrusel.
+- **Cine** (`cine.py`): un reel por día con look de película o anime, todo con video hecho por IA. Reemplaza al personalizado diario.
 
 Las campañas salen desde las 18:17. GitHub intenta cada hora y publica lo que falte del día. Hay como mucho una por día y al menos 3 días entre dos de la misma campaña. En Semana Santa solo sale Cuaresma, y el Viernes y Sábado Santo no se publica.
 Plan completo: `python publicar.py --calendario`.
@@ -23,6 +23,8 @@ En *Settings → Secrets and variables → Actions → Secrets*:
 | Secret | De dónde sale |
 |---|---|
 | `GEMINI_API_KEY` | aistudio.google.com/apikey → Create API key |
+| `CF_ACCOUNT_ID`, `CF_API_TOKEN` | Cloudflare → Workers AI |
+| `HF_TOKEN` | huggingface.co/settings/tokens, tipo Read |
 | `IG_TOKEN` | Meta (ver abajo) |
 
 1. *Actions → Publicar → Run workflow* con una fecha, por ejemplo `2026-12-26`. El resultado queda en "Artifacts". Con fecha nunca publica.
@@ -46,6 +48,18 @@ No hace falta página de Facebook ni revisión de Meta, y el token no vence.
 ### Panel de Town
 
 `metricas.py` lee cada hora el perfil y los reels, y deja `instagram.json` en la rama `datos` (se pisa en cada corrida). De ahí lo toma la pestaña Contenido de Town. El token no sale de GitHub.
+
+## Cine
+
+`Actions → Cine → Run workflow`. Con **nombre** e **idea** hace un reel de esa idea; vacío, sigue con el que toca. Solo, corre cuatro veces por día.
+
+1. **Idea y guion:** Gemini (o Llama en Cloudflare) escribe `guiones/<nombre>.json`, mirando Google Trends de Argentina y sin repetir los anteriores.
+2. **Imágenes:** FLUX.2 klein en Cloudflare. Ficha de cada personaje, dos opciones por toma, y Gemini elige la mejor.
+3. **Movimiento:** LTX 2.5 en Hugging Face (`HF_TOKEN`). Cuenta gratis: unas 6 tomas de 5 segundos cada 24 horas. Si no alcanza, la próxima corrida sigue desde ahí.
+4. **Montaje:** 60 cuadros por segundo con RIFE (`rife/`), la estampa real calcada sobre la remera, voces, música de `musica/cine/` con el golpe en la toma `golpe`, subtítulos y portada.
+5. **Publica** como mucho uno por día. `guiones/<nombre>.jpg` es una hoja con todas las tomas, para revisar de un vistazo.
+
+`guiones/cola.txt` tiene los que esperan turno, uno por renglón. Para pausar: la variable `PUBLICAR` en `false`.
 
 ## Qué se edita
 

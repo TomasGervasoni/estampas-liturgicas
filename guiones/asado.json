@@ -30,27 +30,23 @@
  "tomas": [
   {
    "id": "1-alerta",
-   "efecto": "temblor",
    "dice": [
     "gaston",
     "gritando con furia",
     "¡Nadie toca el vacío!"
    ],
-   "imagen": "{gaston} standing guard over a massive smoky brick grill, holding a giant stainless steel tong like a samurai sword, glaring furiously at the camera, backyard barbecue setup, dramatic shadows."
+   "imagen": "{gaston} standing guard over a massive smoky brick grill, holding a giant stainless steel tong like a samurai sword, glaring furiously at the camera, backyard barbecue setup, dramatic shadows.",
+   "mueve": "From the first frame the bearded grill master turns from the smoking grill towards the camera, raises the long steel tongs like a sword and points them forward, shouting with his mouth wide open and eyebrows furious. Thick smoke rolls behind him and sparks rise from the coals. His apron moves in the wind. The camera pushes in fast from a low angle."
   },
   {
    "id": "2-acecha",
-   "efecto": "empuje",
-   "foco": [
-    0.7,
-    0.4
-   ],
    "dice": [
     "tino",
     "susurrando cómplice",
     "Es solo un chinchulín..."
    ],
-   "imagen": "{tino} creeping slowly behind a wooden patio table, eyes locked on the grill with intense tactical focus, hand reaching out toward a sizzling metal skewer."
+   "imagen": "{tino} creeping slowly behind a wooden patio table, eyes locked on the grill with intense tactical focus, hand reaching out toward a sizzling metal skewer.",
+   "mueve": "From the first frame the young man sneaks forward on tiptoe behind the wooden table, looking left and right with a mischievous grin, and slowly stretches one hand towards the grill. Smoke drifts across the frame. His fingers wiggle with excitement. The camera slides sideways following him smoothly."
   },
   {
    "id": "3-roba",
@@ -64,20 +60,16 @@
   },
   {
    "id": "5-emboscada",
-   "efecto": "impacto",
-   "foco": [
-    0.3,
-    0.5
-   ],
    "dice": [
     "clau",
     "reía victoriosa",
     "El botín ya es mío"
    ],
-   "imagen": "{clau} stepping out from behind a lemon tree blocking {tino}'s path, casually snatching the stolen sausage from his hand with a smooth motion, backyard patio, bright sun."
+   "imagen": "{clau} stepping out from behind a lemon tree blocking {tino}'s path, casually snatching the stolen sausage from his hand with a smooth motion, backyard patio, bright sun.",
+   "mueve": "From the first frame the smiling woman steps out from behind the lemon tree, takes the sausage from the young man's hand in one smooth motion and takes a big bite, laughing. He stops, stares at his empty hand and drops his jaw. Leaves move in the breeze. The camera circles slowly around them."
   },
   {
-   "id": "6-remeras",
+   "id": "6-final",
    "dice": [
     [
      "N",
@@ -85,8 +77,8 @@
      "El asado es sagrado. La remera también."
     ]
    ],
-   "imagen": "Group shot in the sunny backyard next to the smoking grill: {gaston}, {tino}, and {clau} standing side by side smiling triumphantly at the camera, all three wearing matching black customized t-shirts with {remera} printed clearly on the chest, holding drinks and tongs.",
-   "mueve": "From the first frame all three characters turn towards the camera laughing and raising their drinks together in a toast. The grill master points proudly at his chest showing off the custom print. The smoke billows softly behind them in the warm afternoon sun. A slow camera push in."
+   "imagen": "Waist up group shot in a sunny backyard next to a smoking brick grill: {gaston}, {tino} and {clau} standing side by side laughing at the camera, arms relaxed at their sides, all three wearing {remera}, warm afternoon light.",
+   "mueve": "From the first frame the three friends laugh out loud and sway together shoulder to shoulder, the bearded man nods proudly. Smoke billows softly behind them in the warm light and the leaves move in the breeze. The camera pushes in slowly and steadily."
   }
  ],
  "epigrafe": "Nadie toca la parrilla del rey del asado sin consecuencias. 🥩🔥\n\n¿Querés vestir la gloria en tu próximo asado? Pedinos la tuya 👇",

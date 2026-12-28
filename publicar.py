@@ -502,9 +502,11 @@ def subir_fotos(fotos):
     return [f"https://raw.githubusercontent.com/{repo}/{sha}/{f.name}" for f in fotos]
 
 
-def publicar(tipo, archivos, texto, prueba=False):
+def publicar(tipo, archivos, texto, prueba=False, portada=None):
     """`prueba`: reel de prueba, que primero ven quienes no siguen la cuenta; la dueña lo comparte con todos desde la app."""
     extra = {"trial_params": json.dumps({"graduation_strategy": "MANUAL"})} if prueba and tipo == "reel" else {}
+    if portada:
+        extra["cover_url"] = portada
     if tipo == "carrusel":
         hijos = [ig("POST", f"{CUENTA_IG}/media", image_url=u, is_carousel_item="true")["id"] for u in subir_fotos(archivos)]
         for h in hijos:
