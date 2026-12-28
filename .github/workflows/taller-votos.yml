@@ -1,0 +1,22 @@
+name: Taller votos
+on:
+  workflow_dispatch:
+    inputs:
+      parte:
+        description: "Número de parte publicada, o permisos"
+        required: true
+permissions:
+  contents: read
+jobs:
+  votos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - run: pip install -q requests
+      - env:
+          PARTE: ${{ inputs.parte }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: if [ "$PARTE" = permisos ]; then python taller/votos.py permisos; else python taller/votos.py leer "$PARTE"; fi
