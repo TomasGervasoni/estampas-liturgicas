@@ -1,0 +1,62 @@
+name: Corto
+on:
+  workflow_dispatch:
+    inputs:
+      nombre:
+        description: "Nombre corto, en minúsculas y sin espacios"
+        required: true
+      guion:
+        description: "El guion completo, en JSON"
+        required: true
+      hasta:
+        description: "imagenes: solo el storyboard. todo: anima y monta"
+        type: choice
+        options: [imagenes, todo]
+        default: imagenes
+permissions:
+  contents: write
+concurrency: corto
+jobs:
+  corto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/cache/restore@v5
+        with:
+          path: cine
+          key: corto-${{ inputs.nombre }}-${{ github.run_id }}
+          restore-keys: corto-${{ inputs.nombre }}-
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libcairo2 libvulkan1 && pip install -q -r requirements.txt gradio_client opencv-python-headless cairosvg rife-ncnn-vulkan-python-tntwise
+      - env:
+          NOMBRE: ${{ inputs.nombre }}
+          GUION: ${{ inputs.guion }}
+          HASTA: ${{ inputs.hasta }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          printf '%s' "$GUION" > /tmp/guion.json
+          python corto.py "$NOMBRE" --guion /tmp/guion.json --hasta "$HASTA"
+      - uses: actions/cache/save@v5 # también si algo falla: lo hecho no se vuelve a pedir
+        if: always()
+        with:
+          path: cine
+          key: corto-${{ inputs.nombre }}-${{ github.run_id }}
+      - name: Dejar el resultado en la rama cortos (se pisa en cada corrida)
+        if: always()
+        env:
+          NOMBRE: ${{ inputs.nombre }}
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir /tmp/sale && cd /tmp/sale
+          cp "$GITHUB_WORKSPACE/cine/$NOMBRE/"{final.mp4,hoja-tomas.jpg,hoja-final.jpg} . 2>/dev/null || true
+          cp /tmp/guion.json .
+          git init -q -b cortos && git add -A
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "Corto: $NOMBRE"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" cortos
