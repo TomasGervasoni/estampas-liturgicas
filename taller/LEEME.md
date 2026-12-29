@@ -41,6 +41,15 @@ Cada parte termina con dos caminos, **A y B**, y la siguiente cuenta el que gan�
 - En la parte 24, las opciones son las dos historias que pueden venir después.
 - Por esto no se adelantan partes: la de hoy se hace a la mañana, con los votos de la de ayer. En el texto va "Votá A o B en los comentarios ❤️".
 
+## Formato retención (obligatorio desde la próxima parte)
+
+Aprobado por Tomás. Se copia la técnica de un tutorial, nunca personajes ni mundo ajenos.
+- **Una palabra por vez:** poné `"palabra": true` en todo `episodio.json` nuevo. Sale una palabra grande, con borde negro, en el color de quien habla. Sin el campo, sigue el subtítulo de grupo. Si no lo ponés, no se aplica.
+- **Gancho en 2 s:** `gancho.hasta` ≤ 2 y la primera frase ya abre con lo raro.
+- **Cámara al ritmo de la voz:** un plano nuevo por frase, atado a `{"linea": n}`; lejos y muy cerca alternados.
+- Antes de guardar, `python3 filmar.py episodios/NNN hoja t1 t2 …` con 8 o 10 instantes de palabras sueltas: la palabra queda en el tercio de abajo, y en primeros planos puede rozar el mentón o el reloj del fondo. Si tapa una cara, un cartel o las opciones A y B, sacá `palabra` de esa parte: es preferible el formato anterior a un video que se caiga.
+- Medir en YouTube Studio: retención a 3 s y a 30 s, vistas por parte, clics al link. Comparar 4 partes nuevas contra las 3 anteriores.
+
 ## Por qué se queda, lo guarda y vuelve
 
 Escribí esto antes que las frases. Si falta alguno, el guion no está listo:
