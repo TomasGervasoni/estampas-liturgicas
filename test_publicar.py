@@ -110,6 +110,8 @@ def test_subtitulos():
     subs = p.subtitulos(x, 24000, "Hola, vengan. Evangelio de San Lucas.", "Hola, vengan.\n(Lc 1, 2)", .3, False)
     tiempos = [q[0] for q in subs]
     assert len(subs) == 3 and tiempos == sorted(tiempos) and tiempos[-1] < 2.8
+    uno = p.subtitulos(x, 24000, "Hola, vengan. Evangelio de San Lucas.", "Hola vengan ahora", .3, False, True)
+    assert len(uno) == 3  # una palabra por vez: un cuadro por palabra
 
 
 def test_tension():
