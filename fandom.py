@@ -11,7 +11,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 import cine
 import publicar
@@ -21,8 +21,8 @@ HISTORIAL = CARPETA / "historial.json"  # qué salió cada día, con semilla: si
 SALIDA = cine.RAIZ / "salida"
 # maqueta: remera, centro y tope de la estampa, ancho (sobre 768x1344) y desde qué altura se recorta a 4:5
 MAQUETAS = {
-    "chico-0": ("negra", 382, 290, 340, 0), "percha-1": ("negra", 388, 452, 330, 215), "chica-0": ("negra", 384, 318, 312, 40), "piso-1": ("negra", 386, 452, 345, 270),
-    "blanca-0": ("blanca", 388, 500, 335, 190), "percha-0": ("negra", 384, 462, 292, 230), "chica-blanca-0": ("blanca", 372, 350, 312, 60), "piso-0": ("negra", 388, 452, 335, 255),
+    "chico-0": ("negra", 382, 276, 372, 0), "percha-1": ("negra", 388, 436, 366, 215), "chica-0": ("negra", 384, 300, 344, 40), "piso-1": ("negra", 386, 436, 382, 270),
+    "blanca-0": ("blanca", 388, 482, 374, 190), "percha-0": ("negra", 384, 446, 322, 230), "chica-blanca-0": ("blanca", 372, 338, 340, 60), "piso-0": ("negra", 388, 436, 372, 255),
 }
 # tema: (nombre para el texto, fuente, colores del título, estilo del dibujo, hashtags, estampas [(título, dibujo)])
 TEMAS = {
@@ -121,10 +121,15 @@ def estampa(im, titulo, tema, remera):
     """El dibujo con su título, como va a imprenta: sobre negro o sobre blanco."""
     _, fuente, (claro, acento), *_ = TEMAS[tema]
     base = "black" if remera == "negra" else "white"
-    ancho, alto = 1600, 2000
+    # se recorta el aire que deja la IA alrededor del dibujo, para que la estampa ocupe el pecho
+    distinto = ImageChops.difference(im.filter(ImageFilter.GaussianBlur(4)), Image.new("RGB", im.size, base)).convert("L").point(lambda v: 255 * (v > 38))
+    x0, y0, x1, y1 = distinto.getbbox() or (0, 0, *im.size)
+    im = im.crop((max(0, x0 - 12), max(0, y0 - 12), min(im.width, x1 + 12), min(im.height, y1 + 12)))
+    ancho = 1600
+    alto = round(ancho * im.height / im.width)
     im = im.resize((ancho, alto), Image.LANCZOS)
     if remera == "blanca":
-        claro, acento = "#17131F", acento if tema not in ("metal", "brujas", "fantasia", "abismo") else "#7A1F2B"
+        claro, acento = "#17131F", "#C22F4E"
     lineas, palabras = [titulo], titulo.split()
     if len(titulo) > 11 and len(palabras) > 1:  # dos renglones lo más parejos posible
         k = min(range(1, len(palabras)), key=lambda k: abs(len(" ".join(palabras[:k])) - len(" ".join(palabras[k:]))))
@@ -132,7 +137,7 @@ def estampa(im, titulo, tema, remera):
     letras = []
     for l in lineas:
         f = ImageFont.truetype(str(cine.RAIZ / f"fuentes/{fuente}.ttf"), 100)
-        f = f.font_variant(size=min(330, int(100 * (ancho - 60) / f.getlength(l))))
+        f = f.font_variant(size=min(380, int(100 * (ancho - 60) / f.getlength(l))))
         x0, y0, x1, y1 = f.getbbox(l, stroke_width=0)
         letras.append((l, f, x0, y0, x1, y1))
     alto_titulo = sum(y1 - y0 + 46 for *_, y0, _, y1 in letras)
@@ -151,7 +156,7 @@ def imprimir(arte, maqueta):
     k = 1080 / 768
     foto = Image.open(CARPETA / f"maquetas/{maqueta}.jpg").convert("RGB")
     foto = np.asarray(foto.resize((1080, round(1344 * k)), Image.LANCZOS)).astype(np.float32)
-    alto_max = 1.32 * ancho * k
+    alto_max = 1.42 * ancho * k
     escala = min(ancho * k / arte.width, alto_max / arte.height)
     a = np.asarray(arte.resize((round(arte.width * escala), round(arte.height * escala)), Image.LANCZOS)).astype(np.float32)
     y, x = round(tope * k), round(cx * k - a.shape[1] / 2)

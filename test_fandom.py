@@ -5,7 +5,7 @@ import fandom
 
 def test_estampas_entran_en_todas_las_maquetas():
     for m, (remera, *_) in fandom.MAQUETAS.items():
-        arte = fandom.estampa(Image.new("RGB", (896, 1120), "gray"), "EXTINTO PERO CON ONDA", "dinos", remera)
+        arte = fandom.estampa(Image.effect_noise((896, 1120), 90).convert("RGB"), "EXTINTO PERO CON ONDA", "dinos", remera)
         assert fandom.imprimir(arte, m).size == (1080, 1350)
 
 
