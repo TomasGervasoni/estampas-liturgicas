@@ -1,5 +1,7 @@
 name: Fandom
 on:
+  schedule: # un carrusel por día; varias pasadas porque GitHub se saltea algunas
+    - cron: "8 15,17,19,21 * * *"
   workflow_dispatch:
     inputs:
       opciones:
@@ -28,7 +30,16 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: python fandom.py $OPCIONES
+          PROGRAMADO: ${{ github.event_name == 'schedule' && vars.PUBLICAR != 'false' }}
+        run: python fandom.py $OPCIONES $([ "$PROGRAMADO" = true ] && echo --publicar)
+      - name: Guardar las estampas para imprimir
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls salida/estampa-*.jpg >/dev/null 2>&1 || exit 0
+          gh release view estampas-fandom >/dev/null 2>&1 || gh release create estampas-fandom --title "Estampas fandom para imprimir" --notes "Una por cada remera del carrusel diario, con fecha, tema y número."
+          gh release upload estampas-fandom salida/estampa-*.jpg --clobber
       - name: Guardar
         if: always()
         run: |

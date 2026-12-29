@@ -125,8 +125,8 @@ def estampas(g):
     return [estampa.png(c, arriba, abajo, k % 4) for c, k in ((cinta, color), (g["otras"][0], color + 3), (g["otras"][1], color + 2))]
 
 
-def pedir_imagen(texto, refs, semilla):
-    archivos = {"prompt": (None, texto), "width": (None, "768"), "height": (None, "1344"), "seed": (None, str(semilla))}
+def pedir_imagen(texto, refs, semilla, ancho=768, alto=1344):
+    archivos = {"prompt": (None, texto), "width": (None, str(ancho)), "height": (None, str(alto)), "seed": (None, str(semilla))}
     for i, im in enumerate(refs):
         im = im.convert("RGB")
         im.thumbnail((511, 511))
