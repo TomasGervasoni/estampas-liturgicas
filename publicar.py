@@ -210,12 +210,12 @@ def rotulo(nombre):
     return animacion.superficie(im.resize((ancho, 84), Image.LANCZOS))
 
 
-def subtitulos(x, hz, hablado, mostrado, espera, arriba):
+def subtitulos(x, hz, hablado, mostrado, espera, arriba, palabra=False):
     """[(segundo, dibujo, y)]: de a pocas palabras, con la que se está diciendo en color. El tiempo de cada palabra sale de la parte del audio con voz."""
     frase, _, cita = mostrado.partition("\n")
     grupos, pos = [[]], 0
     for p in frase.split():
-        if grupos[-1] and (len(grupos[-1]) == 4 or len(" ".join(q for q, _ in grupos[-1])) + len(p) > 19 or grupos[-1][-1][0][-1] in ".,:;!?…»"):
+        if grupos[-1] and (len(grupos[-1]) == (1 if palabra else 4) or len(" ".join(q for q, _ in grupos[-1])) + len(p) > 19 or grupos[-1][-1][0][-1] in ".,:;!?…»"):
             grupos.append([])
         grupos[-1].append((p, pos))
         pos += len(p) + 1
@@ -223,7 +223,7 @@ def subtitulos(x, hz, hablado, mostrado, espera, arriba):
     e = np.sqrt((x[:len(x) // k * k].reshape(-1, k) ** 2).mean(1))
     voz = np.cumsum(e > .06 * e.max())
     def cuando(c): return espera + np.searchsorted(voz, voz[-1] * c / (len(hablado) + 1)) / 100
-    tam = 104 if arriba else 88
+    tam = 150 if palabra else 104 if arriba else 88
     f = ImageFont.truetype(str(RAIZ / "fuentes/Figtree.ttf"), tam)
     f.set_variation_by_axes([800])
     def dibujar(palabras, activa):

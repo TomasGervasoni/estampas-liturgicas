@@ -527,7 +527,7 @@ def armar(nombre):
                 cuadros = calcar(cuadros, estampas(g)[0]) if "{remera}" in t["imagen"] else map(llenar, cuadros)
             else:
                 cuadros = cuadros_imagen(carpeta / f"{t['id']}.jpg", t, seg, g["estilo"], carpeta / f"{t['con']}.jpg" if t.get("con") else None)
-            letras = [(s, [(q, de_cairo(sup), y) for q, sup, y in publicar.subtitulos(x, hz, frase, frase, s, False)], s + len(x) / hz + .15) for s, frase, x, hz in dentro if t["id"] != "placa"]
+            letras = [(s, [(q, de_cairo(sup), y) for q, sup, y in publicar.subtitulos(x, hz, frase, frase, s, False, g.get("palabra", False))], s + len(x) / hz + .15) for s, frase, x, hz in dentro if t["id"] != "placa"]
             for i, c in enumerate(cuadros):
                 seg_t = i / FPS
                 ultimo = c
