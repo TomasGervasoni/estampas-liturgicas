@@ -1,0 +1,56 @@
+[
+ {
+  "fecha": "2026-12-29",
+  "tema": "gatos",
+  "estampas": [
+   {
+    "titulo": "MICHI SUPREMO",
+    "dibujo": "a majestic fluffy orange cat wearing a royal cape and crown",
+    "semilla": 7,
+    "maqueta": "chico-0"
+   },
+   {
+    "titulo": "SIETE VIDAS",
+    "dibujo": "a black cat riding a skateboard through flames",
+    "semilla": 17,
+    "maqueta": "percha-1"
+   },
+   {
+    "titulo": "GATO DE GUERRA",
+    "dibujo": "a grey tabby cat in samurai armor holding a katana",
+    "semilla": 27,
+    "maqueta": "chica-0"
+   },
+   {
+    "titulo": "NO FUI YO",
+    "dibujo": "a guilty white cat next to a broken flower vase with dramatic lightning",
+    "semilla": 37,
+    "maqueta": "piso-1"
+   },
+   {
+    "titulo": "ASTROMICHI",
+    "dibujo": "a siamese cat astronaut floating in a galaxy with a fish shaped planet",
+    "semilla": 47,
+    "maqueta": "blanca-0"
+   },
+   {
+    "titulo": "DJ BIGOTES",
+    "dibujo": "a cat with big headphones scratching vinyl records, laser lights",
+    "semilla": 57,
+    "maqueta": "percha-0"
+   },
+   {
+    "titulo": "LA MAFIA DEL SOFÁ",
+    "dibujo": "three cats in pinstripe suits sitting on a leather armchair",
+    "semilla": 67,
+    "maqueta": "chica-blanca-0"
+   },
+   {
+    "titulo": "BRUJICHI",
+    "dibujo": "a black kitten in a witch hat stirring a bubbling cauldron",
+    "semilla": 77,
+    "maqueta": "piso-0"
+   }
+  ]
+ }
+]
