@@ -24,6 +24,7 @@ def maquetas():
         for i in range(2):
             destino = cine.RAIZ / f"fandom/maquetas/{nombre}-{i}.jpg"
             if not destino.exists():
+                destino.parent.mkdir(parents=True, exist_ok=True)
                 cine.pedir_imagen(texto, [], 11 + i).save(destino, quality=94)
 
 
