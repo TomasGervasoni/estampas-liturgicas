@@ -52,5 +52,59 @@
     "maqueta": "piso-0"
    }
   ]
+ },
+ {
+  "fecha": "2026-12-30",
+  "tema": "perros",
+  "estampas": [
+   {
+    "titulo": "EL DUEÑO DE CASA",
+    "dibujo": "a proud caramel mixed breed dog sitting on a royal throne with a golden crown",
+    "semilla": 107,
+    "maqueta": "chico-0"
+   },
+   {
+    "titulo": "CUSTODIO DEL ASADO",
+    "dibujo": "a mixed breed dog with sunglasses and a chef apron standing upright, holding a string of sausages and barbecue tongs, no grill, no fire",
+    "semilla": 117,
+    "maqueta": "percha-1"
+   },
+   {
+    "titulo": "SALCHICHA TURBO",
+    "dibujo": "a dachshund with goggles riding a rocket through flames",
+    "semilla": 127,
+    "maqueta": "chica-0"
+   },
+   {
+    "titulo": "PERRO DE LA CUADRA",
+    "dibujo": "a tough scruffy street dog with a red bandana, city street lamp behind",
+    "semilla": 137,
+    "maqueta": "piso-1"
+   },
+   {
+    "titulo": "CANICHE PESADO",
+    "dibujo": "a white poodle in a leather jacket with chains, lightning",
+    "semilla": 147,
+    "maqueta": "blanca-0"
+   },
+   {
+    "titulo": "NADIE ME DIJO NADA",
+    "dibujo": "a guilty golden retriever surrounded by a destroyed sofa and flying feathers",
+    "semilla": 157,
+    "maqueta": "percha-0"
+   },
+   {
+    "titulo": "BAÑO NO",
+    "dibujo": "a dramatic wet pug escaping from a bathtub full of foam",
+    "semilla": 167,
+    "maqueta": "chica-blanca-0"
+   },
+   {
+    "titulo": "GALGO SUPERSÓNICO",
+    "dibujo": "a greyhound running at full speed with glowing light trails",
+    "semilla": 177,
+    "maqueta": "piso-0"
+   }
+  ]
  }
 ]
