@@ -141,7 +141,8 @@ def persona(g, x, y, s, p, pose, cara, t, giro=0.):
     c.translate(0, -655); c.rotate(.035 * math.sin(t * 2.3 + p["fase"]) + {"triste": .1, "risa": -.08}.get(cara, 0))
     g.tubo([(0, 6), (0, -30)], p["piel"], 50)
     pelo = p["color_pelo"]
-    if p["pelo"] == "largo": g.caja(-112, -236, 224, 270, 80); g.forma(pelo)
+    if p["pelo"] == "largo":
+        for x in (-122, 60): g.caja(x, -190, 62, 226, 30); g.forma(pelo)  # dos mechones a los costados, sin tapar cuello ni mentón
     if p["pelo"] == "rodete": g.circulo(0, -262, 48); g.forma(pelo)
     for lado in (-1, 1): g.circulo(lado * 94, -112, 20); g.forma(p["piel"])
     g.caja(-94, -216, 188, 204, 78); g.forma(p["piel"])
