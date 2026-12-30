@@ -1,0 +1,1 @@
+- 4. Caro estampó otra remera (ganó A con 0 votos por empate). Nico habla desde las 8:15 del taller del pasado; el abuelo está atrás suyo señalando el reloj. Pregunta abierta: ¿De qué año es el taller donde quedó Nico? (se contesta en la parte 5). Emociones: Angustia y Miedo.

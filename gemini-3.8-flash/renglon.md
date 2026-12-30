@@ -1,0 +1,1 @@
+4. Por regla (empate 0 a 0) Caro estampa para traer a Nico. La máquina se abre sola y estampa '14 OCT 2004'. Nico avisa desde la otra noche que una figura con sombrero lo acecha. Pista escondida: el hombre del sombrero en las sombras detrás de Nico. Votación: A estampa la fecha de hoy, B Nico enfrenta a la sombra. Emociones: suspenso y alivio y golpe.
