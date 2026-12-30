@@ -63,7 +63,7 @@ No hace falta página de Facebook ni revisión de Meta, y el token no vence.
 
 ## Fandom
 
-`fandom.py`: un carrusel por día con 8 remeras de un fandom distinto (13 temas que rotan; al repetir tema, Gemini propone estampas nuevas). Los dibujos son originales: nada de personajes, bandas ni marcas reales. Los temas y las estampas se editan en `TEMAS`.
+`fandom.py`: un carrusel por día con 8 remeras de un fandom distinto (12 temas que rotan y perros una vez por semana; al repetir tema, Gemini propone estampas nuevas). Los dibujos son originales: nada de personajes, bandas ni marcas reales. Los temas y las estampas se editan en `TEMAS`.
 Las estampas de cada día quedan para imprimir en **Releases → estampas-fandom** (`estampa-fecha-tema-número`). `fandom/hoja.jpg` muestra el último carrusel.
 A mano: `Actions → Fandom → Run workflow`, con opciones como `--tema gatos --publicar`. Se pausa con la variable `PUBLICAR` en `false`.
 

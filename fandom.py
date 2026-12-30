@@ -7,7 +7,7 @@ import argparse
 import csv
 import json
 import random
-from datetime import datetime
+from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 import numpy as np
@@ -180,6 +180,14 @@ def imprimir(arte, maqueta):
     return Image.fromarray(foto[arriba:arriba + 1350].clip(0, 255).astype(np.uint8))
 
 
+def elegir(historial, hoy):
+    """Los perros van una vez por semana, porque en la zona hay muchos; el resto de los días, el tema que hace más que no sale."""
+    ultima = {d["tema"]: d["fecha"] for d in historial}
+    if (date.fromisoformat(hoy) - date.fromisoformat(ultima.get("perros", "2000-01-01"))).days >= 7:
+        return "perros"
+    return min((t for t in TEMAS if t != "perros"), key=lambda t: ultima.get(t, ""))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tema", choices=TEMAS)
@@ -191,7 +199,7 @@ def main():
         print("El de hoy ya salió.")
         return
     historial = json.loads(HISTORIAL.read_text(encoding="utf-8")) if HISTORIAL.exists() else []
-    tema = a.tema or min(TEMAS, key=lambda t: max((i for i, d in enumerate(historial) if d["tema"] == t), default=-1))  # el que hace más que no sale
+    tema = a.tema or elegir(historial, hoy)
     print("tema", tema, flush=True)
     semilla = 100 * len(historial) + 7
     listas = []
