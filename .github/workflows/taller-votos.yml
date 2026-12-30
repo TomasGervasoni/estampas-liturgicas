@@ -3,20 +3,26 @@ on:
   workflow_dispatch:
     inputs:
       parte:
-        description: "Número de parte publicada, o permisos"
+        description: "Prueba"
         required: true
 permissions:
-  contents: read
+  contents: write
 jobs:
-  votos:
+  prueba:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
-        with:
-          ref: main
       - run: pip install -q requests
       - env:
-          PARTE: ${{ inputs.parte }}
-          IG_TOKEN: ${{ secrets.IG_TOKEN }}
-        run: if [ "$PARTE" = permisos ]; then python taller/votos.py permisos; else python taller/votos.py leer "$PARTE"; fi
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/sale
+          for m in gemini-3.8-flash gemini-3.5-flash-lite; do
+            python taller/guion.py 004 "A 0, B 0: empate, nadie votó, va la A por regla. No digas que el público eligió." "" $m 2>&1 | tee /tmp/sale/$m.log || true
+            [ -d taller/episodios/004 ] && mv taller/episodios/004 /tmp/sale/$m || true
+          done
+          cd /tmp/sale && git init -q -b claude/gemini-salida && git add -A
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "Prueba de guion con Gemini"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" claude/gemini-salida
