@@ -104,7 +104,7 @@ Fijas durante toda la historia. En El Taller: `caro` Aoede, `nico` Puck, `hombre
 
 - `numero`, `gancho` {arriba, abajo, hasta}, `pregunta` (va en la placa final), `cola` (segundos entre la última frase y la placa).
 - `gemini` (los dos personajes y su voz), `direccion`, `elenco` y `cortes`: [personaje, matiz, frase] y `pausa`, los segundos antes. Lo demás de `cortes` y `tomas` se copia igual: lo pide el grabador.
-- `telefono`: quiénes suenan por teléfono. `etiquetas`: cartelito para quien habla sin verse.
+- `telefono`: quiénes suenan por teléfono. `etiquetas`: cartelito para quien habla sin verse. Las dos aceptan también el número de frase, si el mismo personaje habla de las dos formas.
 - Los momentos son segundos o `{"linea": n, "palabra": k, "fin": true, "mas": s}`.
 - `lluvia` y `tension`: curvas de [momento, nivel]. `sonidos`: trueno, pasos, persiana, vapor, pitido, latidos, portazo, golpe, bisagra, cuerdas, tictac, apagon, tela, susto, timbre.
 
@@ -112,7 +112,7 @@ Cada plano: `desde`, `set` (`calle` o `taller`), `camara`, `luz`, `actores`, `pl
 
 - Metros. En el taller, z va de 0 (persiana) a -8 (fondo). Mesa y plancha en z -4.1, altura 0.9. Reloj en la pared del fondo. En la calle, z de 0 (persiana) a 6; ahí `luz` usa `neon`, `farol`, `relleno`.
 - `giro` 0 mira a la calle y 180 a la plancha. Los ojos de Caro están a 1.60 y los del hombre a 1.75. Un primer plano sale bien a 1.2 m con `fov` de 25 a 34, dejando aire arriba del sombrero.
-- Actores: `miedo`, `ceja`, `enojo`, `parpado`, `ox`, `oy` (mirada), `hx`, `hy` (cabeza), `inc`, `paso` (camina), `tel`, `mano`, `codo`, `manod`, `codod`.
+- Actores: `miedo`, `ceja`, `enojo`, `parpado`, `ox`, `oy` (mirada), `hx`, `hy` (cabeza), `inc`, `paso` (camina), `tel`, `mano`, `codo`, `manod`, `codod`, `mudo` (no mueve la boca aunque suene su voz).
 - `luz`: `puerta`, `contra`, `amb`, `cara` con `pos` y `color`. Más de 1.4 en `cara` quema la piel. Si la plancha tapa la cámara, `plancha: {"ver": false}`.
 - `plancha`: `abre`, `remera`, `frente`, `espalda`, `vuelta`, `cartel`, `humo`, `luz`. Diseño: `{"tipo": "texto", "lineas": [...]}` o una función nueva en `DISENOS`, en `escena.js`.
 

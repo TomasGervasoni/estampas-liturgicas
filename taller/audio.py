@@ -34,8 +34,8 @@ def timbre(s, h, g): [pon((sen(980, .4, 5)+sen(1240, .4, 5))*(np.sin(2*np.pi*20*
 for e in E.get("sonidos", []): s = ref(e["en"]); globals()[e["tipo"]](s, ref(e["hasta"]) if "hasta" in e else s+1, e.get("vol", 1))
 q = tt(1.9); pon(np.tanh(3*np.sin(2*np.pi*(33*q+6*(1-np.exp(-q*20)))))*np.exp(-q*2.2), CARTEL, .75)
 voz, baja = np.zeros(M), np.ones(M)
-for l in V:
+for n, l in enumerate(V):
     x = l["x"].astype(float)
-    if l["q"] in E.get("telefono", []): x = .45*x+.75*fil(x, 320, 3600)  # del otro lado del teléfono, sin deformar la voz
+    if {l["q"], n} & set(E.get("telefono", [])): x = .45*x+.75*fil(x, 320, 3600)  # del otro lado del teléfono, sin deformar la voz
     x *= .15/np.sqrt(np.mean(x[np.abs(x) > .015]**2)); i = int(l["t"]*HZ); voz[i:i+len(x)] += x*1.15; baja[int((l["t"]-.05)*HZ):int(l["f"]*HZ)] = .62
 m = (amb*np.convolve(baja, np.ones(4000)/4000, "same")+fx*.62+voz)[:int(DUR*HZ)]; m[-int(.4*HZ):] *= np.linspace(1, 0, int(.4*HZ)); sf.write(f"{C}/mezcla.wav", np.tanh(m*1.1)[:, None].repeat(2, 1), HZ)
