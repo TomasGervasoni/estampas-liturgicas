@@ -57,7 +57,7 @@ TEMAS = {
         ("ASTROMICHI", "a siamese cat astronaut floating in a galaxy with a fish shaped planet"), ("DJ BIGOTES", "a cat with big headphones scratching vinyl records, laser lights"),
         ("LA MAFIA DEL SOFÁ", "three cats in pinstripe suits sitting on a leather armchair"), ("BRUJICHI", "a black kitten in a witch hat stirring a bubbling cauldron")]),
     "perros": ("perros con actitud", "Bangers-Regular", ("#FFB347", "#FFF4DC"), "funny vintage bootleg rap tee illustration, detailed airbrush realistic dogs, glow and lightning", "#PerrosDeInstagram #DogLover #Perrunos", [
-        ("EL DUEÑO DE CASA", "a proud caramel mixed breed dog sitting on a royal throne with a golden crown"), ("CUSTODIO DEL ASADO", "a mixed breed dog with sunglasses guarding a smoking barbecue grill"),
+        ("EL DUEÑO DE CASA", "a proud caramel mixed breed dog sitting on a royal throne with a golden crown"), ("CUSTODIO DEL ASADO", "a mixed breed dog with sunglasses and a chef apron standing upright, holding a string of sausages and barbecue tongs, no grill, no fire"),
         ("SALCHICHA TURBO", "a dachshund with goggles riding a rocket through flames"), ("PERRO DE LA CUADRA", "a tough scruffy street dog with a red bandana, city street lamp behind"),
         ("CANICHE PESADO", "a white poodle in a leather jacket with chains, lightning"), ("NADIE ME DIJO NADA", "a guilty golden retriever surrounded by a destroyed sofa and flying feathers"),
         ("BAÑO NO", "a dramatic wet pug escaping from a bathtub full of foam"), ("GALGO SUPERSÓNICO", "a greyhound running at full speed with glowing light trails")]),
