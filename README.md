@@ -7,7 +7,7 @@ Cada campaña empieza 25 días antes de su fecha (`ANTICIPO` en `publicar.py`) y
 - **Año litúrgico:** Adviento, Navidad, Bautismo del Señor, Cuaresma, Pascua, Pentecostés.
 - **Fechas especiales:** Año Nuevo, Carnaval, vuelta al cole, set de jardín, Trabajador, 25 de Mayo, Corpus Christi, Padre, 9 de Julio, Amigo, San Cayetano, Niñez, Maestro, Primavera, Luján, Madre, Tradición, Inmaculada, Egresados.
 
-- **Cine** (`cine.py`): un reel por día con look de película o anime, todo con video hecho por IA. Reemplaza al personalizado diario.
+- **Cine** (`cine.py`): reels con look de película o anime, todo con video hecho por IA. A pedido.
 
 Las campañas salen desde las 18:17. GitHub intenta cada hora y publica lo que falte del día. Hay como mucho una por día y al menos 3 días entre dos de la misma campaña. En Semana Santa solo sale Cuaresma, y el Viernes y Sábado Santo no se publica.
 Plan completo: `python publicar.py --calendario`.
@@ -51,7 +51,7 @@ No hace falta página de Facebook ni revisión de Meta, y el token no vence.
 
 ## Cine
 
-`Actions → Cine → Run workflow`. Con **nombre** e **idea** hace un reel de esa idea; vacío, sigue con el que toca. Solo, corre cuatro veces por día.
+`Actions → Cine → Run workflow`. Con **nombre** e **idea** hace un reel de esa idea; vacío, sigue con el que toca. No tiene horario: sale solo cuando se lo pide.
 
 1. **Idea y guion:** Gemini (o Llama en Cloudflare) escribe `guiones/<nombre>.json`, mirando Google Trends de Argentina y sin repetir los anteriores.
 2. **Imágenes:** FLUX.2 klein en Cloudflare. Ficha de cada personaje, dos opciones por toma, y Gemini elige la mejor.
@@ -66,6 +66,11 @@ No hace falta página de Facebook ni revisión de Meta, y el token no vence.
 `fandom.py`: un carrusel por día con 8 remeras de un fandom distinto (12 temas que rotan; al repetir tema, Gemini propone estampas nuevas). Los dibujos son originales: nada de personajes, bandas ni marcas reales. Los temas y las estampas se editan en `TEMAS`.
 Las estampas de cada día quedan para imprimir en **Releases → estampas-fandom** (`estampa-fecha-tema-número`). `fandom/hoja.jpg` muestra el último carrusel.
 A mano: `Actions → Fandom → Run workflow`, con opciones como `--tema gatos --publicar`. Se pausa con la variable `PUBLICAR` en `false`.
+
+## Amigo
+
+`amigo.py`: reel diario "ese amigo que…", dibujado por código, con la remera del último carrusel fandom como sorpresa a mitad del video. Nueve frases, un plano por frase: gancho, tres exageraciones, la cargada, la remera, el giro, el remate y "etiquetalo".
+Los guiones están en `GUIONES`, uno por tema; cuando un tema se repite, Gemini escribe otro. `fandom/amigo.jpg` muestra el último. A mano: `Actions → Amigo → Run workflow` con `--publicar`.
 
 ## Qué se edita
 

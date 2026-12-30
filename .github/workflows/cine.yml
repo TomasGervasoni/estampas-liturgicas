@@ -1,7 +1,6 @@
 name: Cine
 on:
-  schedule: # avanza con el reel en curso y publica uno por día; varias pasadas porque GitHub se saltea algunas y el cupo de video se renueva cada 24 h
-    - cron: "41 14,17,20,23 * * *"
+  # sin horario desde el 30/12: rendía menos que los otros reels (unas 140 vistas contra 190 a 290). Para que vuelva a salir solo: schedule con cron "41 14,17,20,23 * * *"
   workflow_dispatch:
     inputs:
       nombre:
