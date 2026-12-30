@@ -247,6 +247,14 @@ def videos(g, carpeta):
         print(f"::warning::Quedan tomas sin video: {str(e)[:300]}")
 
 
+def apurar(archivo, x, hz, frase, letras=14):
+    """Acelera la frase hasta `letras` por segundo, como mucho un 25%."""
+    ritmo = min(1.25, letras * len(x) / hz / len(frase))
+    if ritmo > 1.03:
+        x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", archivo, "-af", f"atempo={ritmo:.3f}", "-f", "f32le", "-ac", "1", "-ar", str(hz), "-"], capture_output=True, check=True).stdout, np.float32)
+    return np.asarray(x, np.float32)
+
+
 def voces(g):
     """[(id de toma, frase, muestras, hz)] en orden; las frases lentas se aceleran un poco."""
     import publicar
@@ -257,11 +265,7 @@ def voces(g):
     audio = publicar.locutar([((NARRADORA[0] if q == "N" else quien[q], matiz), frase) for _, q, matiz, frase in filas])
     salida = []
     for (donde, _, _, frase), (archivo, x, hz) in zip(filas, audio):
-        ritmo = min(1.25, 14 * len(x) / hz / len(frase))
-        if ritmo > 1.03:
-            crudo = subprocess.run(["ffmpeg", "-v", "error", "-i", archivo, "-af", f"atempo={ritmo:.3f}", "-f", "f32le", "-ac", "1", "-ar", str(hz), "-"], capture_output=True, check=True).stdout
-            x = np.frombuffer(crudo, np.float32)
-        salida.append((donde, frase, np.asarray(x, np.float32), hz))
+        salida.append((donde, frase, apurar(archivo, x, hz, frase), hz))
     return salida
 
 
@@ -491,10 +495,28 @@ def efectos_sonoros(marcas, total, hz=48000):
     return m
 
 
+def mezclar(tmp, musica, golpe, marcas, voces, reloj, destino):
+    """Une tmp/mudo.mp4 con la música (su golpe cae en el segundo `golpe`), los efectos y las voces [(segundo, muestras, hz)]."""
+    import soundfile
+    soundfile.write(tmp / "fx.wav", np.clip(efectos_sonoros(marcas, reloj) * .5, -1, 1)[:, None].repeat(2, 1), 48000)
+    pista = np.zeros(int((reloj + 1) * 48000), np.float32)
+    for s, x, hz in voces:
+        y = np.interp(np.arange(0, len(x), hz / 48000), np.arange(len(x)), x)
+        y *= .16 / max(1e-6, np.sqrt(np.mean(y[np.abs(y) > .02] ** 2)))  # todas las voces al mismo volumen
+        i = int(s * 48000)
+        pista[i:i + len(y)] += y[:len(pista) - i]
+    soundfile.write(tmp / "voz.wav", np.tanh(pista)[:, None].repeat(2, 1), 48000)
+    archivo = next((RAIZ / "musica/cine").glob(f"{musica}_*"))
+    corre = float(archivo.stem.split("_")[1]) - golpe
+    entrada = f"atrim=start={corre:.3f},asetpts=PTS-STARTPTS" if corre >= 0 else f"adelay={int(-corre * 1000)}:all=1"
+    filtros = (f"[1:a]{entrada},apad,volume=.55,afade=t=in:d=0.15,afade=t=out:st={reloj - 1.2:.2f}:d=1.2[m];[2:a]asplit[v][k];[m][k]sidechaincompress=threshold=.03:ratio=5:attack=8:release=260[mm];"
+               "[mm][v][3:a]amix=inputs=3:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo[a]")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", tmp / "mudo.mp4", "-i", archivo, "-i", tmp / "voz.wav", "-i", tmp / "fx.wav", "-filter_complex", filtros, "-map", "0:v", "-map", "[a]", "-t", f"{reloj:.3f}",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", destino], check=True)
+
+
 def armar(nombre):
     import cv2
-    import soundfile
-
     import publicar
     g, carpeta = leer(nombre), RAIZ / f"cine/{nombre}"
     por_toma = {}
@@ -551,22 +573,7 @@ def armar(nombre):
         # sonido: música con el golpe en su toma, voces adelante y efectos
         marcas = [(a, "impacto") for t, a, _, _ in linea if t.get("efecto") == "impacto" or t["id"] == g["golpe"]]
         marcas += [(a + .1, "latido") for t, a, _, _ in linea if t.get("efecto") in ("ojos", "contra")] + [(a, "barrido") for t, a, _, _ in linea[1:] if t.get("mueve") or t["id"] == "placa"]
-        soundfile.write(tmp / "fx.wav", np.clip(efectos_sonoros(marcas, reloj) * .5, -1, 1)[:, None].repeat(2, 1), 48000)
-        pista = np.zeros(int((reloj + 1) * 48000), np.float32)
-        for _, a, _, dentro in linea:
-            for s, _, x, hz in dentro:
-                y = np.interp(np.arange(0, len(x), hz / 48000), np.arange(len(x)), x)
-                y *= .16 / max(1e-6, np.sqrt(np.mean(y[np.abs(y) > .02] ** 2)))  # todas las voces al mismo volumen
-                i = int((a + s) * 48000)
-                pista[i:i + len(y)] += y[:len(pista) - i]
-        soundfile.write(tmp / "voz.wav", np.tanh(pista)[:, None].repeat(2, 1), 48000)
-        musica = next((RAIZ / "musica/cine").glob(f"{g['musica']}_*"))
-        corre = float(musica.stem.split("_")[1]) - next(a for t, a, _, _ in linea if t["id"] == g["golpe"])
-        entrada = f"atrim=start={corre:.3f},asetpts=PTS-STARTPTS" if corre >= 0 else f"adelay={int(-corre * 1000)}:all=1"
-        filtros = (f"[1:a]{entrada},apad,volume=.55,afade=t=in:d=0.15,afade=t=out:st={reloj - 1.2:.2f}:d=1.2[m];[2:a]asplit[v][k];[m][k]sidechaincompress=threshold=.03:ratio=5:attack=8:release=260[mm];"
-                   "[mm][v][3:a]amix=inputs=3:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo[a]")
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", tmp / "mudo.mp4", "-i", musica, "-i", tmp / "voz.wav", "-i", tmp / "fx.wav", "-filter_complex", filtros, "-map", "0:v", "-map", "[a]", "-t", f"{reloj:.3f}",
-                        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", carpeta / "final.mp4"], check=True)
+        mezclar(tmp, g["musica"], next(a for t, a, _, _ in linea if t["id"] == g["golpe"]), marcas, [(a + s, x, hz) for _, a, _, dentro in linea for s, _, x, hz in dentro], reloj, carpeta / "final.mp4")
     print(f"{nombre}: {reloj:.1f} s", flush=True)
 
 
