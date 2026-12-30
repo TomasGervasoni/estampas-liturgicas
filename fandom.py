@@ -56,6 +56,11 @@ TEMAS = {
         ("GATO DE GUERRA", "a grey tabby cat in samurai armor holding a katana"), ("NO FUI YO", "a guilty white cat next to a broken flower vase with dramatic lightning"),
         ("ASTROMICHI", "a siamese cat astronaut floating in a galaxy with a fish shaped planet"), ("DJ BIGOTES", "a cat with big headphones scratching vinyl records, laser lights"),
         ("LA MAFIA DEL SOFÁ", "three cats in pinstripe suits sitting on a leather armchair"), ("BRUJICHI", "a black kitten in a witch hat stirring a bubbling cauldron")]),
+    "perros": ("perros con actitud", "Bangers-Regular", ("#FFB347", "#FFF4DC"), "funny vintage bootleg rap tee illustration, detailed airbrush realistic dogs, glow and lightning", "#PerrosDeInstagram #DogLover #Perrunos", [
+        ("EL DUEÑO DE CASA", "a proud caramel mixed breed dog sitting on a royal throne with a golden crown"), ("CUSTODIO DEL ASADO", "a mixed breed dog with sunglasses guarding a smoking barbecue grill"),
+        ("SALCHICHA TURBO", "a dachshund with goggles riding a rocket through flames"), ("PERRO DE LA CUADRA", "a tough scruffy street dog with a red bandana, city street lamp behind"),
+        ("CANICHE PESADO", "a white poodle in a leather jacket with chains, lightning"), ("NADIE ME DIJO NADA", "a guilty golden retriever surrounded by a destroyed sofa and flying feathers"),
+        ("BAÑO NO", "a dramatic wet pug escaping from a bathtub full of foam"), ("GALGO SUPERSÓNICO", "a greyhound running at full speed with glowing light trails")]),
     "brujas": ("brujas y tarot", "UncialAntiqua-Regular", ("#E9C46A", "#F4E9CD"), "mystical tarot card engraving, fine gold line art with muted purple and teal, ornate frame", "#Brujas #Tarot #Astrologia", [
         ("LA LUNA", "a woman with moon phases for a crown and two wolves at her feet"), ("EL SOL", "a sun with a serene face over a field of sunflowers and a sleeping lion"),
         ("LA BRUJA", "a witch hand holding a crystal ball with a tiny storm inside"), ("EL GATO", "a black cat with a third eye sitting among candles and herbs"),
