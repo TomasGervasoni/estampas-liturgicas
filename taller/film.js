@@ -20,7 +20,7 @@ function pose(n, o, k, tt, u) {
   c.cabeza.rotation.set(v(o.hx, k) - e * .05, v(o.hy, k) + .03 * Math.sin(tt * .9 + fase), .05 + .02 * Math.sin(tt * 1.2 + fase)); c.boca.scale.set(1 - e * .25 - miedo * .1, .13 + e * .95 + miedo * .35, .4); c.labio.visible = e < .12 && miedo < .2;
   const ci = (tt + .4 + fase) % 2.9 < .11 && miedo < .5 ? .08 : 1, ox = v(o.ox, k), oy = v(o.oy, k); c.ojos.forEach(x => { x.scale.set(1 + miedo * .22, ci * (1 + miedo * .38) * v(o.parpado, k, 1), 1); x.p.position.x = ox * .008; x.p.position.y = oy * .008; x.p.scale.setScalar(1 - miedo * .3); x.brillo.position.x = .006 + ox * .008; });
   c.cejas.forEach((x, i) => { const s = i ? 1 : -1; x.position.y = .182 + ceja * .014 + miedo * .02; x.rotation.z = -s * (.08 + miedo * .38 + ceja * .1) + s * v(o.enojo, k) * .45; });
-  c.tel.visible = !!o.tel; if (o.tel) { c.bd.quaternion.copy(BQ); c.bd.f.quaternion.copy(FQ); } else { c.bd.rotation.set(v(o.manod, k), 0, .1); c.bd.f.rotation.set(-.15 - v(o.codod, k), 0, 0); }
+  c.tel.visible = !!o.tel; if (o.tel && o.tel !== 'mano') { c.bd.quaternion.copy(BQ); c.bd.f.quaternion.copy(FQ); } else { c.bd.rotation.set(v(o.manod, k), 0, .1); c.bd.f.rotation.set(-.15 - v(o.codod, k), 0, 0); }
   c.bi.rotation.set(v(o.mano, k), 0, -.1); c.bi.f.rotation.set(-.15 - v(o.codo, k), 0, 0);
   const pa = o.paso ? u * o.paso : undefined; c.piernas.forEach((x, i) => { const s = pa === undefined ? 0 : Math.sin(pa * 7 + i * Math.PI); x.rotation.x = s * .42; x.q.rotation.x = Math.max(0, -s) * .6; }); if (pa !== undefined) c.torso.position.y += Math.abs(Math.sin(pa * 7)) * .018;
 }
