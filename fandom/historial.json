@@ -106,5 +106,59 @@
     "maqueta": "piso-0"
    }
   ]
+ },
+ {
+  "fecha": "2026-12-31",
+  "tema": "terror",
+  "estampas": [
+   {
+    "titulo": "NO ABRAS",
+    "dibujo": "a rotten zombie hand bursting out of a grave holding a bunch of wilted roses",
+    "semilla": 207,
+    "maqueta": "chico-0"
+   },
+   {
+    "titulo": "REBOBINAR O MORIR",
+    "dibujo": "a possessed VHS cassette with sharp teeth and tape tentacles",
+    "semilla": 217,
+    "maqueta": "percha-1"
+   },
+   {
+    "titulo": "ÚLTIMA FUNCIÓN",
+    "dibujo": "a skeleton couple eating popcorn in old cinema seats",
+    "semilla": 227,
+    "maqueta": "chica-0"
+   },
+   {
+    "titulo": "ALGO RESPIRA",
+    "dibujo": "a crooked haunted house with a giant glowing eye in the window under a full moon",
+    "semilla": 237,
+    "maqueta": "piso-1"
+   },
+   {
+    "titulo": "LUNA LLENA",
+    "dibujo": "a howling werewolf in a torn plaid shirt in front of a huge moon",
+    "semilla": 247,
+    "maqueta": "blanca-0"
+   },
+   {
+    "titulo": "CENA PARA DOS",
+    "dibujo": "an elegant vampire woman drinking red juice from a crystal glass, bats around her",
+    "semilla": 257,
+    "maqueta": "percha-0"
+   },
+   {
+    "titulo": "LLAMADA PERDIDA",
+    "dibujo": "a melting vintage rotary telephone with a clawed hand coming out of the receiver",
+    "semilla": 267,
+    "maqueta": "chica-blanca-0"
+   },
+   {
+    "titulo": "CAMPAMENTO MALDITO",
+    "dibujo": "a burning campfire with ghostly faces in the smoke, pine trees and an old lantern",
+    "semilla": 277,
+    "maqueta": "piso-0"
+   }
+  ]
  }
 ]
