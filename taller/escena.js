@@ -37,11 +37,13 @@ export function persona({ piel = PIEL, pelo = PELO, ropa = '#1f8f86', ropa2 = '#
   }
   if (peinado === 'corto') for (let i = 0; i < 30; i++) { const a = az(0, 6.283), e = az(.35, 1.5), r = .148; const x = Math.cos(a) * Math.cos(e) * r, z = Math.sin(a) * Math.cos(e) * r; if (z > .09 && e < .7) continue; m(deforma(new T.IcosahedronGeometry(az(.03, .048), 0), .008), pg, x, .15 + Math.sin(e) * r * 1.1, z - .015, h); }
   if (barba) for (let i = 0; i < 34; i++) { const a = az(.25, 2.9), y = az(-.055, .055); m(deforma(new T.IcosahedronGeometry(az(.02, .034), 0), .006), mat(barba), Math.cos(a) * .118, y - (y > .02 && Math.abs(Math.cos(a)) < .5 ? .05 : 0), Math.sin(a) * .118 + .005, h); }
-  if (sombrero) { m(cil(.27, .27, .018, 14), mat(sombrero), 0, .232, 0, h); m(cil(.125, .155, .15, 10), mat(sombrero), 0, .3, 0, h); m(cil(.157, .159, .03, 10), mat('#5a1f1a'), 0, .25, 0, h); }
+  const gorro = p => { const s = g(p); m(cil(.27, .27, .018, 14), mat(sombrero ?? '#30303f'), 0, .232, 0, s); m(cil(.125, .155, .15, 10), mat(sombrero ?? '#30303f'), 0, .3, 0, s); m(cil(.157, .159, .03, 10), mat('#5a1f1a'), 0, .25, 0, s); return s; };
+  c.sombrero = gorro(h); c.usaSombrero = !!sombrero;
   if (saco) { m(deforma(cil(.2, .27, .75, 8), .006), mat(CAMP), 0, -.25, 0, t).scale.z = .75; }
   if (aros) for (const s of [-1, 1]) m(new T.TorusGeometry(.022, .006, 5, 10), mat('#f2b544', { metalness: .6, roughness: .3 }), s * .142, .03, .04, h);
   const brazo = s => { const b = g(t, s * .215, .43, 0); m(deforma(cil(.055, .048, .27, 6), .004), mat(CAMP), 0, -.13, 0, b); const f = b.f = g(b, 0, -.27, 0); m(cil(.045, .036, .23, 6), mat(CAMP), 0, -.1, 0, f); m(deforma(caja(.055, .08, .035), .005), mat(PIEL), 0, -.25, 0, f); for (let i = 0; i < 4; i++) m(caja(.012, .05, .016), mat(PIEL), -.021 + i * .014, -.305, 0, f); return b; };
   c.bi = brazo(-1); c.bd = brazo(1);
+  const sm = c.sombreroMano = gorro(c.bi.f); sm.rotation.x = Math.PI / 2; sm.position.set(.0, -.5, -.2);
   const tel = c.tel = g(c.bd.f, -.02, -.27, .035); m(caja(.055, .11, .01), mat('#11131c'), 0, 0, 0, tel); m(caja(.048, .1, .002), luzm('#5fc9ff', 1.4), 0, 0, -.007, tel);
   for (const s of [-1, 1]) { const p = g(c, s * .085, .92, 0); (c.piernas ??= []).push(p); m(cil(.085, .065, .46, 6), mat(pantalon), 0, -.22, 0, p); const q = p.q = g(p, 0, -.45, 0); m(cil(.062, .05, .42, 6), mat(pantalon), 0, -.2, 0, q); m(caja(.085, .07, .19), mat('#e8e2d6'), 0, -.42, .035, q); }
   return raiz;

@@ -112,7 +112,7 @@ Cada plano: `desde`, `set` (`calle` o `taller`), `camara`, `luz`, `actores`, `pl
 
 - Metros. En el taller, z va de 0 (persiana) a -8 (fondo). Mesa y plancha en z -4.1, altura 0.9. Reloj en la pared del fondo. En la calle, z de 0 (persiana) a 6; ahí `luz` usa `neon`, `farol`, `relleno`.
 - `giro` 0 mira a la calle y 180 a la plancha. Los ojos de Caro están a 1.60 y los del hombre a 1.75. Un primer plano sale bien a 1.2 m con `fov` de 25 a 34, dejando aire arriba del sombrero.
-- Actores: `miedo`, `ceja`, `enojo`, `parpado`, `ox`, `oy` (mirada), `hx`, `hy` (cabeza), `inc`, `paso` (camina), `tel` (`"mano"`: en la mano, no al oído), `mano`, `codo`, `manod`, `codod`, `mudo` (no mueve la boca aunque suene su voz).
+- Actores: `miedo`, `ceja`, `enojo`, `parpado`, `ox`, `oy` (mirada), `hx`, `hy` (cabeza), `inc`, `paso` (camina), `tel` (`"mano"`: en la mano, no al oído), `mano`, `codo`, `manod`, `codod`, `mudo` (no mueve la boca aunque suene su voz), `sombrero` (`true` puesto, `"mano"` en la mano izquierda, `false` sin él; el hombre lo lleva puesto si no se aclara).
 - `luz`: `puerta`, `contra`, `amb`, `cara` con `pos` y `color`. Más de 1.4 en `cara` quema la piel. Si la plancha tapa la cámara, `plancha: {"ver": false}`.
 - `plancha`: `abre`, `remera`, `frente`, `espalda`, `vuelta`, `cartel`, `humo`, `luz`. Diseño: `{"tipo": "texto", "lineas": [...]}` o una función nueva en `DISENOS`, en `escena.js`.
 
