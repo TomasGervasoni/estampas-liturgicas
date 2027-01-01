@@ -1,0 +1,1398 @@
+{
+ "titulo": "EL TALLER",
+ "numero": 5,
+ "palabra": true,
+ "formato": "vertical",
+ "estilo": "anime",
+ "look": "x",
+ "musica": "duelo",
+ "golpe": 0,
+ "gemini": {
+  "caro": "Aoede",
+  "nico": "Puck"
+ },
+ "direccion": "Grabá este diálogo de una serie argentina de suspenso. Acento rioplatense. Hablan de verdad, no leen. Dos hermanos, de noche, en un taller abandonado. Empieza contenido, en voz baja. A la mitad ella siente que puede perder a su hermano. Termina con mucho miedo, casi en susurros.\nCada uno mantiene exactamente la misma voz de principio a fin.\ncaro: chica de 25 años, asustada, terca. nico: su hermano mayor, joven, canchero y protector.",
+ "elenco": {
+  "caro": [
+   "mujer",
+   "x"
+  ],
+  "nico": [
+   "hombre",
+   "x"
+  ]
+ },
+ "tomas": [
+  {
+   "id": "a",
+   "imagen": "x",
+   "mueve": "x"
+  }
+ ],
+ "cortes": [
+  {
+   "toma": "a",
+   "desde": 0,
+   "seg": 1,
+   "dice": [
+    "caro",
+    "en voz baja, desconfiada",
+    "Tomá. Es para vos."
+   ],
+   "pausa": 0.4
+  },
+  {
+   "toma": "a",
+   "desde": 0,
+   "seg": 1,
+   "dice": [
+    "nico",
+    "agitado, desconfiado, por teléfono",
+    "¿Hola? ¿Quién habla?"
+   ],
+   "pausa": 0.5
+  },
+  {
+   "toma": "a",
+   "desde": 0,
+   "seg": 1,
+   "dice": [
+    "nico",
+    "sereno, triste, lento",
+    "Vos. Un rato más tarde."
+   ],
+   "pausa": 0.4
+  },
+  {
+   "toma": "a",
+   "desde": 0,
+   "seg": 1,
+   "dice": [
+    "caro",
+    "angustiada, con un nudo en la garganta",
+    "¿Nico? ¿Y cómo termina esto?"
+   ],
+   "pausa": 0.3
+  },
+  {
+   "toma": "a",
+   "desde": 0,
+   "seg": 1,
+   "dice": [
+    "nico",
+    "apenado, bajando la voz",
+    "No puedo decirlo. Te traje una remera."
+   ],
+   "pausa": 0.35
+  },
+  {
+   "toma": "a",
+   "desde": 0,
+   "seg": 1,
+   "dice": [
+    "caro",
+    "leyendo despacio, con la voz quebrada",
+    "Uno... se queda."
+   ],
+   "pausa": 0.9
+  },
+  {
+   "toma": "a",
+   "desde": 0,
+   "seg": 1,
+   "dice": [
+    "nico",
+    "con miedo, en voz baja, por teléfono",
+    "Caro, el abuelo se está riendo."
+   ],
+   "pausa": 0.7
+  },
+  {
+   "toma": "a",
+   "desde": 0,
+   "seg": 1,
+   "dice": [
+    "caro",
+    "helada, dándose cuenta de algo, sin aire",
+    "Nico... ¿el abuelo usa sombrero?"
+   ],
+   "pausa": 0.4
+  },
+  {
+   "toma": "a",
+   "desde": 0,
+   "seg": 1,
+   "dice": [
+    "nico",
+    "extrañado, asustado, en un susurro",
+    "Sí. ¿Cómo sabés?"
+   ],
+   "pausa": 0.35
+  },
+  {
+   "toma": "a",
+   "desde": 0,
+   "seg": 1,
+   "dice": [
+    "caro",
+    "aterrada, en un susurro urgente",
+    "Porque ese no es el abuelo."
+   ],
+   "pausa": 0.45
+  }
+ ],
+ "gancho": {
+  "arriba": "Ganó la A: hablan",
+  "abajo": "Nico con Nico",
+  "hasta": 1.9
+ },
+ "pregunta": "¿Quién está con Nico?",
+ "cola": 2.9,
+ "opciones": {
+  "a": "Nico le saca el sombrero",
+  "b": "Estampa una para salvarlo"
+ },
+ "telefono": [
+  1,
+  6,
+  8
+ ],
+ "etiquetas": {
+  "1": "Nico, por teléfono",
+  "6": "Nico, por teléfono",
+  "8": "Nico, por teléfono"
+ },
+ "lluvia": [
+  [
+   0,
+   0.2
+  ],
+  [
+   {
+    "linea": 9,
+    "mas": 1,
+    "fin": true
+   },
+   0.2
+  ]
+ ],
+ "tension": [
+  [
+   0,
+   0.05
+  ],
+  [
+   {
+    "linea": 2,
+    "mas": 0
+   },
+   0.07
+  ],
+  [
+   {
+    "linea": 3,
+    "mas": 0
+   },
+   0.04
+  ],
+  [
+   {
+    "linea": 5,
+    "mas": 0
+   },
+   0.09
+  ],
+  [
+   {
+    "linea": 6,
+    "mas": 0
+   },
+   0.12
+  ],
+  [
+   {
+    "linea": 7,
+    "mas": 0
+   },
+   0.13
+  ],
+  [
+   {
+    "linea": 8,
+    "mas": 0
+   },
+   0.05
+  ],
+  [
+   {
+    "linea": 9,
+    "mas": 0
+   },
+   0.15
+  ],
+  [
+   {
+    "linea": 9,
+    "mas": 1,
+    "fin": true
+   },
+   0.2
+  ]
+ ],
+ "planos": [
+  {
+   "set": "taller",
+   "reloj": "03:22:00",
+   "persiana": 0,
+   "desde": 0,
+   "camara": {
+    "pos": [
+     [
+      0.05,
+      1.5,
+      -4.3
+     ],
+     [
+      0.05,
+      1.5,
+      -4.22
+     ]
+    ],
+    "mira": [
+     0.06,
+     1.5,
+     -2.85
+    ],
+    "fov": 50,
+    "pulso": 1.3
+   },
+   "luz": {
+    "puerta": 0,
+    "contra": 10,
+    "amb": 1.3,
+    "cara": 1.1,
+    "pos": [
+     -0.4,
+     1.3,
+     -3.75
+    ],
+    "color": "#ff9560"
+   },
+   "actores": {
+    "caro": {
+     "pos": [
+      -0.12,
+      0,
+      -2.85
+     ],
+     "giro": 180,
+     "tel": true,
+     "miedo": 0.7,
+     "ox": [
+      0,
+      1
+     ]
+    },
+    "nico": {
+     "pos": [
+      0.42,
+      0,
+      -1.75
+     ],
+     "giro": 188,
+     "parpado": 0.7
+    }
+   },
+   "plancha": {
+    "ver": false
+   }
+  },
+  {
+   "set": "taller",
+   "reloj": "03:22:00",
+   "persiana": 0,
+   "desde": {
+    "linea": 0,
+    "mas": -0.05,
+    "palabra": 1
+   },
+   "camara": {
+    "pos": [
+     [
+      2.35,
+      1.6,
+      -2.5
+     ],
+     [
+      2.25,
+      1.6,
+      -2.48
+     ]
+    ],
+    "mira": [
+     0,
+     1.38,
+     -2.27
+    ],
+    "fov": 50,
+    "pulso": 1.3
+   },
+   "luz": {
+    "puerta": 0,
+    "contra": 36,
+    "amb": 2.8,
+    "cara": 1.4,
+    "pos": [
+     0.9,
+     1.6,
+     -2.5
+    ],
+    "color": "#ffb48a"
+   },
+   "actores": {
+    "caro": {
+     "pos": [
+      0,
+      0,
+      -2.68
+     ],
+     "giro": 12,
+     "tel": "mano",
+     "manod": [
+      -0.5,
+      -1.2
+     ],
+     "codod": 0.1,
+     "miedo": 0.5
+    },
+    "nico": {
+     "pos": [
+      0,
+      0,
+      -1.85
+     ],
+     "giro": 172,
+     "parpado": 0.8
+    }
+   },
+   "plancha": {
+    "ver": false
+   },
+   "dura": 0.5
+  },
+  {
+   "set": "taller",
+   "reloj": "08:15:00",
+   "persiana": 0,
+   "desde": {
+    "linea": 1,
+    "mas": -0.25
+   },
+   "camara": {
+    "pos": [
+     [
+      -0.5,
+      1.56,
+      -4.05
+     ],
+     [
+      -0.42,
+      1.57,
+      -3.95
+     ]
+    ],
+    "mira": [
+     -0.13,
+     1.6,
+     -2.75
+    ],
+    "fov": [
+     36,
+     34
+    ],
+    "pulso": 1.3
+   },
+   "luz": {
+    "puerta": 0,
+    "contra": 20,
+    "amb": 1.0,
+    "cara": 1.2,
+    "pos": [
+     -0.5,
+     1.4,
+     -3.4
+    ],
+    "color": "#ff9560"
+   },
+   "actores": {
+    "nico": {
+     "pos": [
+      -0.1,
+      0,
+      -2.7
+     ],
+     "giro": 200,
+     "tel": true,
+     "miedo": 0.5,
+     "ceja": 0.7,
+     "ox": [
+      -0.6,
+      0.5
+     ]
+    }
+   },
+   "plancha": {
+    "ver": false
+   }
+  },
+  {
+   "set": "taller",
+   "reloj": "03:22:00",
+   "persiana": 0,
+   "desde": {
+    "linea": 2,
+    "mas": -0.25
+   },
+   "camara": {
+    "pos": [
+     [
+      0,
+      1.6,
+      -3.2
+     ],
+     [
+      0.02,
+      1.6,
+      -3.1
+     ]
+    ],
+    "mira": [
+     0.1,
+     1.64,
+     -1.75
+    ],
+    "fov": [
+     36,
+     34
+    ],
+    "pulso": 0.7
+   },
+   "luz": {
+    "puerta": 0,
+    "contra": 16,
+    "amb": 1.5,
+    "cara": 1.1,
+    "pos": [
+     -0.25,
+     1.45,
+     -2.5
+    ],
+    "color": "#8fb0ff"
+   },
+   "actores": {
+    "nico": {
+     "pos": [
+      0.1,
+      0,
+      -1.75
+     ],
+     "giro": 186,
+     "tel": true,
+     "parpado": 0.75,
+     "ceja": 0.3,
+     "hx": [
+      0,
+      0.06
+     ]
+    }
+   },
+   "plancha": {
+    "ver": false
+   }
+  },
+  {
+   "set": "taller",
+   "reloj": "03:22:00",
+   "persiana": 0,
+   "desde": {
+    "linea": 3,
+    "mas": -0.1
+   },
+   "camara": {
+    "pos": [
+     [
+      0.1,
+      1.52,
+      -1.45
+     ],
+     [
+      0.06,
+      1.52,
+      -1.52
+     ]
+    ],
+    "mira": [
+     -0.12,
+     1.49,
+     -2.75
+    ],
+    "fov": [
+     35,
+     32
+    ],
+    "pulso": 1.3
+   },
+   "luz": {
+    "puerta": 0,
+    "contra": 36,
+    "amb": 1.4,
+    "cara": 1.1,
+    "pos": [
+     0.3,
+     1.5,
+     -2.0
+    ],
+    "color": "#ffcfa8"
+   },
+   "actores": {
+    "caro": {
+     "pos": [
+      -0.12,
+      0,
+      -2.75
+     ],
+     "giro": 10,
+     "miedo": [
+      0.4,
+      0.8
+     ],
+     "ceja": 1
+    }
+   },
+   "plancha": {
+    "ver": false
+   }
+  },
+  {
+   "set": "taller",
+   "reloj": "03:22:00",
+   "persiana": 0,
+   "desde": {
+    "linea": 4,
+    "mas": -0.1
+   },
+   "camara": {
+    "pos": [
+     [
+      -0.35,
+      1.62,
+      -2.95
+     ],
+     [
+      -0.3,
+      1.62,
+      -2.9
+     ]
+    ],
+    "mira": [
+     0.1,
+     1.62,
+     -1.75
+    ],
+    "fov": 36,
+    "pulso": 1.3
+   },
+   "luz": {
+    "puerta": 0,
+    "contra": 16,
+    "amb": 1.6,
+    "cara": 1.1,
+    "pos": [
+     -0.3,
+     1.5,
+     -2.5
+    ],
+    "color": "#8fb0ff"
+   },
+   "actores": {
+    "nico": {
+     "pos": [
+      0.1,
+      0,
+      -1.75
+     ],
+     "giro": 190,
+     "parpado": 0.7,
+     "hx": [
+      0.05,
+      0.22
+     ],
+     "hy": [
+      0,
+      0.2
+     ],
+     "oy": -0.6
+    }
+   },
+   "plancha": {
+    "ver": false
+   }
+  },
+  {
+   "set": "taller",
+   "reloj": "03:22:00",
+   "persiana": 0,
+   "desde": {
+    "linea": 4,
+    "mas": -0.1,
+    "palabra": 3
+   },
+   "camara": {
+    "pos": [
+     [
+      -1.5,
+      1.8,
+      -5.5
+     ],
+     [
+      -1.3,
+      1.75,
+      -5.35
+     ]
+    ],
+    "mira": [
+     0.05,
+     1.3,
+     -2.6
+    ],
+    "fov": 50,
+    "pulso": 1.3
+   },
+   "luz": {
+    "puerta": 0,
+    "contra": 26,
+    "amb": 1.9,
+    "cara": 1.4,
+    "pos": [
+     -0.1,
+     1.5,
+     -3.4
+    ],
+    "color": "#ff9560"
+   },
+   "actores": {
+    "nico": {
+     "pos": [
+      -0.42,
+      0,
+      -3.15
+     ],
+     "giro": 165,
+     "parpado": 0.75,
+     "hx": 0.2,
+     "oy": -1
+    }
+   },
+   "plancha": {
+    "abre": 1,
+    "remera": true,
+    "frente": {
+     "tipo": "texto",
+     "lineas": [
+      "UNO",
+      "SE",
+      "QUEDA"
+     ]
+    },
+    "humo": 0.3,
+    "luz": 3.1
+   }
+  },
+  {
+   "set": "taller",
+   "reloj": "03:22:00",
+   "persiana": 0,
+   "desde": {
+    "linea": 5,
+    "mas": -0.65
+   },
+   "camara": {
+    "pos": [
+     [
+      -0.12,
+      2.0,
+      -3.45
+     ],
+     [
+      -0.14,
+      1.78,
+      -3.7
+     ]
+    ],
+    "mira": [
+     -0.15,
+     1.1,
+     -4.06
+    ],
+    "fov": 44,
+    "pulso": 1.3
+   },
+   "luz": {
+    "puerta": 0,
+    "contra": 6,
+    "amb": 1.0
+   },
+   "actores": {},
+   "plancha": {
+    "abre": 1,
+    "remera": true,
+    "frente": {
+     "tipo": "texto",
+     "lineas": [
+      "UNO",
+      "SE",
+      "QUEDA"
+     ]
+    },
+    "humo": 0.3,
+    "luz": 3.1
+   },
+   "golpe": 0.05
+  },
+  {
+   "set": "taller",
+   "reloj": "03:22:00",
+   "persiana": 0,
+   "desde": {
+    "linea": 5,
+    "mas": -0.15,
+    "palabra": 1
+   },
+   "camara": {
+    "pos": [
+     [
+      0.02,
+      1.44,
+      -4.15
+     ],
+     [
+      0.01,
+      1.45,
+      -4.05
+     ]
+    ],
+    "mira": [
+     -0.13,
+     1.49,
+     -2.85
+    ],
+    "fov": [
+     33,
+     30
+    ],
+    "pulso": 1.6
+   },
+   "luz": {
+    "puerta": 0,
+    "contra": 10,
+    "amb": 1.0,
+    "cara": 1.1,
+    "pos": [
+     -0.4,
+     1.25,
+     -3.75
+    ],
+    "color": "#ffb48a"
+   },
+   "actores": {
+    "caro": {
+     "pos": [
+      -0.12,
+      0,
+      -2.85
+     ],
+     "giro": 180,
+     "miedo": [
+      0.6,
+      1
+     ],
+     "ceja": 1,
+     "hx": 0.06,
+     "oy": [
+      -1,
+      0.1
+     ]
+    }
+   },
+   "plancha": {
+    "ver": false
+   }
+  },
+  {
+   "set": "taller",
+   "reloj": "08:15:00",
+   "persiana": 0,
+   "desde": {
+    "linea": 6,
+    "mas": -0.35
+   },
+   "camara": {
+    "pos": [
+     [
+      -0.45,
+      1.56,
+      -4.0
+     ],
+     [
+      -0.36,
+      1.57,
+      -3.9
+     ]
+    ],
+    "mira": [
+     -0.13,
+     1.6,
+     -2.75
+    ],
+    "fov": [
+     36,
+     33
+    ],
+    "pulso": 1.8
+   },
+   "luz": {
+    "puerta": 0,
+    "contra": 14,
+    "amb": 0.8,
+    "cara": 1.1,
+    "pos": [
+     -0.5,
+     1.4,
+     -3.4
+    ],
+    "color": "#ff9560"
+   },
+   "actores": {
+    "nico": {
+     "pos": [
+      -0.1,
+      0,
+      -2.7
+     ],
+     "giro": 200,
+     "tel": true,
+     "miedo": [
+      0.5,
+      0.9
+     ],
+     "ceja": 0.6,
+     "ox": [
+      0,
+      1
+     ],
+     "hy": [
+      0,
+      0.18
+     ]
+    }
+   },
+   "plancha": {
+    "ver": false
+   }
+  },
+  {
+   "set": "taller",
+   "reloj": "03:22:00",
+   "persiana": 0,
+   "desde": {
+    "linea": 7,
+    "mas": -0.15
+   },
+   "camara": {
+    "pos": [
+     [
+      0.02,
+      1.46,
+      -4.25
+     ],
+     [
+      0.02,
+      1.46,
+      -4.2
+     ]
+    ],
+    "mira": [
+     -0.13,
+     1.49,
+     -2.85
+    ],
+    "fov": 36,
+    "pulso": 1.3
+   },
+   "luz": {
+    "puerta": 0,
+    "contra": 14,
+    "amb": 1.0,
+    "cara": 1.1,
+    "pos": [
+     -0.4,
+     1.3,
+     -3.75
+    ],
+    "color": "#ffb48a"
+   },
+   "actores": {
+    "caro": {
+     "pos": [
+      -0.12,
+      0,
+      -2.85
+     ],
+     "giro": 180,
+     "tel": true,
+     "miedo": 0.5,
+     "ceja": 0.5,
+     "ox": [
+      -0.5,
+      0.3
+     ]
+    }
+   },
+   "plancha": {
+    "ver": false
+   }
+  },
+  {
+   "set": "taller",
+   "reloj": "03:22:00",
+   "persiana": 0,
+   "desde": {
+    "linea": 7,
+    "mas": -0.1,
+    "palabra": 1
+   },
+   "camara": {
+    "pos": [
+     [
+      0.01,
+      1.46,
+      -4.1
+     ],
+     [
+      0.01,
+      1.47,
+      -4.0
+     ]
+    ],
+    "mira": [
+     -0.135,
+     1.5,
+     -2.85
+    ],
+    "fov": [
+     30,
+     27
+    ],
+    "pulso": 1.8
+   },
+   "luz": {
+    "puerta": 0,
+    "contra": 8,
+    "amb": 0.8,
+    "cara": 1.1,
+    "pos": [
+     -0.4,
+     1.25,
+     -3.75
+    ],
+    "color": "#ffb48a"
+   },
+   "actores": {
+    "caro": {
+     "pos": [
+      -0.12,
+      0,
+      -2.85
+     ],
+     "giro": 180,
+     "tel": true,
+     "miedo": [
+      0.6,
+      1
+     ]
+    }
+   },
+   "plancha": {
+    "ver": false
+   }
+  },
+  {
+   "set": "taller",
+   "reloj": "08:15:00",
+   "persiana": 0,
+   "desde": {
+    "linea": 8,
+    "mas": -0.2
+   },
+   "camara": {
+    "pos": [
+     [
+      0,
+      1.62,
+      -1.3
+     ],
+     [
+      0,
+      1.62,
+      -1.36
+     ]
+    ],
+    "mira": [
+     0,
+     1.68,
+     -3.0
+    ],
+    "fov": 49,
+    "pulso": 1.3
+   },
+   "luz": {
+    "puerta": 26,
+    "contra": 40,
+    "amb": 3.6,
+    "cara": 1.2,
+    "pos": [
+     -0.1,
+     1.6,
+     -2.2
+    ],
+    "color": "#8fb0ff"
+   },
+   "actores": {
+    "nico": {
+     "pos": [
+      0.24,
+      0,
+      -2.9
+     ],
+     "giro": 4,
+     "tel": true,
+     "ceja": 0.7,
+     "miedo": 0.6
+    },
+    "hombre": {
+     "pos": [
+      -0.2,
+      0,
+      -5.2
+     ],
+     "giro": 3,
+     "parpado": 0.7
+    }
+   },
+   "plancha": {
+    "ver": false
+   },
+   "congelado": true
+  },
+  {
+   "set": "taller",
+   "reloj": "03:22:00",
+   "persiana": 0,
+   "desde": {
+    "linea": 9,
+    "mas": -0.2
+   },
+   "camara": {
+    "pos": [
+     [
+      0.01,
+      1.45,
+      -4.15
+     ],
+     [
+      0.01,
+      1.46,
+      -4.0
+     ]
+    ],
+    "mira": [
+     -0.135,
+     1.49,
+     -2.85
+    ],
+    "fov": [
+     33,
+     28
+    ],
+    "pulso": 2
+   },
+   "luz": {
+    "puerta": 0,
+    "contra": 8,
+    "amb": 0.8,
+    "cara": 1.05,
+    "pos": [
+     -0.4,
+     1.2,
+     -3.75
+    ],
+    "color": "#ffb48a"
+   },
+   "actores": {
+    "caro": {
+     "pos": [
+      -0.12,
+      0,
+      -2.85
+     ],
+     "giro": 180,
+     "tel": true,
+     "miedo": 1,
+     "ox": [
+      0,
+      -0.4
+     ]
+    }
+   },
+   "plancha": {
+    "ver": false
+   }
+  },
+  {
+   "set": "taller",
+   "reloj": "08:15:00",
+   "persiana": 0,
+   "desde": {
+    "linea": 9,
+    "mas": 0.15,
+    "fin": true
+   },
+   "camara": {
+    "pos": [
+     [
+      0,
+      1.62,
+      -1.3
+     ],
+     [
+      -0.02,
+      1.66,
+      -1.42
+     ]
+    ],
+    "mira": [
+     0,
+     1.7,
+     -3.0
+    ],
+    "fov": [
+     49,
+     48
+    ],
+    "pulso": 0.7
+   },
+   "luz": {
+    "puerta": 30,
+    "contra": 40,
+    "amb": 3.2,
+    "cara": [
+     1.0,
+     1.4
+    ],
+    "pos": [
+     -0.2,
+     1.6,
+     -2.4
+    ],
+    "color": "#8fb0ff"
+   },
+   "actores": {
+    "nico": {
+     "pos": [
+      0.24,
+      0,
+      -2.9
+     ],
+     "giro": 4,
+     "tel": true,
+     "ceja": 0.7,
+     "miedo": [
+      0.6,
+      1
+     ],
+     "ox": [
+      0,
+      -1
+     ],
+     "hy": [
+      0,
+      -0.2
+     ]
+    },
+    "hombre": {
+     "pos": [
+      [
+       -0.24,
+       0,
+       -3.5
+      ],
+      [
+       -0.22,
+       0,
+       -3.3
+      ]
+     ],
+     "giro": 6,
+     "parpado": [
+      0.75,
+      0.5
+     ],
+     "paso": 0.35
+    }
+   },
+   "plancha": {
+    "ver": false
+   },
+   "congelado": true,
+   "dura": 2.1,
+   "apagon": 2.2
+  }
+ ],
+ "sonidos": [
+  {
+   "tipo": "susto",
+   "en": 0.02,
+   "vol": 0.6
+  },
+  {
+   "tipo": "tela",
+   "en": {
+    "linea": 0,
+    "mas": 0,
+    "palabra": 1
+   },
+   "vol": 1.5
+  },
+  {
+   "tipo": "latidos",
+   "en": {
+    "linea": 2,
+    "mas": -0.2
+   },
+   "vol": 0.6,
+   "hasta": {
+    "linea": 3,
+    "mas": 0
+   }
+  },
+  {
+   "tipo": "vapor",
+   "en": {
+    "linea": 4,
+    "mas": 0,
+    "palabra": 3
+   },
+   "vol": 0.6
+  },
+  {
+   "tipo": "golpe",
+   "en": {
+    "linea": 5,
+    "mas": -0.6
+   },
+   "vol": 0.8
+  },
+  {
+   "tipo": "latidos",
+   "en": {
+    "linea": 5,
+    "mas": 0.2,
+    "palabra": 1
+   },
+   "vol": 0.8,
+   "hasta": {
+    "linea": 6,
+    "mas": -0.3
+   }
+  },
+  {
+   "tipo": "bisagra",
+   "en": {
+    "linea": 6,
+    "mas": 0.1,
+    "fin": true
+   },
+   "vol": 0.7
+  },
+  {
+   "tipo": "latidos",
+   "en": {
+    "linea": 7,
+    "mas": 0
+   },
+   "vol": 0.9,
+   "hasta": {
+    "linea": 8,
+    "mas": -0.2
+   }
+  },
+  {
+   "tipo": "susto",
+   "en": {
+    "linea": 8,
+    "mas": -0.15
+   },
+   "vol": 0.5
+  },
+  {
+   "tipo": "latidos",
+   "en": {
+    "linea": 9,
+    "mas": -0.3
+   },
+   "vol": 0.9,
+   "hasta": {
+    "linea": 9,
+    "mas": 2,
+    "fin": true
+   }
+  },
+  {
+   "tipo": "pasos",
+   "en": {
+    "linea": 9,
+    "mas": 0.3,
+    "fin": true
+   },
+   "vol": 1.2,
+   "hasta": {
+    "linea": 9,
+    "mas": 2,
+    "fin": true
+   }
+  },
+  {
+   "tipo": "cuerdas",
+   "en": {
+    "linea": 9,
+    "mas": 0.2,
+    "fin": true
+   },
+   "vol": 0.9,
+   "hasta": {
+    "linea": 9,
+    "mas": 2.3,
+    "fin": true
+   }
+  },
+  {
+   "tipo": "apagon",
+   "en": {
+    "linea": 9,
+    "mas": 2.35,
+    "fin": true
+   },
+   "vol": 1
+  }
+ ]
+}
